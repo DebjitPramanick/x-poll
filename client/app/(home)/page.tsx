@@ -30,8 +30,13 @@ import {
   buttonVariants,
 } from '@/components/ui';
 import type { RootState } from '@/redux';
-import { getPollStatus, PollCard, type ViewMode } from '@/features/polls/components';
+import {
+  getPollStatus,
+  PollCard,
+  type ViewMode,
+} from '@/features/polls/components';
 import { StatCard } from './components/stat-card';
+import PageHeader from '@/components/layout/page-header';
 
 type DateFilter = 'all' | 'last_7_days' | 'last_30_days' | 'this_year';
 
@@ -115,23 +120,22 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* Page heading */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <H1 className="text-3xl">Dashboard</H1>
-          <Muted>Manage your polls and track their performance.</Muted>
-        </div>
-
-        <Link
-          href="/create-poll"
-          className={buttonVariants({
-            variant: 'default',
-            size: 'default',
-          })}
-        >
-          <Plus className="mr-2 size-4" />
-          Create Poll
-        </Link>
-      </div>
+      <PageHeader
+        title="Dashboard"
+        description="Manage your polls and track their performance."
+        actionNode={
+          <Link
+            href="/create-poll"
+            className={buttonVariants({
+              variant: 'default',
+              size: 'default',
+            })}
+          >
+            <Plus className="mr-2 size-4" />
+            Create Poll
+          </Link>
+        }
+      />
 
       {/* Statistics */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

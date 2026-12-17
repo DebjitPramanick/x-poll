@@ -1,4 +1,4 @@
-import type { Poll } from '../types';
+import type { Poll, PollCreate } from '../types';
 import type { PollRepository } from '../repositories';
 
 export class PollService {
@@ -12,7 +12,7 @@ export class PollService {
     return this.repository.getById(id);
   }
 
-  async createPoll(poll: Poll): Promise<Poll> {
+  async createPoll(poll: PollCreate): Promise<Poll> {
     if (!poll.title.trim()) {
       throw new Error('Poll title is required');
     }

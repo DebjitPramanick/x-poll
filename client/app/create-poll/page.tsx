@@ -1,7 +1,12 @@
-import React from 'react';
+import PageHeader from '@/components/layout/page-header';
+import CreatePollForm from '@/features/polls/components/create-poll-form';
 
-const CreatePoll = () => {
-  return <div>CreatePoll</div>;
-};
+export default function CreatePollPage() {
+  return (
+    <div>
+      <PageHeader title="Create Poll" description="Create new polls." />
 
-export default CreatePoll;
+      <CreatePollForm />
+    </div>
+  );
+}

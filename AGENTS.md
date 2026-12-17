@@ -17,9 +17,11 @@ client/
 │   │   └── page.tsx
 │   ├── components/
 │   │   ├── layout/
+│   │   │   ├── collapsible-section.tsx
 │   │   │   ├── header.tsx
 │   │   │   ├── index.ts
 │   │   │   ├── pagelayout.tsx
+│   │   │   ├── page-header.tsx
 │   │   │   └── sidebar.tsx
 │   │   ├── typography/
 │   │   │   └── index.tsx
@@ -28,14 +30,18 @@ client/
 │   ├── features/
 │   │   ├── polls/
 │   │   │   ├── components/
+│   │   │   │   └── create-poll-form.tsx
 │   │   │   ├── redux/
 │   │   │   ├── repositories/
 │   │   │   ├── services/
-│   │   │   └── types/
+│   │   │   ├── schemas/
+│   │   │   ├── types/
+│   │   │   └── utils/
 │   │   └── users/
 │   │       ├── redux/
 │   │       └── types/
 │   ├── lib/
+│   │   ├── date/
 │   │   └── utils.ts
 │   ├── providers.tsx
 │   ├── my-polls/
@@ -127,6 +133,10 @@ Application shell and navigation components:
 -   `sidebar.tsx`: shared navigation sidebar.
 -   `pagelayout.tsx`: composition of the shared header, sidebar, and
     page content.
+-   `page-header.tsx`: reusable page title, description, and action
+    layout.
+-   `collapsible-section.tsx`: controlled disclosure section. The parent
+    owns its open state and toggle behavior.
 -   `index.ts`: barrel exports for layout components.
 
 Keep the layout components focused on presentation and navigation. Do
@@ -181,12 +191,20 @@ Put general-purpose helpers here. Keep domain-specific operations close
 to the feature that owns them. Poll persistence belongs with the poll
 feature rather than in this shared utility directory.
 
+-   `lib/date/` contains shared date-fns helpers for parsing, formatting,
+    comparisons, ranges, and date differences. Check its exports before
+    adding another general date helper.
+
 ### `client/app/features/`
 
 -   `features/polls/` owns poll types and state (`types/`), poll UI
     (`components/`), validation and operations (`services/`), persistence
     contracts and the Dexie implementation/database (`repositories/`),
-    and poll reducers/thunks (`redux/`).
+    Zod form schemas (`schemas/`), defaults and display helpers
+    (`utils/`), and poll reducers/thunks (`redux/`).
+-   `PollCreate` describes poll creation input without repository-managed
+    identifiers and timestamps. The Dexie repository supplies the record
+    ID and creation timestamp when saving it.
 -   `features/users/` owns user types/state and user reducers.
 -   Keep feature-specific dependencies in the owning feature. Each
     subfolder with shared exports should maintain an `index.ts` barrel;
@@ -194,6 +212,14 @@ feature rather than in this shared utility directory.
 -   The home route's `components/stat-card.tsx` is dashboard-specific;
     keep it with that route. Poll cards belong in
     `features/polls/components/`.
+-   `create-poll/page.tsx` composes the shared `PageHeader` with
+    `features/polls/components/CreatePollForm`. The form schema and
+    defaults live in `features/polls/schemas/` and
+    `features/polls/utils/`; the form dispatches the poll thunk, which
+    calls the poll service and repository. Its sections use the shared
+    controlled `CollapsibleSection`; failed validation opens sections
+    that contain errors. Inspect these layers before adding a second
+    create-poll path or duplicating validation.
 
 ### `client/app/redux/`
 

@@ -22,7 +22,7 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="bg-background flex h-[calc(100vh-4rem)] w-64 shrink-0 flex-col border-r p-4">
+    <aside className="bg-background sticky top-16 flex h-[calc(100vh-4rem)] w-64 shrink-0 flex-col border-r p-4">
       <div className="mb-4 px-3">
         <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
           Workspace

@@ -1,3 +1,5 @@
 export * from './header';
 export * from './sidebar';
 export * from './pagelayout';
+export * from './page-header';
+export * from './collapsible-section';

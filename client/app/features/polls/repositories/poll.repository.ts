@@ -1,11 +1,11 @@
-import type { Poll } from '../types';
+import type { Poll, PollCreate } from '../types';
 
 export interface PollRepository {
   getAll(): Promise<Poll[]>;
 
   getById(id: string): Promise<Poll | null>;
 
-  create(poll: Poll): Promise<Poll>;
+  create(poll: PollCreate): Promise<Poll>;
 
   update(id: string, updates: Partial<Poll>): Promise<Poll>;
 

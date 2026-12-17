@@ -18,7 +18,7 @@ export interface Poll {
   endDate: string;
   settings: PollSettings;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
   deletedAt?: string;
 }
 

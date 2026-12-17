@@ -1,4 +1,5 @@
-import type { Poll } from '../types';
+import { getISODate } from '@/lib/date';
+import type { Poll, PollCreate } from '../types';
 import { db } from './database';
 import type { PollRepository } from './poll.repository';
 
@@ -12,9 +13,14 @@ export class DexiePollRepository implements PollRepository {
     return poll ?? null;
   }
 
-  async create(poll: Poll): Promise<Poll> {
-    await db.polls.add(poll);
-    return poll;
+  async create(poll: PollCreate): Promise<Poll> {
+    const newPoll = {
+      id: crypto.randomUUID(),
+      createdAt: getISODate(new Date()),
+      ...poll,
+    };
+    await db.polls.add(newPoll);
+    return newPoll;
   }
 
   async update(id: string, updates: Partial<Poll>): Promise<Poll> {
