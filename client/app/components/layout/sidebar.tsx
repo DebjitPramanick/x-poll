@@ -2,24 +2,19 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, ListChecks, PlusCircle } from 'lucide-react';
+import { LayoutDashboard, ListChecks } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navigationItems = [
   {
     label: 'Dashboard',
-    href: '/dashboard',
+    href: '/',
     icon: LayoutDashboard,
   },
   {
     label: 'My Polls',
     href: '/my-polls',
     icon: ListChecks,
-  },
-  {
-    label: 'Create Poll',
-    href: '/create-poll',
-    icon: PlusCircle,
   },
 ];
 

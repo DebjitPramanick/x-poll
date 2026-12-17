@@ -1,3 +1,5 @@
-export default function Home() {
-  return <></>;
-}
+const Dashboard = () => {
+  return <div>Dashboard</div>;
+};
+
+export default Dashboard;

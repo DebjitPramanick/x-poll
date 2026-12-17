@@ -1,0 +1,317 @@
+# AGENTS.md
+
+## Project Overview
+
+This repository contains the **X-Poll** application. The current
+frontend is a Next.js application using the App Router, React,
+TypeScript, Tailwind CSS, and shadcn/ui components.
+
+The repository currently has a single application directory at `client/`:
+
+``` text
+client/
+├── app/
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── header.tsx
+│   │   │   ├── index.ts
+│   │   │   ├── pagelayout.tsx
+│   │   │   └── sidebar.tsx
+│   │   ├── typography/
+│   │   │   └── index.tsx
+│   │   └── ui/
+│   ├── lib/
+│   │   └── utils.ts
+│   ├── providers.tsx
+│   ├── create-poll/
+│   ├── my-polls/
+│   ├── redux/
+│   │   ├── reducers/
+│   │   ├── index.ts
+│   │   └── store.ts
+│   ├── types/
+│   │   ├── data.ts
+│   │   ├── index.ts
+│   │   └── state.ts
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── public/
+├── components.json
+├── next.config.ts
+├── package.json
+└── tsconfig.json
+```
+
+This file is the repository-level guide for AI coding agents. Follow it
+when exploring, modifying, or adding code.
+
+The tree is a guide to the main structure, not an exhaustive inventory;
+inspect the current `client/app/` tree before relying on it. The root
+`AGENTS.md` applies to the app. Do not assume a deleted or generated
+`client/AGENTS.md` contains additional current project guidance.
+
+## 1. General Working Rules
+
+1.  Inspect the relevant files before making changes. Do not assume the
+    implementation from filenames alone.
+2.  Keep changes focused on the requested task. Avoid unrelated
+    refactors and unnecessary dependencies.
+3.  Follow the existing conventions and patterns in the codebase. If a
+    convention is not established, prefer simple, readable TypeScript
+    and React patterns.
+4.  Do not overwrite existing work or discard user changes.
+5.  After making changes, run the most relevant checks available in
+    `client/package.json` (for example lint, type-check, or build
+    scripts). Report checks that could not be run.
+6.  Do not claim that a feature works unless it has been implemented
+    and, where practical, verified.
+7.  Ask for clarification when a requirement is materially ambiguous
+    instead of inventing product behavior.
+
+## 2. Application Structure and Responsibilities
+
+### `client/app/`
+
+This is the Next.js App Router application directory.
+
+-   `page.tsx`: the root route page (`/`). Inspect it before changing
+    the dashboard/root route. The dashboard currently lives at `/`;
+    update sidebar links if route ownership changes.
+-   `layout.tsx`: the root application layout. Use it for global
+    document structure, shared providers, and global application-level
+    configuration.
+-   `globals.css`: global styles, Tailwind configuration/imports, theme
+    variables, and global design tokens. Check this file before adding
+    global styling or changing colors and typography.
+
+When adding routes, use the Next.js App Router conventions, such as
+`app/<route>/page.tsx` and route-specific layouts where appropriate.
+Current feature routes include `app/create-poll/` (`/create-poll`) and
+`app/my-polls/` (`/my-polls`). Route-local `loading.tsx` and
+`error.tsx` files belong beside the route they handle; `app/loading.tsx`
+and `app/error.tsx` provide root-segment UI. Keep these files consistent
+with the route tree and avoid retaining obsolete route directories. The
+dashboard is the root route; there is no current `/dashboard` route.
+
+The installed Next.js version is declared in `client/package.json` and
+may have version-specific APIs. Before implementing unfamiliar or
+version-sensitive Next.js behavior, read the relevant documentation
+bundled with the installed package under `client/node_modules/next/dist/docs/`.
+
+### `client/app/components/`
+
+Shared application components live here. Keep components reusable and
+avoid placing poll-specific business logic in generic layout or UI
+components.
+
+#### `components/layout/`
+
+Application shell and navigation components:
+
+-   `header.tsx`: shared application header.
+-   `sidebar.tsx`: shared navigation sidebar.
+-   `pagelayout.tsx`: composition of the shared header, sidebar, and
+    page content.
+-   `index.ts`: barrel exports for layout components.
+
+Keep the layout components focused on presentation and navigation. Do
+not put poll data access, persistence, or domain rules in these
+components.
+
+Import layout components through the barrel when appropriate:
+
+``` tsx
+import { PageLayout } from "@/app/components/layout";
+```
+
+Verify the actual TypeScript path aliases and exports before using or
+changing an import path.
+
+#### `components/typography/`
+
+-   `index.tsx`: reusable typography primitives, such as headings,
+    paragraphs, and muted text.
+
+Use these primitives to keep text styles consistent. Extend this file
+only when a reusable text pattern is needed; do not create one-off
+abstractions for every text element.
+
+#### `components/ui/`
+
+This directory contains shadcn/ui components and related UI primitives.
+
+-   Prefer existing components from this directory before building a new
+    primitive.
+-   Follow the conventions used by the installed shadcn components.
+-   Keep these components generic and reusable; do not add poll-specific
+    business logic here.
+-   When adding a shadcn component, use the project's existing shadcn
+    configuration and conventions.
+-   Avoid introducing another component library unless the task
+    explicitly requires it.
+
+If a `client/app/components/ui/index.ts` barrel file exists or is
+requested, keep its exports synchronized with the actual files in `ui/`.
+Never export a component from a file that does not exist.
+
+### `client/app/lib/`
+
+Shared application utilities live here.
+
+-   `utils.ts`: currently contains shared utilities such as the `cn`
+    class-name helper. Inspect before adding or changing utility
+    functions.
+
+Put general-purpose helpers here. Keep domain-specific operations close
+to the feature that owns them when a feature structure is introduced.
+
+### `client/app/types/` and `client/app/redux/`
+
+-   `types/data.ts` contains shared user, poll, option, and vote domain
+    types; `types/state.ts` contains Redux state types; `types/index.ts`
+    re-exports both. Extend these definitions instead of duplicating
+    them in route components.
+-   Redux Toolkit is configured in `redux/store.ts`; `redux/reducers/`
+    combines the `poll` and `user` reducers. `redux/index.ts` re-exports
+    store types. Reducer actions are exported from
+    `redux/reducers/index.ts`.
+-   `providers.tsx` is the client component that provides the Redux store
+    to the application. The root `layout.tsx` wraps `PageLayout` and its
+    route content in `Providers`. Keep provider-dependent hooks in client
+    components.
+-   Inspect reducer implementations before relying on their behavior.
+    In particular, a reducer action may exist before its state update is
+    implemented. Redux state is in memory; do not assume it persists
+    across reloads or devices.
+
+### `client/public/`
+
+Static assets served by Next.js. Store images, icons, and other public
+assets here when appropriate. Reference public assets using
+root-relative URLs.
+
+## 3. Import and TypeScript Conventions
+
+-   Use TypeScript for application code.
+-   Prefer explicit prop types for reusable components.
+-   Prefer `type` imports for type-only dependencies:
+
+``` tsx
+import type { ReactNode } from "react";
+```
+
+-   Use the configured `@/` path alias where it is supported. Check
+    `client/tsconfig.json` rather than assuming its exact mapping.
+-   Avoid `any`. Use a concrete type, a generic, or `unknown` with
+    appropriate narrowing.
+-   Keep exports intentional. Use named exports for shared components
+    unless the surrounding code establishes a different convention.
+-   Avoid circular dependencies, especially between barrel files and
+    modules that import those same barrels internally.
+
+## 4. React and Next.js Conventions
+
+-   Treat components as Server Components by default.
+-   Add `"use client"` only when a component needs client-side state,
+    effects, event handlers, browser APIs, or client-only hooks.
+-   Keep client components as small as practical. For example,
+    navigation that uses `usePathname()` must be a Client Component,
+    while a static page layout can remain a Server Component if its
+    children and dependencies allow it.
+-   Do not access browser-only APIs during server rendering. Use them in
+    client-side effects or event handlers.
+-   Use `next/link` for internal navigation.
+-   Use `next/image` for images where appropriate.
+-   Follow App Router conventions for metadata, loading, error, and
+    not-found UI.
+-   Do not add `"use client"` to a parent component merely because one
+    child needs it.
+
+## 5. Styling and UI Conventions
+
+-   Use Tailwind CSS utilities and the existing design tokens.
+-   Prefer semantic theme classes such as `bg-background`,
+    `text-foreground`, `text-muted-foreground`, `border`, and
+    `bg-primary` over hard-coded colors.
+-   Use the shared `cn` helper from `lib/utils.ts` when conditionally
+    composing class names.
+-   Prefer existing shadcn/ui primitives and typography components for
+    consistent styling.
+-   Ensure layouts work on narrow mobile screens as well as desktop.
+-   Include visible focus states and preserve keyboard accessibility.
+-   Use semantic HTML elements and accessible labels for form controls.
+-   Avoid arbitrary values when an existing spacing, sizing, or color
+    token is suitable.
+
+## 6. Polling Product Guidance
+
+X-Poll is a polling application. When implementing poll-related
+functionality:
+
+-   Keep poll domain types, validation, UI, and data-access
+    responsibilities separate as the feature grows.
+-   Do not place domain rules in shared layout or generic UI components.
+-   Treat poll status (for example upcoming, active, or ended) as
+    derived from the poll's configured dates unless the established
+    domain model specifies otherwise.
+-   Keep vote totals derived from vote records or the established data
+    model; avoid maintaining conflicting duplicated counts.
+-   Enforce ownership and voting restrictions at the trusted
+    data-access/backend layer when one exists. Client-side checks alone
+    are not a security boundary.
+-   Do not assume local browser storage provides secure identity,
+    cross-device synchronization, or protection against duplicate
+    voting.
+-   Before implementing persistence, inspect the current project to
+    determine whether it uses IndexedDB, an API, or another repository.
+    Do not introduce a second source of truth without an explicit
+    reason.
+-   Do not invent product requirements such as anonymous voting, poll
+    visibility, edit permissions, or result visibility. Ask or follow
+    existing documented behavior.
+
+## 7. Dependencies and Scripts
+
+Before adding a dependency:
+
+1.  Check `client/package.json` to see whether an equivalent package is
+    already installed.
+2.  Prefer browser, React, Next.js, or existing project capabilities
+    when sufficient.
+3.  Add only dependencies that materially simplify the implementation.
+4.  Do not upgrade or replace packages as part of an unrelated task.
+
+Before running commands, check the scripts available in
+`client/package.json`. Use the package manager indicated by the
+lockfile; the current structure includes `package-lock.json`, so npm is
+the expected package manager unless the repository changes.
+
+## 8. Suggested Workflow for Agents
+
+For each task:
+
+1.  **Understand:** Read the relevant source files, types, styles, and
+    package scripts.
+2.  **Plan:** Identify the smallest set of files that need to change.
+3.  **Implement:** Follow the existing architecture and conventions.
+4.  **Verify:** Run relevant linting, type-checking, tests, or build
+    commands that are available.
+5.  **Review:** Inspect the diff for accidental changes, unused imports,
+    broken exports, accessibility issues, and responsive behavior.
+6.  **Report:** Summarize what changed, list verification commands and
+    results, and mention any remaining limitations.
+
+## 9. Important Boundaries
+
+-   The folder tree above reflects the structure visible when this guide
+    was created. The repository may evolve; inspect the current
+    filesystem before relying on it.
+-   Do not assume that folders or files not shown in the tree already
+    exist.
+-   Do not create speculative backend, database, authentication, or API
+    layers unless requested or required by the task.
+-   Do not edit generated directories such as `.next/` or installed
+    dependencies in `node_modules/`.
+-   Keep secrets in environment variables. Never expose `.env.local`
+    values in source code, logs, commits, or responses.
