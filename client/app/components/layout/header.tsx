@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Plus, Vote } from 'lucide-react';
-import { Button } from '@/components/ui';
+import { buttonVariants } from '../ui';
 
 export function Header() {
   return (
@@ -16,12 +16,16 @@ export function Header() {
 
       {/* Actions */}
       <div className="flex items-center gap-4">
-        <Button size="lg">
-          <Link href="/create-poll">
-            <Plus className="mr-2 size-4" />
-            Create Poll
-          </Link>
-        </Button>
+        <Link
+          href="/create-poll"
+          className={buttonVariants({
+            variant: 'default',
+            size: 'lg',
+          })}
+        >
+          <Plus className="mr-2 size-4" />
+          Create Poll
+        </Link>
 
         {/* User Avatar Placeholder */}
         <div className="bg-muted flex size-9 items-center justify-center rounded-full text-sm font-semibold">

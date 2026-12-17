@@ -1,7 +1,7 @@
 import { combineReducers } from '@reduxjs/toolkit';
 
-import pollReducer from './pollReducer';
-import userReducer from './userReducer';
+import { pollReducer } from '@/features/polls/redux/reducers';
+import { userReducer } from '@/features/users/redux/reducers';
 
 const rootReducer = combineReducers({
   poll: pollReducer,
@@ -9,5 +9,3 @@ const rootReducer = combineReducers({
 });
 
 export default rootReducer;
-export * from './pollReducer';
-export * from './userReducer';

@@ -1,5 +1,5 @@
-import { User, UserState } from '@/types';
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type { User, UserState } from '../../types';
 
 const initialState: UserState = {
   currentUser: null,

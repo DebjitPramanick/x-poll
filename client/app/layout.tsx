@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import './globals.css';
-import { PageLayout } from './components/layout';
+import { PageLayout } from '@/components/layout';
 import { Providers } from './providers';
 
 const manrope = Manrope({

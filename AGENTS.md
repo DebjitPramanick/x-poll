@@ -11,6 +11,10 @@ The repository currently has a single application directory at `client/`:
 ``` text
 client/
 ├── app/
+│   ├── (home)/
+│   │   ├── components/
+│   │   │   └── stat-card.tsx
+│   │   └── page.tsx
 │   ├── components/
 │   │   ├── layout/
 │   │   │   ├── header.tsx
@@ -20,22 +24,29 @@ client/
 │   │   ├── typography/
 │   │   │   └── index.tsx
 │   │   └── ui/
+│   ├── create-poll/
+│   ├── features/
+│   │   ├── polls/
+│   │   │   ├── components/
+│   │   │   ├── redux/
+│   │   │   ├── repositories/
+│   │   │   ├── services/
+│   │   │   └── types/
+│   │   └── users/
+│   │       ├── redux/
+│   │       └── types/
 │   ├── lib/
 │   │   └── utils.ts
 │   ├── providers.tsx
-│   ├── create-poll/
 │   ├── my-polls/
 │   ├── redux/
 │   │   ├── reducers/
 │   │   ├── index.ts
 │   │   └── store.ts
-│   ├── types/
-│   │   ├── data.ts
-│   │   ├── index.ts
-│   │   └── state.ts
+│   ├── error.tsx
 │   ├── globals.css
 │   ├── layout.tsx
-│   └── page.tsx
+│   └── loading.tsx
 ├── public/
 ├── components.json
 ├── next.config.ts
@@ -44,12 +55,14 @@ client/
 ```
 
 This file is the repository-level guide for AI coding agents. Follow it
-when exploring, modifying, or adding code.
+when exploring, modifying, or adding code. Inspect nested `AGENTS.md`
+files for more specific instructions, including generated framework
+guidance.
 
 The tree is a guide to the main structure, not an exhaustive inventory;
-inspect the current `client/app/` tree before relying on it. The root
-`AGENTS.md` applies to the app. Do not assume a deleted or generated
-`client/AGENTS.md` contains additional current project guidance.
+inspect the current `client/app/` tree before relying on it. This guide
+applies across the app; more specific nested instructions take
+precedence where they apply.
 
 ## 1. General Working Rules
 
@@ -75,9 +88,9 @@ inspect the current `client/app/` tree before relying on it. The root
 
 This is the Next.js App Router application directory.
 
--   `page.tsx`: the root route page (`/`). Inspect it before changing
-    the dashboard/root route. The dashboard currently lives at `/`;
-    update sidebar links if route ownership changes.
+-   `(home)/page.tsx`: the dashboard route (`/`). Parenthesized route
+    groups organize route files without adding a URL segment. Inspect
+    this page before changing the dashboard or root route.
 -   `layout.tsx`: the root application layout. Use it for global
     document structure, shared providers, and global application-level
     configuration.
@@ -91,8 +104,9 @@ Current feature routes include `app/create-poll/` (`/create-poll`) and
 `app/my-polls/` (`/my-polls`). Route-local `loading.tsx` and
 `error.tsx` files belong beside the route they handle; `app/loading.tsx`
 and `app/error.tsx` provide root-segment UI. Keep these files consistent
-with the route tree and avoid retaining obsolete route directories. The
-dashboard is the root route; there is no current `/dashboard` route.
+with the route tree and avoid retaining obsolete route directories.
+The dashboard is the root route; there is no current `/dashboard`
+route.
 
 The installed Next.js version is declared in `client/package.json` and
 may have version-specific APIs. Before implementing unfamiliar or
@@ -102,8 +116,8 @@ bundled with the installed package under `client/node_modules/next/dist/docs/`.
 ### `client/app/components/`
 
 Shared application components live here. Keep components reusable and
-avoid placing poll-specific business logic in generic layout or UI
-components.
+feature-neutral. Put poll- or user-specific components in their owning
+feature under `app/features/`.
 
 #### `components/layout/`
 
@@ -122,7 +136,7 @@ components.
 Import layout components through the barrel when appropriate:
 
 ``` tsx
-import { PageLayout } from "@/app/components/layout";
+import { PageLayout } from "@/components/layout";
 ```
 
 Verify the actual TypeScript path aliases and exports before using or
@@ -164,26 +178,36 @@ Shared application utilities live here.
     functions.
 
 Put general-purpose helpers here. Keep domain-specific operations close
-to the feature that owns them when a feature structure is introduced.
+to the feature that owns them. Poll persistence belongs with the poll
+feature rather than in this shared utility directory.
 
-### `client/app/types/` and `client/app/redux/`
+### `client/app/features/`
 
--   `types/data.ts` contains shared user, poll, option, and vote domain
-    types; `types/state.ts` contains Redux state types; `types/index.ts`
-    re-exports both. Extend these definitions instead of duplicating
-    them in route components.
--   Redux Toolkit is configured in `redux/store.ts`; `redux/reducers/`
-    combines the `poll` and `user` reducers. `redux/index.ts` re-exports
-    store types. Reducer actions are exported from
-    `redux/reducers/index.ts`.
--   `providers.tsx` is the client component that provides the Redux store
-    to the application. The root `layout.tsx` wraps `PageLayout` and its
-    route content in `Providers`. Keep provider-dependent hooks in client
-    components.
+-   `features/polls/` owns poll types and state (`types/`), poll UI
+    (`components/`), validation and operations (`services/`), persistence
+    contracts and the Dexie implementation/database (`repositories/`),
+    and poll reducers/thunks (`redux/`).
+-   `features/users/` owns user types/state and user reducers.
+-   Keep feature-specific dependencies in the owning feature. Each
+    subfolder with shared exports should maintain an `index.ts` barrel;
+    use those barrels for feature imports where practical.
+-   The home route's `components/stat-card.tsx` is dashboard-specific;
+    keep it with that route. Poll cards belong in
+    `features/polls/components/`.
+
+### `client/app/redux/`
+
+-   Redux Toolkit is configured in `redux/store.ts`. The root
+    `redux/reducers/index.ts` combines reducers from the poll and user
+    features; feature reducers and poll thunks live alongside their
+    feature code.
+-   `redux/index.ts` re-exports store types. `providers.tsx` is the
+    client component that provides the store, and root `layout.tsx`
+    wraps `PageLayout` and route content in `Providers`. Keep
+    provider-dependent hooks in client components.
 -   Inspect reducer implementations before relying on their behavior.
-    In particular, a reducer action may exist before its state update is
-    implemented. Redux state is in memory; do not assume it persists
-    across reloads or devices.
+    Redux state is in memory; do not assume it persists across reloads
+    or devices.
 
 ### `client/public/`
 
@@ -243,7 +267,12 @@ import type { ReactNode } from "react";
 -   Use semantic HTML elements and accessible labels for form controls.
 -   Avoid arbitrary values when an existing spacing, sizing, or color
     token is suitable.
-
+-   Use Base UI APIs and composition patterns.
+-   Do not use Radix-specific props such as `asChild`.
+-   Use the `render` prop where supported by the component.
+-   Always inspect the existing shadcn component implementation
+    before assuming its supported props.
+-   Prefer existing components over implementing custom primitives.
 ## 6. Polling Product Guidance
 
 X-Poll is a polling application. When implementing poll-related
