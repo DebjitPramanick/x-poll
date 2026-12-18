@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, ListChecks } from 'lucide-react';
+import { HomeIcon, ListChecks } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navigationItems = [
   {
-    label: 'Dashboard',
+    label: 'Home',
     href: '/',
-    icon: LayoutDashboard,
+    icon: HomeIcon,
   },
   {
     label: 'My Polls',

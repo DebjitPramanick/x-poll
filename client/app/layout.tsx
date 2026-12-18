@@ -3,6 +3,7 @@ import { Manrope } from 'next/font/google';
 import './globals.css';
 import { PageLayout } from '@/components/layout';
 import { Providers } from './providers';
+import { Toaster } from './components/ui';
 
 const manrope = Manrope({
   variable: '--font-manrope',
@@ -19,7 +20,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="en" className={`${manrope.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Providers>
-          <PageLayout>{children}</PageLayout>
+          <PageLayout>
+            {children}
+            <Toaster position="top-right" richColors />
+          </PageLayout>
         </Providers>
       </body>
     </html>

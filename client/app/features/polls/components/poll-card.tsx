@@ -1,9 +1,16 @@
 import Link from 'next/link';
-import { ArrowUpRight, CalendarDays, Vote } from 'lucide-react';
+import { ArrowUpRight, CalendarDays } from 'lucide-react';
 
 import { H2, Muted } from '@/components/typography';
-import { Badge, Button, Card, CardContent } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  buttonVariants,
+  Card,
+  CardContent,
+} from '@/components/ui';
 import type { Poll, PollStatus } from '../types';
+import { formatDateTime } from '@/lib/date';
 
 export type ViewMode = 'grid' | 'list';
 
@@ -54,14 +61,6 @@ function getStatusBadge(status: PollStatus) {
   );
 }
 
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat('en', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(date));
-}
-
 export function PollCard({ poll, viewMode }: PollCardProps) {
   const status = getPollStatus(poll);
 
@@ -101,13 +100,8 @@ export function PollCard({ poll, viewMode }: PollCardProps) {
 
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
             <span className="flex items-center gap-1.5">
-              <Vote className="size-3.5" />
-              21 options {/**TODO: think about something for this count */}
-            </span>
-
-            <span className="flex items-center gap-1.5">
               <CalendarDays className="size-3.5" />
-              {formatDate(poll.createdAt)}
+              {formatDateTime(poll.createdAt)}
             </span>
           </div>
         </div>
@@ -120,15 +114,19 @@ export function PollCard({ poll, viewMode }: PollCardProps) {
           }
         >
           <div className="text-muted-foreground text-xs">
-            Ends {formatDate(poll.endDate)}
+            Ends {formatDateTime(poll.endDate)}
           </div>
 
-          <Button variant="outline" size="sm">
-            <Link href={`/polls/${poll.id}`}>
-              View Poll
-              <ArrowUpRight className="ml-2 size-3.5" />
-            </Link>
-          </Button>
+          <Link
+            href={`/polls/${poll.id}`}
+            className={buttonVariants({
+              variant: 'outline',
+              size: 'sm',
+            })}
+          >
+            View Poll
+            <ArrowUpRight className="ml-2 size-3.5" />
+          </Link>
         </div>
       </CardContent>
     </Card>

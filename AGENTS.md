@@ -12,8 +12,6 @@ The repository currently has a single application directory at `client/`:
 client/
 ├── app/
 │   ├── (home)/
-│   │   ├── components/
-│   │   │   └── stat-card.tsx
 │   │   └── page.tsx
 │   ├── components/
 │   │   ├── layout/
@@ -41,10 +39,13 @@ client/
 │   │       ├── redux/
 │   │       └── types/
 │   ├── lib/
-│   │   ├── date/
+│   │   ├── date.ts
 │   │   └── utils.ts
 │   ├── providers.tsx
 │   ├── my-polls/
+│   │   ├── components/
+│   │   │   └── stat-card.tsx
+│   │   └── page.tsx
 │   ├── redux/
 │   │   ├── reducers/
 │   │   ├── index.ts
@@ -94,9 +95,9 @@ precedence where they apply.
 
 This is the Next.js App Router application directory.
 
--   `(home)/page.tsx`: the dashboard route (`/`). Parenthesized route
-    groups organize route files without adding a URL segment. Inspect
-    this page before changing the dashboard or root route.
+-   `(home)/page.tsx`: the home route (`/`), which lists polls currently
+    accepting votes. Parenthesized route groups organize route files
+    without adding a URL segment.
 -   `layout.tsx`: the root application layout. Use it for global
     document structure, shared providers, and global application-level
     configuration.
@@ -111,8 +112,15 @@ Current feature routes include `app/create-poll/` (`/create-poll`) and
 `error.tsx` files belong beside the route they handle; `app/loading.tsx`
 and `app/error.tsx` provide root-segment UI. Keep these files consistent
 with the route tree and avoid retaining obsolete route directories.
-The dashboard is the root route; there is no current `/dashboard`
+The home page is the root route; there is no current `/dashboard`
 route.
+
+-   `my-polls/page.tsx`: the `/my-polls` route, which shows poll
+    statistics and polls owned by the current user. Its
+    `components/stat-card.tsx` is route-specific; keep it in this route
+    folder rather than in the home route or shared components.
+-   `loading.tsx` uses the shared UI `Spinner` for the root loading
+    state. The application `Toaster` is mounted in `layout.tsx`.
 
 The installed Next.js version is declared in `client/package.json` and
 may have version-specific APIs. Before implementing unfamiliar or
@@ -142,6 +150,8 @@ Application shell and navigation components:
 Keep the layout components focused on presentation and navigation. Do
 not put poll data access, persistence, or domain rules in these
 components.
+Keep page actions such as creating a poll in the relevant route page,
+rather than adding route-specific actions to the shared header.
 
 Import layout components through the barrel when appropriate:
 
@@ -172,6 +182,9 @@ This directory contains shadcn/ui components and related UI primitives.
     business logic here.
 -   When adding a shadcn component, use the project's existing shadcn
     configuration and conventions.
+-   `spinner.tsx` is the shared loading indicator. Export new shared UI
+    components from `components/ui/index.ts` when they are intended to
+    be imported through that barrel.
 -   Avoid introducing another component library unless the task
     explicitly requires it.
 
@@ -191,9 +204,9 @@ Put general-purpose helpers here. Keep domain-specific operations close
 to the feature that owns them. Poll persistence belongs with the poll
 feature rather than in this shared utility directory.
 
--   `lib/date/` contains shared date-fns helpers for parsing, formatting,
-    comparisons, ranges, and date differences. Check its exports before
-    adding another general date helper.
+-   `lib/date.ts` contains shared date-fns helpers for parsing,
+    formatting, comparisons, ranges, and date differences. Check its
+    exports before adding another general date helper.
 
 ### `client/app/features/`
 
@@ -209,8 +222,9 @@ feature rather than in this shared utility directory.
 -   Keep feature-specific dependencies in the owning feature. Each
     subfolder with shared exports should maintain an `index.ts` barrel;
     use those barrels for feature imports where practical.
--   The home route's `components/stat-card.tsx` is dashboard-specific;
-    keep it with that route. Poll cards belong in
+-   The home route lists active polls; `/my-polls` owns the statistics
+    cards and the list of the current user's polls. Keep route-specific
+    page components beside their route. Poll cards belong in
     `features/polls/components/`.
 -   `create-poll/page.tsx` composes the shared `PageHeader` with
     `features/polls/components/CreatePollForm`. The form schema and
@@ -227,6 +241,10 @@ feature rather than in this shared utility directory.
     `redux/reducers/index.ts` combines reducers from the poll and user
     features; feature reducers and poll thunks live alongside their
     feature code.
+-   Poll reducer logic is defined in
+    `features/polls/redux/reducers/index.ts`, and poll thunks are
+    defined in `features/polls/redux/thunks/index.ts`; avoid relying on
+    separate `poll.reducer.ts` or `poll.thunk.ts` modules.
 -   `redux/index.ts` re-exports store types. `providers.tsx` is the
     client component that provides the store, and root `layout.tsx`
     wraps `PageLayout` and route content in `Providers`. Keep
@@ -234,6 +252,9 @@ feature rather than in this shared utility directory.
 -   Inspect reducer implementations before relying on their behavior.
     Redux state is in memory; do not assume it persists across reloads
     or devices.
+-   When a component needs to catch a thunk failure, await
+    `dispatch(thunk(arg)).unwrap()` in a `try/catch`. A regular thunk
+    dispatch resolves with the fulfilled or rejected action.
 
 ### `client/public/`
 

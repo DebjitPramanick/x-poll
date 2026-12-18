@@ -1,6 +1,7 @@
 'use client';
 
 import { useForm, useFieldArray, useWatch } from 'react-hook-form';
+import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Trash2 } from 'lucide-react';
 
@@ -23,10 +24,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux';
 import { createPollAsync } from '../redux';
 import { PollCreate } from '../types';
+import { toast } from 'sonner';
+import { getErrorMsg } from '@/lib/utils';
 
 const CreatePollForm = () => {
   const currentUser = useSelector((state: RootState) => state.user.currentUser);
   const dispatch = useDispatch<AppDispatch>();
+  const router = useRouter();
 
   const [openSections, setOpenSections] = useState({
     basic: true,
@@ -86,7 +90,14 @@ const CreatePollForm = () => {
 
     const newPoll: PollCreate = { ...rest, ownerId: currentUser?.id || 'ABC' };
 
-    dispatch(createPollAsync(newPoll));
+    try {
+      await dispatch(createPollAsync(newPoll)).unwrap();
+      toast.success('Poll created successfully.');
+      router.push('/');
+    } catch (error) {
+      const message = getErrorMsg(error, 'Failed to create poll.');
+      toast.error(message);
+    }
   };
 
   const onInvalid = (errors: typeof form.formState.errors) => {
