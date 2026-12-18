@@ -1,25 +1,79 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { HomeIcon, ListChecks } from 'lucide-react';
-import { cn } from '@/lib/utils';
-
-const navigationItems = [
-  {
-    label: 'Home',
-    href: '/',
-    icon: HomeIcon,
-  },
-  {
-    label: 'My Polls',
-    href: '/my-polls',
-    icon: ListChecks,
-  },
-];
+import { usePathname, useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  Ellipsis,
+  HomeIcon,
+  LoaderCircle,
+  LogOut,
+  ListChecks,
+  DatabaseCog,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  Button,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui';
+import { P } from '@/components/typography';
+import { cn, getErrorMsg, getUserNameInitials } from '@/lib/utils';
+import type { AppDispatch, RootState } from '@/redux';
+import { logOut, UserRole } from '@/features/users';
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const dispatch = useDispatch<AppDispatch>();
+  const currentUser = useSelector((state: RootState) => state.user.currentUser);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const userInitials = getUserNameInitials(currentUser?.name);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+
+    try {
+      await dispatch(logOut()).unwrap();
+      setIsAccountMenuOpen(false);
+      router.replace('/login');
+    } catch (error) {
+      toast.error(getErrorMsg(error, 'Unable to log out. Please try again.'));
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
+  const navigationItems = useMemo(() => {
+    const userRole = currentUser?.role;
+    const isAdmin = userRole === UserRole.ADMIN;
+
+    return [
+      {
+        label: 'Home',
+        href: '/',
+        icon: HomeIcon,
+      },
+      {
+        label: 'My Polls',
+        href: '/my-polls',
+        icon: ListChecks,
+      },
+      ...(isAdmin
+        ? [
+            {
+              label: 'Data Seed',
+              href: '/admin/seed',
+              icon: DatabaseCog,
+            },
+          ]
+        : []),
+    ];
+  }, [currentUser]);
 
   return (
     <aside className="bg-background sticky top-16 flex h-[calc(100vh-4rem)] w-64 shrink-0 flex-col border-r p-4">
@@ -55,12 +109,50 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="bg-muted/50 mt-auto rounded-lg p-4">
-        <p className="text-sm font-semibold">X-Poll</p>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Create polls. Collect opinions. Make decisions.
-        </p>
-      </div>
+      {currentUser && (
+        <div className="bg-muted/50 mt-auto flex items-center gap-3 rounded-lg p-3">
+          <div
+            aria-hidden="true"
+            className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+          >
+            {userInitials || 'U'}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <P className="truncate text-sm font-medium">{currentUser.name}</P>
+          </div>
+
+          <Popover open={isAccountMenuOpen} onOpenChange={setIsAccountMenuOpen}>
+            <PopoverTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Open account menu"
+                  aria-expanded={isAccountMenuOpen}
+                />
+              }
+            >
+              <Ellipsis className="size-4" />
+            </PopoverTrigger>
+            <PopoverContent align="end" side="top" className="w-44">
+              <Button
+                variant="ghost"
+                className="text-destructive hover:text-destructive w-full justify-start"
+                disabled={isLoggingOut}
+                onClick={handleLogout}
+              >
+                {isLoggingOut ? (
+                  <LoaderCircle className="animate-spin" />
+                ) : (
+                  <LogOut />
+                )}
+                {isLoggingOut ? 'Logging out…' : 'Logout'}
+              </Button>
+            </PopoverContent>
+          </Popover>
+        </div>
+      )}
     </aside>
   );
 }

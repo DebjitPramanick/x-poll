@@ -30,7 +30,7 @@ export function PollCard({ poll, viewMode }: PollCardProps) {
         className={
           viewMode === 'list'
             ? 'flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between'
-            : 'flex flex-1 flex-col gap-4 p-5'
+            : 'flex flex-1 flex-col gap-4 px-4'
         }
       >
         <div className="min-w-0 flex-1 space-y-3">

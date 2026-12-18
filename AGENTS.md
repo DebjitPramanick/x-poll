@@ -13,8 +13,12 @@ client/
 ├── app/
 │   ├── (home)/
 │   │   └── page.tsx
+│   ├── admin/
+│   │   └── seed/
+│   │       └── page.tsx
 │   ├── components/
 │   │   ├── layout/
+│   │   │   ├── app-shell.tsx
 │   │   │   ├── collapsible-section.tsx
 │   │   │   ├── header.tsx
 │   │   │   ├── index.ts
@@ -26,7 +30,14 @@ client/
 │   │   │   └── index.tsx
 │   │   └── ui/
 │   ├── create-poll/
+│   ├── database/
+│   │   └── index.ts
 │   ├── features/
+│   │   ├── admin/
+│   │   │   ├── components/
+│   │   │   ├── data/
+│   │   │   ├── services/
+│   │   │   └── types/
 │   │   ├── polls/
 │   │   │   ├── components/
 │   │   │   │   ├── create-poll-form.tsx
@@ -45,11 +56,17 @@ client/
 │   │   │   ├── types/
 │   │   │   └── utils/
 │   │   └── users/
+│   │       ├── components/
+│   │       ├── constants/
+│   │       ├── repositories/
 │   │       ├── redux/
+│   │       ├── services/
 │   │       └── types/
 │   ├── lib/
 │   │   ├── date.ts
 │   │   └── utils.ts
+│   ├── login/
+│   │   └── page.tsx
 │   ├── providers.tsx
 │   ├── my-polls/
 │   │   ├── components/
@@ -115,6 +132,10 @@ This is the Next.js App Router application directory.
 -   `layout.tsx`: the root application layout. Use it for global
     document structure, shared providers, and global application-level
     configuration.
+-   `database/index.ts` owns the shared Dexie database and its poll,
+    option, vote, selection, and user tables. Feature repositories use
+    this shared database; do not create another Dexie instance for a
+    feature.
 -   `globals.css`: global styles, Tailwind configuration/imports, theme
     variables, and global design tokens. Check this file before adding
     global styling or changing colors and typography.
@@ -133,6 +154,18 @@ and `app/error.tsx` provide root-segment UI. Keep these files consistent
 with the route tree and avoid retaining obsolete route directories.
 The home page is the root route; there is no current `/dashboard`
 route.
+
+-   `admin/seed/page.tsx` (`/admin/seed`) renders the demo-data
+    management page from `features/admin/components/`. `AppShell` limits
+    `/admin` routes to users with the admin role. This client-side route
+    check is navigation control, not a trusted authorization boundary.
+
+-   `login/page.tsx` renders the preset-account login form.
+-   `components/layout/app-shell.tsx` restores the current user, handles
+    login redirects, applies role-based route checks, and renders the
+    authenticated `PageLayout`. Keep provider-dependent auth and
+    navigation logic in this client component rather than the root
+    server layout.
 
 -   `my-polls/page.tsx`: the `/my-polls` route, which shows poll
     statistics and polls owned by the current user. Its
@@ -244,6 +277,28 @@ feature rather than in this shared utility directory.
     identifiers and timestamps. The Dexie repository supplies the record
     ID and creation timestamp when saving it.
 -   `features/users/` owns user types/state and user reducers.
+-   `features/users/constants/` defines the supported role values,
+    preset demo accounts, and the current-user storage key.
+-   `features/users/repositories/` defines the user data contract and
+    its Dexie implementation; `services/` exposes the repository to
+    Redux thunks. User lookup uses the shared database's users table.
+-   `features/users/redux/thunks/index.ts` defines `logIn` (by preset
+    user's name and email), `signUp`, `fetchUser` (restore the stored
+    user), and `logOut` (clear the stored identity). The user slice tracks
+    initial loading so the app shell can wait for restoration before
+    redirecting.
+-   The selected user ID is stored under `CURRENT_USER_STORAGE_KEY` in
+    browser local storage. This supports the demo session across reloads;
+    it is not secure authentication or a trusted authorization boundary.
+-   `features/admin/` owns the local demo-data management page, seed
+    definitions, progress/stat types, and database seed/reset service.
+    `data/index.ts` defines 30 unique polls: 10 active, 10 upcoming, and
+    10 ended. The seed service derives poll dates from each definition's
+    status and writes users, polls, options, votes, and selections to the
+    shared Dexie database. Keep those writes in the Dexie transaction;
+    avoid timers or other non-database waits inside it, because the
+    transaction can become inactive. Reset clears demo records and
+    preserves an existing user whose email matches `ADMIN_EMAIL`.
 -   Keep feature-specific dependencies in the owning feature. Each
     subfolder with shared exports should maintain an `index.ts` barrel;
     use those barrels for feature imports where practical.
@@ -265,6 +320,9 @@ feature rather than in this shared utility directory.
     vote and its selections together, and `getVotes` returns all votes,
     their selections, and the matching voter's submitted vote. Poll
     results derive per-option totals from vote selections.
+-   In the poll viewer, `poll.settings.showResultsBeforeEnd` controls
+    whether results can appear before a poll ends. Preserve this setting
+    when changing voting or results UI.
 -   `features/polls/utils/index.ts` exports `getVoterKey`, which uses a
     supplied user ID when available; otherwise it creates or reuses a
     guest key in local storage and scopes it to the poll. The poll viewer
@@ -301,7 +359,7 @@ feature rather than in this shared utility directory.
     separate `user.reducer.ts` module.
 -   `redux/index.ts` re-exports store types. `providers.tsx` is the
     client component that provides the store, and root `layout.tsx`
-    wraps `PageLayout` and route content in `Providers`. Keep
+    wraps `AppShell` and route content in `Providers`. Keep
     provider-dependent hooks in client components.
 -   Inspect reducer implementations before relying on their behavior.
     Redux state is in memory; do not assume it persists across reloads

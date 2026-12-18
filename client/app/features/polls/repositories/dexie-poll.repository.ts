@@ -6,7 +6,7 @@ import type {
   PollVote,
   PollVoteSelection,
 } from '../types';
-import { db } from './database';
+import { db } from '@/database';
 import type { PollRepository } from './poll.repository';
 import { getVoterKey } from '../utils';
 

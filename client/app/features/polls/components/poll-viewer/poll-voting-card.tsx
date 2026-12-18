@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Loader2, LockKeyhole, Vote } from 'lucide-react';
 import { PollOptionItem } from './poll-option-item';
 import { PollResults } from './poll-results';
@@ -86,14 +86,19 @@ export function PollVotingCard({
       const selectionIds = voteSelections
         .filter((selection) => selection.voteId === submittedVote.id)
         .map((selection) => selection.optionId);
-      console.log(selectionIds);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedOptionIds(selectionIds);
       setHasSubmitted(true);
     }
   }, [submittedVote, voteSelections]);
 
-  const showResults = hasSubmitted || pollStatus === 'ended';
+  const showResults = useMemo(() => {
+    const showResultsBeforeEnd = poll.settings.showResultsBeforeEnd;
+    if (showResultsBeforeEnd) {
+      return hasSubmitted || pollStatus === 'ended';
+    }
+    return pollStatus === 'ended';
+  }, [hasSubmitted, pollStatus, poll.settings.showResultsBeforeEnd]);
 
   return (
     <Card className="rounded-2xl shadow-sm">

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import './globals.css';
-import { PageLayout } from '@/components/layout';
+import { AppShell } from '@/components/layout';
 import { Providers } from './providers';
 import { Toaster } from './components/ui';
 
@@ -20,10 +20,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="en" className={`${manrope.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Providers>
-          <PageLayout>
+          <AppShell>
             {children}
             <Toaster position="top-right" richColors />
-          </PageLayout>
+          </AppShell>
         </Providers>
       </body>
     </html>

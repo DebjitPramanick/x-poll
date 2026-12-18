@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import { Vote } from 'lucide-react';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/redux';
+import { getUserNameInitials } from '@/lib/utils';
 
 export function Header() {
+  const currentUser = useSelector((state: RootState) => state.user.currentUser);
+
   return (
     <header className="bg-background sticky top-0 z-50 flex h-16 items-center justify-between border-b px-4">
       {/* Logo */}
@@ -17,7 +22,7 @@ export function Header() {
       <div className="flex items-center gap-4">
         {/* User Avatar Placeholder */}
         <div className="bg-muted flex size-9 items-center justify-center rounded-full text-sm font-semibold">
-          U
+          {getUserNameInitials(currentUser?.name)}
         </div>
       </div>
     </header>

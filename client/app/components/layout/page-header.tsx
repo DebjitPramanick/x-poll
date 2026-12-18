@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { H1, Muted } from '../typography';
+import { H2, Muted } from '../typography';
 
 interface PageHeaderProps {
   title: string;
@@ -13,12 +13,12 @@ export const PageHeader = ({
   actionNode,
 }: PageHeaderProps) => {
   return (
-    <div className="mb-2 mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <header className="mb-2 mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div className="space-y-1">
-        <H1 className="text-3xl">{title}</H1>
+        <H2 className="text-3xl">{title}</H2>
         {description && <Muted>{description}</Muted>}
       </div>
       {actionNode}
-    </div>
+    </header>
   );
 };
