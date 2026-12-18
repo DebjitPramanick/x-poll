@@ -4,13 +4,9 @@ import { useState } from 'react';
 import { CheckCircle2, Loader2, LockKeyhole, Vote } from 'lucide-react';
 import { PollOptionItem } from './poll-option-item';
 import { PollResults } from './poll-results';
-import {
-  Poll,
-  PollOption,
-  SubmitVotePayload,
-  PollVote,
-  CombinedPollDetails,
-} from '../../types';
+import { Button, Card, CardContent, CardHeader } from '@/components/ui';
+import { H3, Muted } from '@/components/typography';
+import { type SubmitVotePayload, type CombinedPollDetails } from '../../types';
 import { getPollStatus } from '../../utils';
 
 type PollVotingCardProps = {
@@ -85,19 +81,19 @@ export function PollVotingCard({
   const showResults = hasSubmitted || pollStatus === 'ended';
 
   return (
-    <section className="bg-card rounded-2xl border shadow-sm">
-      <div className="flex items-center justify-between border-b px-5 py-4">
+    <Card className="rounded-2xl shadow-sm">
+      <CardHeader className="flex flex-row items-center justify-between border-b px-5 py-4">
         <div>
-          <h2 className="font-semibold">
+          <H3 className="text-base">
             {showResults ? 'Poll results' : 'Cast your vote'}
-          </h2>
-          <p className="text-muted-foreground mt-1 text-xs">
+          </H3>
+          <Muted className="mt-1 text-xs">
             {showResults
-              ? `${votes.toLocaleString()} people participated`
+              ? `${votes.length.toLocaleString()} people participated`
               : isMultipleChoice
                 ? `Select up to ${poll.settings.maxSelections ?? options.length} options`
                 : 'Choose one option'}
-          </p>
+          </Muted>
         </div>
 
         <div className="bg-primary/10 flex size-10 items-center justify-center rounded-xl">
@@ -107,9 +103,9 @@ export function PollVotingCard({
             <Vote className="text-primary size-5" />
           )}
         </div>
-      </div>
+      </CardHeader>
 
-      <div className="space-y-4 p-5">
+      <CardContent className="space-y-4 p-5">
         {showResults ? (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
             <PollResults
@@ -133,9 +129,9 @@ export function PollVotingCard({
             </div>
 
             {error && (
-              <p role="alert" className="text-destructive text-sm">
+              <Muted role="alert" className="text-destructive">
                 {error}
-              </p>
+              </Muted>
             )}
 
             {pollStatus === 'upcoming' && (
@@ -146,11 +142,11 @@ export function PollVotingCard({
             )}
 
             {pollStatus === 'active' && (
-              <button
+              <Button
                 type="button"
                 onClick={handleSubmit}
                 disabled={!selectedOptionIds.length || isSubmitting}
-                className="bg-primary text-primary-foreground flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200 hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-auto w-full rounded-xl px-5 py-3 font-semibold duration-200 active:scale-[0.99]"
               >
                 {isSubmitting ? (
                   <>
@@ -163,7 +159,7 @@ export function PollVotingCard({
                     <Vote className="size-4" />
                   </>
                 )}
-              </button>
+              </Button>
             )}
           </>
         )}
@@ -175,20 +171,20 @@ export function PollVotingCard({
           >
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />
             <div>
-              <p className="text-sm font-semibold">Vote submitted!</p>
-              <p className="text-muted-foreground mt-1 text-xs">
+              <H3 className="text-sm">Vote submitted!</H3>
+              <Muted className="mt-1 text-xs">
                 Thank you for participating in this poll.
-              </p>
+              </Muted>
             </div>
           </div>
         )}
 
         {pollStatus === 'ended' && (
-          <p className="text-muted-foreground text-center text-xs">
+          <Muted className="text-center text-xs">
             This poll has ended. Voting is closed.
-          </p>
+          </Muted>
         )}
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
 }

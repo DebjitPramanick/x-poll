@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { ArrowLeft, CalendarClock, CircleHelp, Share2 } from 'lucide-react';
 import { PollVotingCard } from './poll-voting-card';
 import { PollMeta } from './poll-meta';
-import { Badge, Button } from '@/components/ui';
-import { CombinedPollDetails, SubmitVotePayload } from '../../types';
+import { Badge, Button, Card } from '@/components/ui';
+import type { CombinedPollDetails, SubmitVotePayload } from '../../types';
 import { useMemo } from 'react';
-import { Muted } from '@/components/typography';
+import { H3, Muted, P } from '@/components/typography';
 import { getPollStatus, getPollStatusBadgeConfig } from '../../utils';
 import { PageHeader } from '@/components/layout';
 
@@ -66,11 +66,11 @@ export function PollDetails({ pollDetails, onSubmitVote }: PollDetailsProps) {
                 {statusBadgeConfig.label}
               </Badge>
 
-              <span className="bg-muted text-muted-foreground rounded-full px-3 py-1 text-xs font-medium">
+              <Badge variant="secondary">
                 {poll.type === 'single_choice'
                   ? 'Single choice'
                   : 'Multiple choice'}
-              </span>
+              </Badge>
             </div>
 
             {poll.description && (
@@ -93,9 +93,9 @@ export function PollDetails({ pollDetails, onSubmitVote }: PollDetailsProps) {
           </div> */}
 
             <div>
-              <p className="text-sm font-medium">{'Debjit Pramanick'}</p>{' '}
+              <P className="text-sm font-medium">{'Debjit Pramanick'}</P>
               {/** TODO: Replace with dynamic data*/}
-              <p className="text-muted-foreground text-xs">Poll creator</p>
+              <Muted className="text-xs">Poll creator</Muted>
             </div>
           </div>
         </section>
@@ -115,33 +115,33 @@ export function PollDetails({ pollDetails, onSubmitVote }: PollDetailsProps) {
           </div>
 
           <aside className="space-y-4">
-            <div className="bg-card rounded-2xl border p-5">
+            <Card className="rounded-2xl p-5">
               <div className="mb-3 flex items-center gap-2">
                 <CircleHelp className="text-muted-foreground size-4" />
-                <h3 className="text-sm font-semibold">About this poll</h3>
+                <H3 className="text-sm">About this poll</H3>
               </div>
 
-              <p className="text-muted-foreground text-sm leading-6">
+              <Muted className="leading-6">
                 {poll.type === 'single_choice'
                   ? 'Select one option that best represents your opinion.'
                   : `Choose up to ${poll.settings.maxSelections ?? options} options that best represent your opinion.`}{' '}
-              </p>
-            </div>
+              </Muted>
+            </Card>
 
-            <div className="bg-card rounded-2xl border p-5">
+            <Card className="rounded-2xl p-5">
               <div className="mb-3 flex items-center gap-2">
                 <CalendarClock className="text-muted-foreground size-4" />
-                <h3 className="text-sm font-semibold">Voting period</h3>
+                <H3 className="text-sm">Voting period</H3>
               </div>
 
-              <p className="text-muted-foreground text-sm">
+              <Muted>
                 {pollStatus === 'active'
                   ? 'Voting is currently open.'
                   : pollStatus === 'upcoming'
                     ? 'Voting will open soon.'
                     : 'Voting for this poll is closed.'}
-              </p>
-            </div>
+              </Muted>
+            </Card>
           </aside>
         </div>
       </main>

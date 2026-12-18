@@ -1,5 +1,7 @@
 import { CheckCircle2 } from 'lucide-react';
-import { PollOption } from '../../types';
+import { Badge, Progress } from '@/components/ui';
+import { Muted } from '@/components/typography';
+import type { PollOption } from '../../types';
 
 type PollResultsProps = {
   options: PollOption[];
@@ -13,8 +15,6 @@ export function PollResults({
   selectedOptionIds = [],
 }: PollResultsProps) {
   //   const sortedOptions = [...options].sort((a, b) => b.votes - a.votes);
-
-  const maxVotes = Math.max(...options.map((option) => 4), 0);
 
   return (
     <div className="space-y-5">
@@ -37,34 +37,22 @@ export function PollResults({
                 )}
 
                 {isLeading && (
-                  <span className="bg-primary/10 text-primary shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold">
+                  <Badge variant="secondary" className="text-primary">
                     Leading
-                  </span>
+                  </Badge>
                 )}
               </div>
 
-              <span className="shrink-0 text-sm font-semibold tabular-nums">
+              <Muted className="text-foreground shrink-0 font-semibold tabular-nums">
                 {percentage}%
-              </span>
+              </Muted>
             </div>
 
-            <div
-              className="bg-muted h-2.5 overflow-hidden rounded-full"
-              role="progressbar"
+            <Progress
+              className="gap-0 [&_[data-slot=progress-track]]:h-2.5"
+              value={percentage}
               aria-label={`${option.text}: ${percentage}%`}
-              aria-valuenow={percentage}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="bg-primary h-full rounded-full transition-[width] duration-700 ease-out"
-                style={{ width: `${percentage}%` }}
-              />
-            </div>
-
-            <p className="text-muted-foreground text-xs">
-              {/* {option.votes.toLocaleString()} votes */}
-            </p>
+            />
           </div>
         );
       })}
