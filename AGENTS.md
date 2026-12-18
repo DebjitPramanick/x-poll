@@ -20,6 +20,7 @@ client/
 │   │   │   ├── index.ts
 │   │   │   ├── pagelayout.tsx
 │   │   │   ├── page-header.tsx
+│   │   │   ├── pager-loader.tsx
 │   │   │   └── sidebar.tsx
 │   │   ├── typography/
 │   │   │   └── index.tsx
@@ -28,7 +29,15 @@ client/
 │   ├── features/
 │   │   ├── polls/
 │   │   │   ├── components/
-│   │   │   │   └── create-poll-form.tsx
+│   │   │   │   ├── create-poll-form.tsx
+│   │   │   │   └── poll-viewer/
+│   │   │   │       ├── index.ts
+│   │   │   │       ├── poll-details.tsx
+│   │   │   │       ├── poll-meta.tsx
+│   │   │   │       ├── poll-option-item.tsx
+│   │   │   │       ├── poll-results.tsx
+│   │   │   │       └── poll-voting-card.tsx
+│   │   │   ├── hooks/
 │   │   │   ├── redux/
 │   │   │   ├── repositories/
 │   │   │   ├── services/
@@ -48,6 +57,8 @@ client/
 │   │   └── page.tsx
 │   ├── polls/
 │   │   └── [pollId]/
+│   │       ├── components/
+│   │       │   └── poll-details-page.tsx
 │   │       └── page.tsx
 │   ├── redux/
 │   │   ├── reducers/
@@ -113,7 +124,10 @@ When adding routes, use the Next.js App Router conventions, such as
 Current feature routes include `app/create-poll/` (`/create-poll`),
 `app/my-polls/` (`/my-polls`), and `app/polls/[pollId]/`
 (`/polls/<pollId>`). The `[pollId]` segment is dynamic; its page receives
-`params` as a promise and awaits it. Route-local `loading.tsx` and
+`params` as a promise and awaits it. The poll detail page wraps its
+content in `Suspense` with the shared `PageLoader`; its route-specific
+`components/poll-details-page.tsx` reads the poll ID and composes the
+poll viewer. Route-local `loading.tsx` and
 `error.tsx` files belong beside the route they handle; `app/loading.tsx`
 and `app/error.tsx` provide root-segment UI. Keep these files consistent
 with the route tree and avoid retaining obsolete route directories.
@@ -126,6 +140,9 @@ route.
     folder rather than in the home route or shared components.
 -   `loading.tsx` uses the shared UI `Spinner` for the root loading
     state. The application `Toaster` is mounted in `layout.tsx`.
+-   `error.tsx` is the root error boundary and receives Next.js `error`
+    and `reset` props. Route-specific error boundaries belong beside the
+    route they handle.
 
 The installed Next.js version is declared in `client/package.json` and
 may have version-specific APIs. Before implementing unfamiliar or
@@ -150,6 +167,8 @@ Application shell and navigation components:
     layout.
 -   `collapsible-section.tsx`: controlled disclosure section. The parent
     owns its open state and toggle behavior.
+-   `pager-loader.tsx`: centered page loading indicator used as a
+    Suspense fallback.
 -   `index.ts`: barrel exports for layout components.
 
 Keep the layout components focused on presentation and navigation. Do
@@ -216,8 +235,9 @@ feature rather than in this shared utility directory.
 ### `client/app/features/`
 
 -   `features/polls/` owns poll types and state (`types/`), poll UI
-    (`components/`), validation and operations (`services/`), persistence
-    contracts and the Dexie implementation/database (`repositories/`),
+    (`components/`), data-loading hooks (`hooks/`), validation and
+    operations (`services/`), persistence contracts and the Dexie
+    implementation/database (`repositories/`),
     Zod form schemas (`schemas/`), defaults and display helpers
     (`utils/`), and poll reducers/thunks (`redux/`).
 -   `PollCreate` describes poll creation input without repository-managed
@@ -227,6 +247,17 @@ feature rather than in this shared utility directory.
 -   Keep feature-specific dependencies in the owning feature. Each
     subfolder with shared exports should maintain an `index.ts` barrel;
     use those barrels for feature imports where practical.
+-   `features/polls/components/poll-viewer/` contains the poll detail,
+    metadata, option, results, and voting card UI. Keep this poll-specific
+    presentation in the feature folder rather than the dynamic route
+    folder.
+-   `features/polls/hooks/use-poll.ts` loads a poll and its options for
+    the viewer. Inspect its loading, not-found, and error handling before
+    adding another poll detail data-loading path.
+-   Poll detail types include poll options, votes, vote selections,
+    `SubmitVotePayload`, and `CombinedPollDetails`. Inspect the current
+    data model and viewer handlers before implementing voting or result
+    calculations; do not infer those behaviors from the UI alone.
 -   The home route lists active polls; `/my-polls` owns the statistics
     cards and the list of the current user's polls. Keep route-specific
     page components beside their route. Poll cards belong in
