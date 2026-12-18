@@ -1,11 +1,7 @@
-import { Spinner } from '@/components/ui';
+import { PageLoader } from './components/layout';
 
 const LoadingPage = () => {
-  return (
-    <div className="flex h-[calc(100dvh-var(--header-height)-36px)] items-center justify-center">
-      <Spinner size="lg" />
-    </div>
-  );
+  return <PageLoader />;
 };
 
 export default LoadingPage;

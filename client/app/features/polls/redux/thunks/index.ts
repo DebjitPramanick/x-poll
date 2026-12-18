@@ -9,7 +9,14 @@ export const fetchPolls = createAsyncThunk('poll/fetchPolls', async () => {
 
 export const createPollAsync = createAsyncThunk(
   'poll/createPoll',
-  async (poll: PollCreate, { rejectWithValue }) => {
+  async (poll: PollCreate) => {
+    return pollService.createPoll(poll);
+  },
+);
+
+export const createPollOptions = createAsyncThunk(
+  'poll/createPoll',
+  async (poll: PollCreate) => {
     return pollService.createPoll(poll);
   },
 );

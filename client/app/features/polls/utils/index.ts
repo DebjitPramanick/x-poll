@@ -1,4 +1,5 @@
 import type { CreatePollFormValues } from '../schemas/poll.schema';
+import { Poll, PollStatus } from '../types';
 
 export const getDefaultPollSettings = () => ({
   allowMultipleSelections: false,
@@ -13,7 +14,10 @@ export const getCreatePollDefaultValues = (): CreatePollFormValues => ({
   title: '',
   description: '',
   type: 'single_choice',
-  options: [{ text: '' }, { text: '' }],
+  options: [
+    { text: '', position: 0 },
+    { text: '', position: 1 },
+  ],
   visibility: 'public',
   publicationStatus: 'draft',
   startDate: '',
@@ -35,4 +39,42 @@ export const getVisibilityDescription = (
   };
 
   return descriptions[visibility];
+};
+
+export const getPollStatus = (poll: Poll): PollStatus => {
+  if (poll.publicationStatus === 'draft') return 'draft';
+
+  const now = new Date();
+  const startDate = new Date(poll.startDate);
+  const endDate = new Date(poll.endDate);
+
+  if (now < startDate) return 'upcoming';
+  if (now >= endDate) return 'ended';
+
+  return 'active';
+};
+
+export const getPollStatusBadgeConfig = (status: PollStatus) => {
+  const variants = {
+    active: {
+      label: 'Active',
+      className: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+    },
+    upcoming: {
+      label: 'Upcoming',
+      className: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+    },
+    ended: {
+      label: 'Ended',
+      className: 'bg-muted text-muted-foreground',
+    },
+    draft: {
+      label: 'Draft',
+      className: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+    },
+  };
+
+  const config = variants[status];
+
+  return config;
 };

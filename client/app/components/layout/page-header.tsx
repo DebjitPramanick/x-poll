@@ -7,7 +7,11 @@ interface PageHeaderProps {
   actionNode?: ReactNode;
 }
 
-const PageHeader = ({ title, description, actionNode }: PageHeaderProps) => {
+export const PageHeader = ({
+  title,
+  description,
+  actionNode,
+}: PageHeaderProps) => {
   return (
     <div className="mb-2 mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div className="space-y-1">
@@ -18,5 +22,3 @@ const PageHeader = ({ title, description, actionNode }: PageHeaderProps) => {
     </div>
   );
 };
-
-export default PageHeader;

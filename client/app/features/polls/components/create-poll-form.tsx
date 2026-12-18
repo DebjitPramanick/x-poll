@@ -19,7 +19,7 @@ import {
   getVisibilityDescription,
 } from '@/features/polls/utils';
 import { useState } from 'react';
-import CollapsibleSection from '@/components/layout/collapsible-section';
+import { CollapsibleSection } from '@/components/layout';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux';
 import { createPollAsync } from '../redux';
@@ -86,9 +86,7 @@ const CreatePollForm = () => {
     //   return;
     // }
 
-    const { options, ...rest } = data;
-
-    const newPoll: PollCreate = { ...rest, ownerId: currentUser?.id || 'ABC' };
+    const newPoll: PollCreate = { ...data, ownerId: currentUser?.id || 'ABC' };
 
     try {
       await dispatch(createPollAsync(newPoll)).unwrap();
@@ -308,7 +306,7 @@ const CreatePollForm = () => {
           variant="outline"
           className="mt-4"
           disabled={fields.length >= 10}
-          onClick={() => append({ text: '' })}
+          onClick={() => append({ text: '', position: fields.length })}
         >
           <Plus className="mr-2 size-4" />
           Add option

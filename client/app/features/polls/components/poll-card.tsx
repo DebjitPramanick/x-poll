@@ -2,15 +2,10 @@ import Link from 'next/link';
 import { ArrowUpRight, CalendarDays } from 'lucide-react';
 
 import { H2, Muted } from '@/components/typography';
-import {
-  Badge,
-  Button,
-  buttonVariants,
-  Card,
-  CardContent,
-} from '@/components/ui';
-import type { Poll, PollStatus } from '../types';
+import { Badge, buttonVariants, Card, CardContent } from '@/components/ui';
+import type { Poll } from '../types';
 import { formatDateTime } from '@/lib/date';
+import { getPollStatus, getPollStatusBadgeConfig } from '../utils';
 
 export type ViewMode = 'grid' | 'list';
 
@@ -19,50 +14,9 @@ interface PollCardProps {
   viewMode: ViewMode;
 }
 
-export function getPollStatus(poll: Poll): PollStatus {
-  if (poll.publicationStatus === 'draft') return 'draft';
-
-  const now = new Date();
-  const startDate = new Date(poll.startDate);
-  const endDate = new Date(poll.endDate);
-
-  if (now < startDate) return 'upcoming';
-  if (now >= endDate) return 'ended';
-
-  return 'active';
-}
-
-function getStatusBadge(status: PollStatus) {
-  const variants = {
-    active: {
-      label: 'Active',
-      className: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
-    },
-    upcoming: {
-      label: 'Upcoming',
-      className: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
-    },
-    ended: {
-      label: 'Ended',
-      className: 'bg-muted text-muted-foreground',
-    },
-    draft: {
-      label: 'Draft',
-      className: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-    },
-  };
-
-  const config = variants[status];
-
-  return (
-    <Badge variant="outline" className={config.className}>
-      {config.label}
-    </Badge>
-  );
-}
-
 export function PollCard({ poll, viewMode }: PollCardProps) {
   const status = getPollStatus(poll);
+  const statusBadgeConfig = getPollStatusBadgeConfig(status);
 
   return (
     <Card
@@ -81,7 +35,9 @@ export function PollCard({ poll, viewMode }: PollCardProps) {
       >
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            {getStatusBadge(status)}
+            <Badge variant="outline" className={statusBadgeConfig.className}>
+              {statusBadgeConfig.label}
+            </Badge>
 
             <Badge variant="secondary">
               {poll.type === 'single_choice'

@@ -46,6 +46,9 @@ client/
 │   │   ├── components/
 │   │   │   └── stat-card.tsx
 │   │   └── page.tsx
+│   ├── polls/
+│   │   └── [pollId]/
+│   │       └── page.tsx
 │   ├── redux/
 │   │   ├── reducers/
 │   │   ├── index.ts
@@ -107,8 +110,10 @@ This is the Next.js App Router application directory.
 
 When adding routes, use the Next.js App Router conventions, such as
 `app/<route>/page.tsx` and route-specific layouts where appropriate.
-Current feature routes include `app/create-poll/` (`/create-poll`) and
-`app/my-polls/` (`/my-polls`). Route-local `loading.tsx` and
+Current feature routes include `app/create-poll/` (`/create-poll`),
+`app/my-polls/` (`/my-polls`), and `app/polls/[pollId]/`
+(`/polls/<pollId>`). The `[pollId]` segment is dynamic; its page receives
+`params` as a promise and awaits it. Route-local `loading.tsx` and
 `error.tsx` files belong beside the route they handle; `app/loading.tsx`
 and `app/error.tsx` provide root-segment UI. Keep these files consistent
 with the route tree and avoid retaining obsolete route directories.

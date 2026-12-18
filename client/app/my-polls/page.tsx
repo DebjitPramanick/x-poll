@@ -30,14 +30,11 @@ import {
   buttonVariants,
 } from '@/components/ui';
 import { type AppDispatch, type RootState } from '@/redux';
-import {
-  getPollStatus,
-  PollCard,
-  type ViewMode,
-} from '@/features/polls/components';
-import PageHeader from '@/components/layout/page-header';
+import { PollCard, type ViewMode } from '@/features/polls/components';
+import { PageHeader } from '@/components/layout';
 import { fetchPolls } from '@/features/polls';
 import { StatCard } from './components/stat-card';
+import { getPollStatus } from '@/features/polls/utils';
 
 type DateFilter = 'all' | 'last_7_days' | 'last_30_days' | 'this_year';
 

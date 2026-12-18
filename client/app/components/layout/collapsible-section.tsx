@@ -11,7 +11,7 @@ interface CollapsibleSectionProps {
   children: ReactNode;
 }
 
-export default function CollapsibleSection({
+export function CollapsibleSection({
   title,
   description,
   open,

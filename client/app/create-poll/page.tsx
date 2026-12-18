@@ -1,4 +1,4 @@
-import PageHeader from '@/components/layout/page-header';
+import { PageHeader } from '@/components/layout';
 import CreatePollForm from '@/features/polls/components/create-poll-form';
 
 export default function CreatePollPage() {

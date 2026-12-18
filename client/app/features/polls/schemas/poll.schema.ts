@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const pollOptionSchema = z.object({
   text: z.string().trim().min(1, 'Option cannot be empty'),
+  position: z.number().int().gte(0, 'Should not be less than 0.'),
 });
 
 export const createPollSchema = z

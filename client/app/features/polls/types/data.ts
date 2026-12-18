@@ -42,7 +42,7 @@ export interface PollOption {
   updatedAt: string;
 }
 
-export interface Vote {
+export interface PollVote {
   id: string;
   pollId: string;
   voterId?: string;
@@ -52,7 +52,7 @@ export interface Vote {
   updatedAt: string;
 }
 
-export interface VoteSelection {
+export interface PollVoteSelection {
   id: string;
   voteId: string;
   optionId: string;

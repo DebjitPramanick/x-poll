@@ -1,4 +1,4 @@
-import type { Poll, PollCreate } from '../types';
+import type { Poll, PollCreate, PollOption } from '../types';
 import type { PollRepository } from '../repositories';
 
 export class PollService {
@@ -10,6 +10,10 @@ export class PollService {
 
   async getPollById(id: string): Promise<Poll | null> {
     return this.repository.getById(id);
+  }
+
+  async getPollOptions(id: string): Promise<PollOption[] | null> {
+    return this.repository.getOptions(id);
   }
 
   async createPoll(poll: PollCreate): Promise<Poll> {

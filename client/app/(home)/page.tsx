@@ -5,12 +5,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import Link from 'next/link';
 import { Plus, Vote } from 'lucide-react';
 
-import PageHeader from '@/components/layout/page-header';
+import { PageHeader } from '@/components/layout';
 import { H2, Muted } from '@/components/typography';
 import { Card, CardContent, buttonVariants } from '@/components/ui';
-import { PollCard, getPollStatus } from '@/features/polls/components';
+import { PollCard } from '@/features/polls/components';
 import { fetchPolls } from '@/features/polls';
 import { type AppDispatch, type RootState } from '@/redux';
+import { getPollStatus } from '@/features/polls/utils';
 
 export default function HomePage() {
   const polls = useSelector((state: RootState) => state.poll.polls);

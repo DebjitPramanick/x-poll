@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { Header } from './header';
 import { Sidebar } from './sidebar';
 
@@ -12,7 +12,9 @@ export function PageLayout({ children }: PageLayoutProps) {
       <Header />
 
       <div className="flex">
-        <Sidebar />
+        <Suspense fallback={<div className="w-64" />}>
+          <Sidebar />
+        </Suspense>
 
         <main className="min-w-0 flex-1 p-4">
           <div className="mx-auto w-full">{children}</div>
