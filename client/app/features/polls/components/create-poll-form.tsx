@@ -80,11 +80,9 @@ const CreatePollForm = () => {
   const errors = form.formState.errors;
 
   const onSubmit = async (data: CreatePollFormValues) => {
-    console.log('Create poll form data:', data);
-
-    // if (!currentUser?.id) {
-    //   return;
-    // }
+    if (!currentUser?.id) {
+      return;
+    }
 
     const newPoll: PollCreate = { ...data, ownerId: currentUser?.id || 'ABC' };
 
@@ -508,8 +506,8 @@ const CreatePollForm = () => {
           </Button>
 
           <Button type="submit" disabled={form.formState.isSubmitting}>
+            <Plus className="size-4" />
             Create poll
-            <Plus className="ml-2 size-4" />
           </Button>
         </div>
       </div>

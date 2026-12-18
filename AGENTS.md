@@ -417,6 +417,24 @@ import type { ReactNode } from "react";
 -   Prefer semantic theme classes such as `bg-background`,
     `text-foreground`, `text-muted-foreground`, `border`, and
     `bg-primary` over hard-coded colors.
+-   `globals.css` defines the light and dark coral-and-slate themes and
+    maps their CSS variables into Tailwind tokens. Reuse the semantic
+    brand and feedback utilities (`text-coral`, `bg-coral-subtle`,
+    `bg-success-subtle`, `bg-warning-subtle`, `bg-info-subtle`) and the
+    background variants (`bg-background-white`, `bg-background-grey`,
+    `bg-background-grey-lighter`, `bg-background-grey-active`) where
+    appropriate. Keep custom colors in the theme instead of hard-coding
+    them in components.
+-   Shared UI primitives use slightly roomier control and surface
+    spacing. Keep small controls and menu items at `rounded-sm` and
+    standard controls or larger surfaces at `rounded-md`; retain
+    `rounded-full` for circular controls and progress tracks. Avoid large
+    corner-radius utilities in shared primitives. Button variants provide
+    their own icon-to-label gap, so do not add icon margin utilities to
+    button children.
+-   `PageLayout` provides the application background and outer page
+    padding but does not constrain content width. Add max-width or
+    centering rules in the route page when that page needs them.
 -   Use the shared `cn` helper from `lib/utils.ts` when conditionally
     composing class names.
 -   Prefer existing shadcn/ui primitives and typography components for

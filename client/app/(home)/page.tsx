@@ -29,7 +29,7 @@ export default function HomePage() {
         description="Browse polls that are currently accepting votes."
         actionNode={
           <Link href="/create-poll" className={buttonVariants()}>
-            <Plus className="mr-2 size-4" />
+            <Plus className="size-4" />
             Create Poll
           </Link>
         }
