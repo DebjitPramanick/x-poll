@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, LockKeyhole, Vote } from 'lucide-react';
 import { PollOptionItem } from './poll-option-item';
 import { PollResults } from './poll-results';
@@ -8,6 +8,7 @@ import { Button, Card, CardContent, CardHeader } from '@/components/ui';
 import { H3, Muted } from '@/components/typography';
 import { type SubmitVotePayload, type CombinedPollDetails } from '../../types';
 import { getPollStatus } from '../../utils';
+import { getErrorMsg } from '@/lib/utils';
 
 type PollVotingCardProps = {
   pollDetails: CombinedPollDetails;
@@ -18,12 +19,12 @@ export function PollVotingCard({
   pollDetails,
   onSubmitVote,
 }: PollVotingCardProps) {
+  const { poll, options, votes, voteSelections, submittedVote } = pollDetails;
+
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const { poll, options, votes } = pollDetails;
 
   const pollStatus = getPollStatus(poll);
 
@@ -71,18 +72,32 @@ export function PollVotingCard({
       });
 
       setHasSubmitted(true);
-    } catch {
-      setError("We couldn't submit your vote. Please try again.");
+    } catch (error) {
+      setError(
+        getErrorMsg(error, "We couldn't submit your vote. Please try again."),
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  useEffect(() => {
+    if (voteSelections.length && submittedVote) {
+      const selectionIds = voteSelections
+        .filter((selection) => selection.voteId === submittedVote.id)
+        .map((selection) => selection.optionId);
+      console.log(selectionIds);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSelectedOptionIds(selectionIds);
+      setHasSubmitted(true);
+    }
+  }, [submittedVote, voteSelections]);
+
   const showResults = hasSubmitted || pollStatus === 'ended';
 
   return (
     <Card className="rounded-2xl shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between border-b px-5 py-4">
+      <CardHeader className="flex flex-row items-center justify-between border-b px-5">
         <div>
           <H3 className="text-base">
             {showResults ? 'Poll results' : 'Cast your vote'}
@@ -105,12 +120,13 @@ export function PollVotingCard({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4 p-5">
+      <CardContent className="space-y-4 px-4">
         {showResults ? (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
             <PollResults
               options={options}
-              totalVotes={votes.length}
+              votes={votes}
+              voteSelections={voteSelections}
               selectedOptionIds={hasSubmitted ? selectedOptionIds : []}
             />
           </div>

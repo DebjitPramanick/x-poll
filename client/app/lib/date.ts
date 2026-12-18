@@ -174,3 +174,10 @@ export const getStartOfDay = (value: Date | string): Date => {
 export const getEndOfDay = (value: Date | string): Date => {
   return endOfDay(toDate(value));
 };
+
+/**
+ * Get now in ISO
+ */
+export const getNowISO = (): string => {
+  return getISODate(new Date());
+};

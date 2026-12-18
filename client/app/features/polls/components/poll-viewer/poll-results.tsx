@@ -1,27 +1,66 @@
 import { CheckCircle2 } from 'lucide-react';
 import { Badge, Progress } from '@/components/ui';
 import { Muted } from '@/components/typography';
-import type { PollOption } from '../../types';
+import type { PollOption, PollVote, PollVoteSelection } from '../../types';
+import { useMemo } from 'react';
 
 type PollResultsProps = {
   options: PollOption[];
-  totalVotes: number;
+  votes: PollVote[];
+  voteSelections: PollVoteSelection[];
   selectedOptionIds?: string[];
 };
 
 export function PollResults({
   options,
-  totalVotes,
+  votes,
+  voteSelections,
   selectedOptionIds = [],
 }: PollResultsProps) {
-  //   const sortedOptions = [...options].sort((a, b) => b.votes - a.votes);
+  const { totalVotes, maxVotes, optionIdToVotes } = useMemo(() => {
+    const votesMap = votes.reduce(
+      (prev: Record<string, PollVote>, cur: PollVote) => {
+        prev[cur.id] = cur;
+        return prev;
+      },
+      {},
+    );
+
+    const optionIdToVotes = voteSelections.reduce(
+      (prev: Record<string, PollVote[]>, cur: PollVoteSelection) => {
+        if (!prev[cur.optionId]) {
+          prev[cur.optionId] = [];
+        }
+
+        prev[cur.optionId].push(votesMap[cur.voteId]);
+        return prev;
+      },
+      {},
+    );
+
+    let maxVotes = 0;
+    for (const optionId in optionIdToVotes) {
+      const optionVotes = (optionIdToVotes[optionId] || []).length;
+      maxVotes = Math.max(maxVotes, optionVotes);
+    }
+
+    return {
+      totalVotes: votes.length,
+      maxVotes,
+      optionIdToVotes,
+    };
+  }, [votes, voteSelections]);
 
   return (
     <div className="space-y-5">
       {options.map((option) => {
-        const percentage = totalVotes > 0 ? Math.round(4 * 100) : 0;
+        const totalVotesForOption = optionIdToVotes[option.id]?.length || 0;
+        const percentage =
+          totalVotes > 0
+            ? Math.round((totalVotesForOption / totalVotes) * 100)
+            : 0;
 
-        const isLeading = true; // option.votes === maxVotes && maxVotes > 0;
+        const isLeading = totalVotesForOption === maxVotes && maxVotes > 0;
         const wasSelected = selectedOptionIds.includes(option.id);
 
         return (

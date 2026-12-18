@@ -23,4 +23,5 @@ export interface CombinedPollDetails {
   options: PollOption[];
   votes: PollVote[];
   voteSelections: PollVoteSelection[];
+  submittedVote?: PollVote;
 }

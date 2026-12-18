@@ -1,22 +1,42 @@
 'use client';
 
 import {
-  CombinedPollDetails,
+  type CombinedPollDetails,
   PollDetails,
-  SubmitVotePayload,
+  pollService,
+  type SubmitVotePayload,
 } from '@/features/polls';
 import { usePoll } from '@/features/polls/hooks';
+import { getErrorMsg } from '@/lib/utils';
+import { toast } from 'sonner';
 
 interface PollDetailsPageProps {
   pollId: string;
 }
 
 export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
-  const { poll, pollOptions, isLoading, notFoundPoll } = usePoll(pollId);
+  const {
+    poll,
+    pollOptions,
+    votes,
+    voteSelections,
+    submittedVote,
+    refreshVotes,
+    isLoading,
+    notFoundPoll,
+  } = usePoll(pollId);
 
   const handleSubmitVote = async (payload: SubmitVotePayload) => {
-    // TODO: Connect your vote service.
-    console.log(payload);
+    try {
+      await pollService.submitVote(payload);
+      await refreshVotes();
+    } catch (error) {
+      const msg = getErrorMsg(
+        error,
+        'Your vote was submitted, but the latest results could not be loaded.',
+      );
+      toast.error(msg);
+    }
   };
 
   if (isLoading) {
@@ -33,9 +53,10 @@ export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
 
   const pollDetails: CombinedPollDetails = {
     poll,
-    options: pollOptions || [],
-    votes: [],
-    voteSelections: [],
+    options: pollOptions,
+    votes,
+    voteSelections,
+    submittedVote,
   };
 
   return (

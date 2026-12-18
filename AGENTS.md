@@ -252,12 +252,27 @@ feature rather than in this shared utility directory.
     presentation in the feature folder rather than the dynamic route
     folder.
 -   `features/polls/hooks/use-poll.ts` loads a poll and its options for
-    the viewer. Inspect its loading, not-found, and error handling before
-    adding another poll detail data-loading path.
+    the viewer, along with vote records, selections, and the current
+    voter's submitted vote. It also exposes a vote refresh function.
+    Inspect its loading, not-found, and error handling before adding
+    another poll detail data-loading path.
 -   Poll detail types include poll options, votes, vote selections,
     `SubmitVotePayload`, and `CombinedPollDetails`. Inspect the current
     data model and viewer handlers before implementing voting or result
     calculations; do not infer those behaviors from the UI alone.
+-   The poll service validates that a poll is active and that submitted
+    option IDs and selection counts are valid. The repository persists a
+    vote and its selections together, and `getVotes` returns all votes,
+    their selections, and the matching voter's submitted vote. Poll
+    results derive per-option totals from vote selections.
+-   `features/polls/utils/index.ts` exports `getVoterKey`, which uses a
+    supplied user ID when available; otherwise it creates or reuses a
+    guest key in local storage and scopes it to the poll. The poll viewer
+    currently uses the guest-key path because it does not pass a user ID.
+    Keep voter identity consistent for vote lookup and submission. The
+    Dexie unique index prevents duplicate votes for that key in this
+    browser database, but local storage is not a trusted identity or
+    cross-device protection mechanism.
 -   The home route lists active polls; `/my-polls` owns the statistics
     cards and the list of the current user's polls. Keep route-specific
     page components beside their route. Poll cards belong in
@@ -281,6 +296,9 @@ feature rather than in this shared utility directory.
     `features/polls/redux/reducers/index.ts`, and poll thunks are
     defined in `features/polls/redux/thunks/index.ts`; avoid relying on
     separate `poll.reducer.ts` or `poll.thunk.ts` modules.
+-   User reducer logic and its `setUser`/`clearUser` actions are defined
+    in `features/users/redux/reducers/index.ts`; do not rely on a
+    separate `user.reducer.ts` module.
 -   `redux/index.ts` re-exports store types. `providers.tsx` is the
     client component that provides the store, and root `layout.tsx`
     wraps `PageLayout` and route content in `Providers`. Keep

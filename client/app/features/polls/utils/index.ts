@@ -78,3 +78,21 @@ export const getPollStatusBadgeConfig = (status: PollStatus) => {
 
   return config;
 };
+
+function getAnonymousVoterKey(): string {
+  const STORAGE_KEY = 'x-poll-voter-key';
+
+  let voterKey = localStorage.getItem(STORAGE_KEY);
+
+  if (!voterKey) {
+    voterKey = `guest:${crypto.randomUUID()}`;
+    localStorage.setItem(STORAGE_KEY, voterKey);
+  }
+
+  return voterKey;
+}
+
+export const getVoterKey = (pollId: string, voterId?: string) => {
+  const voterKey = voterId ? `user:${voterId}` : getAnonymousVoterKey();
+  return `poll:${pollId}::${voterKey}`;
+};

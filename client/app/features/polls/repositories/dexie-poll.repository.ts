@@ -1,7 +1,14 @@
-import { getISODate } from '@/lib/date';
-import type { Poll, PollCreate, PollOption } from '../types';
+import { getNowISO } from '@/lib/date';
+import type {
+  Poll,
+  PollCreate,
+  PollOption,
+  PollVote,
+  PollVoteSelection,
+} from '../types';
 import { db } from './database';
 import type { PollRepository } from './poll.repository';
+import { getVoterKey } from '../utils';
 
 export class DexiePollRepository implements PollRepository {
   async getAll(): Promise<Poll[]> {
@@ -13,18 +20,18 @@ export class DexiePollRepository implements PollRepository {
     return poll ?? null;
   }
 
-  async getOptions(id: string): Promise<PollOption[] | null> {
-    const poll = await db.pollOptions
+  async getOptions(id: string): Promise<PollOption[]> {
+    const options = await db.pollOptions
       .where('pollId')
       .equals(id)
       .sortBy('position');
-    return poll ?? null;
+    return options ?? [];
   }
 
   async create(poll: PollCreate): Promise<Poll> {
     const { options, ...rest } = poll;
 
-    const nowISO = getISODate(new Date());
+    const nowISO = getNowISO();
 
     const newPoll: Poll = {
       id: crypto.randomUUID(),
@@ -59,7 +66,7 @@ export class DexiePollRepository implements PollRepository {
       ...existingPoll,
       ...updates,
       id,
-      updatedAt: new Date().toISOString(),
+      updatedAt: getNowISO(),
     };
 
     await db.polls.put(updatedPoll);
@@ -69,5 +76,77 @@ export class DexiePollRepository implements PollRepository {
 
   async delete(id: string): Promise<void> {
     await db.polls.delete(id);
+  }
+
+  async getVotes(
+    pollId: string,
+    voterId?: string,
+  ): Promise<{
+    votes: PollVote[];
+    selections: PollVoteSelection[];
+    submittedVote?: PollVote;
+  }> {
+    const voterKey = getVoterKey(pollId, voterId);
+    return await db.transaction('r', db.votes, db.voteSelections, async () => {
+      const votes = await db.votes
+        .where('pollId')
+        .equals(pollId)
+        .sortBy('createdAt');
+
+      const submittedVote = await db.votes
+        .where('[pollId+voterKey]')
+        .equals([pollId, voterKey])
+        .first();
+
+      const voteIds = votes.map((vote) => vote.id);
+
+      // Fetch selections belonging to those votes
+      const selections = voteIds.length
+        ? await db.voteSelections.where('voteId').anyOf(voteIds).toArray()
+        : [];
+
+      return {
+        votes,
+        selections,
+        submittedVote,
+      };
+    });
+  }
+
+  async submitVote({
+    pollId,
+    optionIds,
+    voterId,
+  }: {
+    pollId: string;
+    optionIds: string[];
+    voterId?: string;
+  }): Promise<PollVote | null> {
+    const nowISO = getNowISO();
+
+    const voterKey = getVoterKey(pollId, voterId);
+
+    const newVote: PollVote = {
+      id: crypto.randomUUID(),
+      pollId,
+      voterId,
+      voterKey,
+      createdAt: nowISO,
+      updatedAt: nowISO,
+    };
+
+    const newVoteSelections: PollVoteSelection[] = optionIds.map((oid) => ({
+      id: crypto.randomUUID(),
+      voteId: newVote.id,
+      optionId: oid,
+      createdAt: nowISO,
+    }));
+
+    await db.transaction('rw', db.votes, db.voteSelections, async () => {
+      await db.votes.add(newVote);
+      await db.voteSelections.bulkAdd(newVoteSelections);
+    });
+
+    return newVote;
   }
 }

@@ -1,5 +1,13 @@
-import type { Poll, PollCreate, PollOption } from '../types';
+import type {
+  Poll,
+  PollCreate,
+  PollOption,
+  PollVote,
+  PollVoteSelection,
+  SubmitVotePayload,
+} from '../types';
 import type { PollRepository } from '../repositories';
+import { getPollStatus } from '../utils';
 
 export class PollService {
   constructor(private readonly repository: PollRepository) {}
@@ -16,19 +24,75 @@ export class PollService {
     return this.repository.getOptions(id);
   }
 
+  async getPollVotes(
+    pollId: string,
+    voterId?: string,
+  ): Promise<{
+    votes: PollVote[];
+    selections: PollVoteSelection[];
+    submittedVote?: PollVote;
+  }> {
+    return this.repository.getVotes(pollId, voterId);
+  }
+
+  async submitVote(payload: SubmitVotePayload): Promise<PollVote> {
+    const { pollId, optionIds } = payload;
+    const poll = await this.repository.getById(pollId);
+
+    if (!poll) {
+      throw new Error('Poll not found.');
+    }
+
+    if (getPollStatus(poll) !== 'active') {
+      throw new Error('This poll is not currently accepting votes.');
+    }
+
+    if (
+      optionIds.length === 0 ||
+      new Set(optionIds).size !== optionIds.length
+    ) {
+      throw new Error('Select one or more valid options to vote.');
+    }
+
+    if (poll.type === 'single_choice' && optionIds.length !== 1) {
+      throw new Error('Select exactly one option for this poll.');
+    }
+
+    if (
+      poll.type === 'multiple_choice' &&
+      poll.settings.maxSelections &&
+      optionIds.length > poll.settings.maxSelections
+    ) {
+      throw new Error(
+        `You can select up to ${poll.settings.maxSelections} options.`,
+      );
+    }
+
+    const options = (await this.repository.getOptions(pollId)) ?? [];
+    const validOptionIds = new Set(options.map((option) => option.id));
+
+    if (optionIds.some((optionId) => !validOptionIds.has(optionId))) {
+      throw new Error('One or more selected options are invalid.');
+    }
+
+    try {
+      const vote = await this.repository.submitVote(payload);
+
+      if (!vote) {
+        throw new Error('Your vote could not be saved. Please try again.');
+      }
+
+      return vote;
+    } catch (error) {
+      if (error instanceof Error && error.name === 'ConstraintError') {
+        throw new Error('You have already voted in this poll.');
+      }
+
+      throw error;
+    }
+  }
+
   async createPoll(poll: PollCreate): Promise<Poll> {
-    if (!poll.title.trim()) {
-      throw new Error('Poll title is required');
-    }
-
-    // if (poll.options.length < 2) {
-    //   throw new Error('A poll must have at least two options');
-    // }
-
-    if (new Date(poll.endDate) <= new Date(poll.startDate)) {
-      throw new Error('End date must be after start date');
-    }
-
     return this.repository.create(poll);
   }
 
