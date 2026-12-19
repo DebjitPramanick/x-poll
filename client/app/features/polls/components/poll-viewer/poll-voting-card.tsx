@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Loader2, LockKeyhole, Vote } from 'lucide-react';
 import { PollOptionItem } from './poll-option-item';
 import { PollResults } from './poll-results';
-import { Button, Card, CardContent, CardHeader } from '@/components/ui';
+import { Button, Card, CardContent } from '@/components/ui';
 import { H3, Muted } from '@/components/typography';
 import { SubmitVotePayload } from '../../types';
 import { getPollStatus } from '../../utils';
@@ -18,7 +18,7 @@ type PollVotingCardProps = {
 };
 
 export function PollVotingCard({ onSubmitVote }: PollVotingCardProps) {
-  const { poll, options, votes, voteSelections, submittedVote } = useSelector(
+  const { poll, options, voteSelections, submittedVote } = useSelector(
     (state: RootState) => state.poll.currentPoll!,
   );
 
@@ -102,31 +102,8 @@ export function PollVotingCard({ onSubmitVote }: PollVotingCardProps) {
   }, [hasSubmitted, pollStatus, poll.settings.showResultsBeforeEnd]);
 
   return (
-    <Card className="rounded-2xl shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between border-b px-5">
-        <div>
-          <H3 className="text-base">
-            {showResults ? 'Poll results' : 'Cast your vote'}
-          </H3>
-          <Muted className="mt-1 text-xs">
-            {showResults
-              ? `${votes.length.toLocaleString()} people participated`
-              : isMultipleChoice
-                ? `Select up to ${poll.settings.maxSelections ?? options.length} options`
-                : 'Choose one option'}
-          </Muted>
-        </div>
-
-        <div className="bg-primary/10 flex size-10 items-center justify-center rounded-xl">
-          {showResults ? (
-            <CheckCircle2 className="text-primary size-5" />
-          ) : (
-            <Vote className="text-primary size-5" />
-          )}
-        </div>
-      </CardHeader>
-
-      <CardContent className="space-y-4 px-4">
+    <Card className="gap-0 rounded-none border-0 bg-transparent py-0 shadow-none ring-0">
+      <CardContent className="space-y-4 px-0">
         {showResults ? (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
             <PollResults

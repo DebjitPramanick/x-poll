@@ -13,6 +13,9 @@ import {
   differenceInHours,
   startOfDay,
   endOfDay,
+  getUnixTime,
+  differenceInSeconds,
+  intervalToDuration,
 } from 'date-fns';
 
 /**
@@ -181,3 +184,43 @@ export const getEndOfDay = (value: Date | string): Date => {
 export const getNowISO = (): string => {
   return getISODate(new Date());
 };
+
+/**
+ * Convert date into seconds
+ */
+export const getDiffInSeconds = (targetDate: Date): number => {
+  return differenceInSeconds(targetDate, new Date());
+};
+
+/**
+ * Get time remaining
+ */
+export function getTimeRemaining(totalSeconds: number): string {
+  if (totalSeconds <= 0) return '00:00:00';
+
+  const years = Math.floor(totalSeconds / (365.25 * 24 * 60 * 60));
+  const months = Math.floor(totalSeconds / (30.44 * 24 * 60 * 60)) % 12;
+  const days = Math.floor(totalSeconds / (24 * 60 * 60)) % 30;
+  const hours = Math.floor(totalSeconds / 3600) % 24;
+
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  const pad = (value: number) => String(value).padStart(2, '0');
+
+  if (years > 0) {
+    return months > 0
+      ? `${years} years ${pad(months)} months`
+      : `${years} years`;
+  }
+
+  if (months > 0) {
+    return days > 0 ? `${months} months ${pad(days)} days` : `${months} months`;
+  }
+
+  if (days > 0) {
+    return hours > 0 ? `${days} days ${pad(hours)} hours` : `${days} days`;
+  }
+
+  return `${pad(Math.floor(totalSeconds / 3600))}h ${pad(minutes)}m ${pad(seconds)}s`;
+}

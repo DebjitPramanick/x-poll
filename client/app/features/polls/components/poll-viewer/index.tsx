@@ -1,40 +1,37 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, CalendarClock, CircleHelp, Share2 } from 'lucide-react';
-import { PollVotingCard } from './poll-voting-card';
-import { PollMeta } from './poll-meta';
-import { Badge, Button, Card } from '@/components/ui';
-import type { SubmitVotePayload } from '../../types';
 import { useMemo } from 'react';
-import { H3, Muted, P } from '@/components/typography';
-import { getPollStatus, getPollStatusBadgeConfig } from '../../utils';
-import { PollChoices, PollStatus } from '../../constants';
-import { PageHeader } from '@/components/layout';
 import { useSelector } from 'react-redux';
-import { RootState } from '@/redux';
+import { ArrowLeft, ChartNoAxesColumn, Share2 } from 'lucide-react';
+import { H2, H3, Muted, P, Small } from '@/components/typography';
+import { Badge, Button, Card, CardContent } from '@/components/ui';
+import type { RootState } from '@/redux';
+import { selectStats } from '../../redux';
+import type { SubmitVotePayload } from '../../types';
+import { PollChoices, PollStatus } from '../../constants';
+import { getPollStatus, getPollStatusBadgeConfig } from '../../utils';
+import { PollMeta } from './poll-meta';
+import { PollVotingCard } from './poll-voting-card';
+import { PollCountdown } from './poll-countdown';
 
 type PollDetailsProps = {
   onSubmitVote: (payload: SubmitVotePayload) => Promise<void>;
 };
 
+const CHART_COLORS = [
+  'var(--primary)',
+  'color-mix(in srgb, var(--primary) 72%, var(--card))',
+  'color-mix(in srgb, var(--primary) 48%, var(--card))',
+  'color-mix(in srgb, var(--primary) 24%, var(--card))',
+  'color-mix(in srgb, var(--primary) 12%, var(--card))',
+];
+
 export function PollDetails({ onSubmitVote }: PollDetailsProps) {
-  const { poll, votes, options } = useSelector(
+  const { poll, options, submittedVote } = useSelector(
     (state: RootState) => state.poll.currentPoll!,
   );
-
-  const handleShare = async () => {
-    const url = window.location.href;
-
-    if (navigator.share) {
-      await navigator.share({
-        title: poll.title,
-        url,
-      });
-    } else {
-      await navigator.clipboard.writeText(url);
-    }
-  };
+  const { totalVotes, optionIdToVotes } = useSelector(selectStats);
 
   const { pollStatus, statusBadgeConfig } = useMemo(() => {
     const status = getPollStatus(poll);
@@ -44,95 +41,158 @@ export function PollDetails({ onSubmitVote }: PollDetailsProps) {
     };
   }, [poll]);
 
+  const canSeeResults =
+    (poll.settings.showResultsBeforeEnd && !!submittedVote) ||
+    pollStatus === PollStatus.ENDED;
+
+  const resultItems = options.map((option, index) => ({
+    id: option.id,
+    text: option.text,
+    count: optionIdToVotes[option.id]?.length ?? 0,
+    percentage:
+      totalVotes > 0
+        ? Math.round(
+            ((optionIdToVotes[option.id]?.length ?? 0) / totalVotes) * 100,
+          )
+        : 0,
+    color: CHART_COLORS[index % CHART_COLORS.length],
+  }));
+
+  const totalSelections = resultItems.reduce(
+    (sum, item) => sum + item.count,
+    0,
+  );
+  let chartOffset = 0;
+  const chartStops = resultItems.map((item) => {
+    const slice = totalSelections ? (item.count / totalSelections) * 100 : 0;
+    const start = chartOffset;
+    chartOffset += slice;
+    return `${item.color} ${start}% ${chartOffset}%`;
+  });
+  const chartStyle = {
+    background:
+      totalSelections > 0
+        ? `conic-gradient(${chartStops.join(', ')})`
+        : 'var(--muted)',
+  };
+
+  const handleShare = async () => {
+    const url = window.location.href;
+
+    if (navigator.share) {
+      await navigator.share({ title: poll.title, url });
+    } else {
+      await navigator.clipboard.writeText(url);
+    }
+  };
+
   return (
-    <>
-      <PageHeader title={poll.title} />
-      <main className="w-full space-y-6">
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            href="/app"
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm transition-colors"
-          >
-            <ArrowLeft className="size-4" />
-            Back to polls
-          </Link>
+    <main className="mx-auto w-full max-w-[1600px] space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link
+          href="/app"
+          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm transition-colors"
+        >
+          <ArrowLeft className="size-4" />
+          Back to polls
+        </Link>
 
-          <Button onClick={handleShare}>
-            <Share2 className="size-4" />
-            Share poll
-          </Button>
-        </div>
+        <Button onClick={handleShare}>
+          <Share2 className="size-4" />
+          Share poll
+        </Button>
+      </div>
 
-        <section className="space-y-4">
-          <div className="max-w-3xl space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className={statusBadgeConfig.className}>
-                {statusBadgeConfig.label}
-              </Badge>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2.2fr)_minmax(300px,0.95fr)]">
+        <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-sm">
+          <CardContent className="space-y-6 p-5 sm:p-7">
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge
+                  variant="outline"
+                  className={statusBadgeConfig.className}
+                >
+                  {statusBadgeConfig.label}
+                </Badge>
 
-              <Badge variant="secondary">
-                {poll.type === PollChoices.SINGLE_CHOICE
-                  ? 'Single choice'
-                  : 'Multiple choice'}
-              </Badge>
-            </div>
+                <Badge variant="secondary">
+                  {poll.type === PollChoices.SINGLE_CHOICE
+                    ? 'Single choice'
+                    : 'Multiple choice'}
+                </Badge>
+              </div>
 
-            {poll.description && (
-              <Muted className="leading-7">{poll.description}</Muted>
-            )}
-          </div>
+              <div className="space-y-2">
+                <H2 className="border-0 pb-0 text-2xl sm:text-3xl">
+                  {poll.title}
+                </H2>
+                {poll.description && (
+                  <Muted className="text-base leading-7">
+                    {poll.description}
+                  </Muted>
+                )}
+              </div>
 
-          <div className="flex items-center gap-3 pt-1">
-            <div>
-              <P className="text-sm font-medium">{'Debjit Pramanick'}</P>
-              {/** TODO: Replace with dynamic data*/}
-              <Muted className="text-xs">Poll creator</Muted>
-            </div>
-          </div>
-        </section>
+              <PollMeta />
+            </section>
 
-        <PollMeta
-          createdAt={poll.createdAt}
-          endsAt={poll.endDate}
-          totalVotes={votes.length}
-        />
-
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="min-w-0">
             <PollVotingCard onSubmitVote={onSubmitVote} />
-          </div>
+          </CardContent>
+        </Card>
 
-          <aside className="space-y-4">
-            <Card className="rounded-2xl p-5">
-              <div className="mb-3 flex items-center gap-2">
-                <CircleHelp className="text-muted-foreground size-4" />
-                <H3 className="text-sm">About this poll</H3>
-              </div>
+        <aside className="space-y-4">
+          <PollCountdown />
 
-              <Muted className="leading-6">
-                {poll.type === PollChoices.SINGLE_CHOICE
-                  ? 'Select one option that best represents your opinion.'
-                  : `Choose up to ${poll.settings.maxSelections ?? options} options that best represent your opinion.`}{' '}
-              </Muted>
+          {canSeeResults && (
+            <Card className="gap-0 rounded-2xl py-0 shadow-sm">
+              <CardContent className="p-5 sm:p-6">
+                <div className="mb-5 flex items-center gap-3">
+                  <div className="bg-coral-subtle text-coral flex size-10 items-center justify-center rounded-full">
+                    <ChartNoAxesColumn className="size-5" />
+                  </div>
+                  <H3 className="text-base">Poll results</H3>
+                </div>
+
+                <div
+                  className="relative mx-auto mb-6 size-52 max-w-full rounded-full p-4"
+                  style={chartStyle}
+                >
+                  <div className="bg-card flex h-full w-full flex-col items-center justify-center rounded-full">
+                    <H3 className="text-3xl">{totalVotes.toLocaleString()}</H3>
+                    <Muted>Total votes</Muted>
+                  </div>
+                </div>
+
+                <ul className="space-y-2">
+                  {resultItems.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 border-b pb-2 last:border-b-0 last:pb-0"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="size-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: item.color }}
+                        />
+                        <Small className="truncate text-sm font-normal">
+                          {item.text}
+                        </Small>
+                      </div>
+                      <Small className="shrink-0 text-sm tabular-nums">
+                        {item.percentage}%{' '}
+                        <span className="text-muted-foreground">
+                          ({item.count})
+                        </span>
+                      </Small>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
             </Card>
-
-            <Card className="rounded-2xl p-5">
-              <div className="mb-3 flex items-center gap-2">
-                <CalendarClock className="text-muted-foreground size-4" />
-                <H3 className="text-sm">Voting period</H3>
-              </div>
-
-              <Muted>
-                {pollStatus === PollStatus.ACTIVE
-                  ? 'Voting is currently open.'
-                  : pollStatus === PollStatus.UPCOMING
-                    ? 'Voting will open soon.'
-                    : 'Voting for this poll is closed.'}
-              </Muted>
-            </Card>
-          </aside>
-        </div>
-      </main>
-    </>
+          )}
+        </aside>
+      </div>
+    </main>
   );
 }

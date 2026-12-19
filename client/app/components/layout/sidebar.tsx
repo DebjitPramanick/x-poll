@@ -77,7 +77,7 @@ export function Sidebar() {
   }, [currentUser]);
 
   return (
-    <aside className="bg-background sticky top-16 flex h-[calc(100vh-4rem)] w-64 shrink-0 flex-col border-r p-4">
+    <aside className="bg-background-white sticky top-16 flex h-[calc(100vh-4rem)] w-64 shrink-0 flex-col border-r p-4">
       <div className="mb-4 px-3">
         <Muted className="text-xs font-semibold tracking-wider uppercase">
           Workspace
@@ -111,7 +111,7 @@ export function Sidebar() {
       </nav>
 
       {currentUser && (
-        <div className="bg-background-white mt-auto flex items-center gap-3 rounded-lg p-3">
+        <div className="bg-background-grey mt-auto flex items-center gap-3 rounded-lg p-3">
           <Avatar>
             <AvatarImage
               src={currentUser.avatarUrl}

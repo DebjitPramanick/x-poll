@@ -17,7 +17,7 @@ export function H2({ className, ...props }: React.ComponentProps<'h2'>) {
   return (
     <h2
       className={cn(
-        'scroll-m-20 pb-2 text-2xl font-bold tracking-tight first:mt-0',
+        'scroll-m-20 text-2xl font-bold tracking-tight first:mt-0',
         className,
       )}
       {...props}

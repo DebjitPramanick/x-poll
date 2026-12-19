@@ -10,7 +10,7 @@ export function Header() {
   const currentUser = useSelector((state: RootState) => state.user.currentUser);
 
   return (
-    <header className="bg-background sticky top-0 z-50 flex h-16 items-center justify-between border-b px-4">
+    <header className="bg-background-white sticky top-0 z-50 flex h-16 items-center justify-between border-b px-4">
       {/* Logo */}
       <Link href="/app" className="flex items-center gap-2">
         <div className="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-lg">

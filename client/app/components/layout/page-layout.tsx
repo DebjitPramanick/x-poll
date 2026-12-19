@@ -8,7 +8,7 @@ interface PageLayoutProps {
 
 export function PageLayout({ children }: PageLayoutProps) {
   return (
-    <div className="bg-background-white min-h-screen">
+    <div className="bg-background min-h-screen">
       <Header />
 
       <div className="flex">
@@ -16,7 +16,7 @@ export function PageLayout({ children }: PageLayoutProps) {
           <Sidebar />
         </Suspense>
 
-        <main className="bg-background-white min-w-0 flex-1 p-4">
+        <main className="bg-background-grey min-w-0 flex-1 p-4">
           {children}
         </main>
       </div>

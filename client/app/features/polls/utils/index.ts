@@ -1,5 +1,6 @@
 import type { CreatePollFormValues } from '../schemas/poll.schema';
-import { Poll, PollStatus } from '../types';
+import type { Poll, PollStatusType } from '../types';
+import { PollPublicationStatus, PollStatus } from '../constants';
 
 export const getDefaultPollSettings = () => ({
   allowMultipleSelections: false,
@@ -41,38 +42,41 @@ export const getVisibilityDescription = (
   return descriptions[visibility];
 };
 
-export const getPollStatus = (poll: Poll): PollStatus => {
-  if (poll.publicationStatus === 'draft') return 'draft';
+export const getPollStatus = (poll: Poll): PollStatusType => {
+  if (poll.publicationStatus === PollPublicationStatus.DRAFT) {
+    return PollStatus.DRAFT;
+  }
 
   const now = new Date();
   const startDate = new Date(poll.startDate);
   const endDate = new Date(poll.endDate);
 
-  if (now < startDate) return 'upcoming';
-  if (now >= endDate) return 'ended';
+  if (now < startDate) return PollStatus.UPCOMING;
+  if (now >= endDate) return PollStatus.ENDED;
 
-  return 'active';
+  return PollStatus.ACTIVE;
 };
 
-export const getPollStatusBadgeConfig = (status: PollStatus) => {
-  const variants = {
-    active: {
-      label: 'Active',
-      className: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
-    },
-    upcoming: {
-      label: 'Upcoming',
-      className: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
-    },
-    ended: {
-      label: 'Ended',
-      className: 'bg-muted text-muted-foreground',
-    },
-    draft: {
-      label: 'Draft',
-      className: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-    },
-  };
+export const getPollStatusBadgeConfig = (status: PollStatusType) => {
+  const variants: Record<PollStatusType, { label: string; className: string }> =
+    {
+      [PollStatus.ACTIVE]: {
+        label: 'Active',
+        className: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+      },
+      [PollStatus.UPCOMING]: {
+        label: 'Upcoming',
+        className: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+      },
+      [PollStatus.ENDED]: {
+        label: 'Ended',
+        className: 'bg-muted text-muted-foreground',
+      },
+      [PollStatus.DRAFT]: {
+        label: 'Draft',
+        className: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+      },
+    };
 
   const config = variants[status];
 
