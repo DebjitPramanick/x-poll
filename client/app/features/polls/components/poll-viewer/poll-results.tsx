@@ -1,55 +1,21 @@
 import { CheckCircle2 } from 'lucide-react';
 import { Badge, Progress } from '@/components/ui';
 import { Muted } from '@/components/typography';
-import type { PollOption, PollVote, PollVoteSelection } from '../../types';
-import { useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/redux';
+import { selectStats } from '../../redux';
 
 type PollResultsProps = {
-  options: PollOption[];
-  votes: PollVote[];
-  voteSelections: PollVoteSelection[];
   selectedOptionIds?: string[];
 };
 
-export function PollResults({
-  options,
-  votes,
-  voteSelections,
-  selectedOptionIds = [],
-}: PollResultsProps) {
-  const { totalVotes, maxVotes, optionIdToVotes } = useMemo(() => {
-    const votesMap = votes.reduce(
-      (prev: Record<string, PollVote>, cur: PollVote) => {
-        prev[cur.id] = cur;
-        return prev;
-      },
-      {},
-    );
-
-    const optionIdToVotes = voteSelections.reduce(
-      (prev: Record<string, PollVote[]>, cur: PollVoteSelection) => {
-        if (!prev[cur.optionId]) {
-          prev[cur.optionId] = [];
-        }
-
-        prev[cur.optionId].push(votesMap[cur.voteId]);
-        return prev;
-      },
-      {},
-    );
-
-    let maxVotes = 0;
-    for (const optionId in optionIdToVotes) {
-      const optionVotes = (optionIdToVotes[optionId] || []).length;
-      maxVotes = Math.max(maxVotes, optionVotes);
-    }
-
-    return {
-      totalVotes: votes.length,
-      maxVotes,
-      optionIdToVotes,
-    };
-  }, [votes, voteSelections]);
+export function PollResults({ selectedOptionIds = [] }: PollResultsProps) {
+  const options = useSelector(
+    (state: RootState) => state.poll.currentPoll!.options,
+  );
+  const { totalVotes, maxVotes, optionIdToVotes } = useSelector(
+    (state: RootState) => selectStats(state),
+  );
 
   return (
     <div className="space-y-5">
@@ -67,7 +33,7 @@ export function PollResults({
           <div key={option.id} className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2">
-                <Muted className="truncate text-foreground font-medium">
+                <Muted className="text-foreground truncate font-medium">
                   {option.text}
                 </Muted>
 

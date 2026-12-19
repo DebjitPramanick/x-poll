@@ -6,20 +6,21 @@ import { PollOptionItem } from './poll-option-item';
 import { PollResults } from './poll-results';
 import { Button, Card, CardContent, CardHeader } from '@/components/ui';
 import { H3, Muted } from '@/components/typography';
-import { type SubmitVotePayload, type CombinedPollDetails } from '../../types';
+import { SubmitVotePayload } from '../../types';
 import { getPollStatus } from '../../utils';
 import { getErrorMsg } from '@/lib/utils';
+import { PollChoices, PollStatus } from '../../constants';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/redux';
 
 type PollVotingCardProps = {
-  pollDetails: CombinedPollDetails;
   onSubmitVote: (payload: SubmitVotePayload) => Promise<void>;
 };
 
-export function PollVotingCard({
-  pollDetails,
-  onSubmitVote,
-}: PollVotingCardProps) {
-  const { poll, options, votes, voteSelections, submittedVote } = pollDetails;
+export function PollVotingCard({ onSubmitVote }: PollVotingCardProps) {
+  const { poll, options, votes, voteSelections, submittedVote } = useSelector(
+    (state: RootState) => state.poll.currentPoll!,
+  );
 
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -28,8 +29,8 @@ export function PollVotingCard({
 
   const pollStatus = getPollStatus(poll);
 
-  const canVote = pollStatus === 'active' && !hasSubmitted;
-  const isMultipleChoice = poll.type === 'multiple_choice';
+  const canVote = pollStatus === PollStatus.ACTIVE && !hasSubmitted;
+  const isMultipleChoice = poll.type === PollChoices.MULTIPLE_CHOICE;
 
   const handleOptionSelect = (optionId: string) => {
     if (!canVote || isSubmitting) return;
@@ -95,9 +96,9 @@ export function PollVotingCard({
   const showResults = useMemo(() => {
     const showResultsBeforeEnd = poll.settings.showResultsBeforeEnd;
     if (showResultsBeforeEnd) {
-      return hasSubmitted || pollStatus === 'ended';
+      return hasSubmitted || pollStatus === PollStatus.ENDED;
     }
-    return pollStatus === 'ended';
+    return pollStatus === PollStatus.ENDED;
   }, [hasSubmitted, pollStatus, poll.settings.showResultsBeforeEnd]);
 
   return (
@@ -129,9 +130,6 @@ export function PollVotingCard({
         {showResults ? (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
             <PollResults
-              options={options}
-              votes={votes}
-              voteSelections={voteSelections}
               selectedOptionIds={hasSubmitted ? selectedOptionIds : []}
             />
           </div>
@@ -155,14 +153,14 @@ export function PollVotingCard({
               </Muted>
             )}
 
-            {pollStatus === 'upcoming' && (
+            {pollStatus === PollStatus.UPCOMING && (
               <div className="bg-muted text-muted-foreground flex items-center gap-2 rounded-lg p-3 text-sm">
                 <LockKeyhole className="size-4" />
                 Voting hasn&apos;t started yet.
               </div>
             )}
 
-            {pollStatus === 'active' && (
+            {pollStatus === PollStatus.ACTIVE && (
               <Button
                 type="button"
                 onClick={handleSubmit}
@@ -200,7 +198,7 @@ export function PollVotingCard({
           </div>
         )}
 
-        {pollStatus === 'ended' && (
+        {pollStatus === PollStatus.ENDED && (
           <Muted className="text-center text-xs">
             This poll has ended. Voting is closed.
           </Muted>

@@ -1,11 +1,21 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PollState } from '../../types';
-import { createPollAsync, deletePollAsync, fetchPolls } from '../thunks';
+import {
+  createPoll,
+  deletePollAsync,
+  fetchPollDetails,
+  fetchPolls,
+} from '../thunks';
 
 const initialState: PollState = {
   polls: [],
-  loading: false,
-  error: null,
+  currentPoll: null,
+
+  pollsLoading: false,
+  currentPollLoading: false,
+
+  pollsError: null,
+  currentPollError: null,
 };
 
 const pollSlice = createSlice({
@@ -14,24 +24,37 @@ const pollSlice = createSlice({
   reducers: {
     clearPolls: (state) => {
       state.polls = [];
-      state.error = null;
+      state.pollsError = null;
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(fetchPolls.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+        state.pollsLoading = true;
+        state.pollsError = null;
       })
       .addCase(fetchPolls.fulfilled, (state, action) => {
-        state.loading = false;
+        state.pollsLoading = false;
         state.polls = action.payload;
       })
       .addCase(fetchPolls.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message ?? 'Failed to load polls';
+        state.pollsLoading = false;
+        state.pollsError = action.error.message ?? 'Failed to load polls';
       })
-      .addCase(createPollAsync.fulfilled, (state, action) => {
+      .addCase(fetchPollDetails.pending, (state) => {
+        state.currentPollLoading = true;
+        state.currentPollError = null;
+      })
+      .addCase(fetchPollDetails.fulfilled, (state, action) => {
+        state.currentPollLoading = false;
+        state.currentPoll = action.payload;
+      })
+      .addCase(fetchPollDetails.rejected, (state, action) => {
+        state.currentPollLoading = false;
+        state.currentPollError =
+          action.error.message ?? 'Failed to load current poll details.';
+      })
+      .addCase(createPoll.fulfilled, (state, action) => {
         state.polls.push(action.payload);
       })
       .addCase(deletePollAsync.fulfilled, (state, action) => {

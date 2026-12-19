@@ -5,19 +5,23 @@ import { ArrowLeft, CalendarClock, CircleHelp, Share2 } from 'lucide-react';
 import { PollVotingCard } from './poll-voting-card';
 import { PollMeta } from './poll-meta';
 import { Badge, Button, Card } from '@/components/ui';
-import type { CombinedPollDetails, SubmitVotePayload } from '../../types';
+import type { SubmitVotePayload } from '../../types';
 import { useMemo } from 'react';
 import { H3, Muted, P } from '@/components/typography';
 import { getPollStatus, getPollStatusBadgeConfig } from '../../utils';
+import { PollChoices, PollStatus } from '../../constants';
 import { PageHeader } from '@/components/layout';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/redux';
 
 type PollDetailsProps = {
-  pollDetails: CombinedPollDetails;
   onSubmitVote: (payload: SubmitVotePayload) => Promise<void>;
 };
 
-export function PollDetails({ pollDetails, onSubmitVote }: PollDetailsProps) {
-  const { poll, options, votes } = pollDetails;
+export function PollDetails({ onSubmitVote }: PollDetailsProps) {
+  const { poll, votes, options } = useSelector(
+    (state: RootState) => state.poll.currentPoll!,
+  );
 
   const handleShare = async () => {
     const url = window.location.href;
@@ -67,7 +71,7 @@ export function PollDetails({ pollDetails, onSubmitVote }: PollDetailsProps) {
               </Badge>
 
               <Badge variant="secondary">
-                {poll.type === 'single_choice'
+                {poll.type === PollChoices.SINGLE_CHOICE
                   ? 'Single choice'
                   : 'Multiple choice'}
               </Badge>
@@ -95,10 +99,7 @@ export function PollDetails({ pollDetails, onSubmitVote }: PollDetailsProps) {
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0">
-            <PollVotingCard
-              pollDetails={pollDetails}
-              onSubmitVote={onSubmitVote}
-            />
+            <PollVotingCard onSubmitVote={onSubmitVote} />
           </div>
 
           <aside className="space-y-4">
@@ -109,7 +110,7 @@ export function PollDetails({ pollDetails, onSubmitVote }: PollDetailsProps) {
               </div>
 
               <Muted className="leading-6">
-                {poll.type === 'single_choice'
+                {poll.type === PollChoices.SINGLE_CHOICE
                   ? 'Select one option that best represents your opinion.'
                   : `Choose up to ${poll.settings.maxSelections ?? options} options that best represent your opinion.`}{' '}
               </Muted>
@@ -122,9 +123,9 @@ export function PollDetails({ pollDetails, onSubmitVote }: PollDetailsProps) {
               </div>
 
               <Muted>
-                {pollStatus === 'active'
+                {pollStatus === PollStatus.ACTIVE
                   ? 'Voting is currently open.'
-                  : pollStatus === 'upcoming'
+                  : pollStatus === PollStatus.UPCOMING
                     ? 'Voting will open soon.'
                     : 'Voting for this poll is closed.'}
               </Muted>

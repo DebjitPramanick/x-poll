@@ -1,36 +1,33 @@
 'use client';
 
 import {
-  type CombinedPollDetails,
+  fetchPollDetails,
   PollDetails,
   pollService,
   type SubmitVotePayload,
 } from '@/features/polls';
-import { usePoll } from '@/features/polls/hooks';
 import { getErrorMsg } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Muted } from '@/components/typography';
+import { useDispatch, useSelector } from 'react-redux';
+import { useEffect } from 'react';
+import { AppDispatch, RootState } from '@/redux';
 
 interface PollDetailsPageProps {
   pollId: string;
 }
 
 export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
-  const {
-    poll,
-    pollOptions,
-    votes,
-    voteSelections,
-    submittedVote,
-    refreshVotes,
-    isLoading,
-    notFoundPoll,
-  } = usePoll(pollId);
+  const { currentPoll, currentPollError, currentPollLoading } = useSelector(
+    (state: RootState) => state.poll,
+  );
+
+  const dispatch = useDispatch<AppDispatch>();
 
   const handleSubmitVote = async (payload: SubmitVotePayload) => {
     try {
       await pollService.submitVote(payload);
-      await refreshVotes();
+      await getPollDetails();
     } catch (error) {
       const msg = getErrorMsg(
         error,
@@ -40,27 +37,26 @@ export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
     }
   };
 
-  if (isLoading) {
+  const getPollDetails = async () => {
+    try {
+      await dispatch(fetchPollDetails(pollId));
+    } catch (error) {
+      const msg = getErrorMsg(error, 'Failed to load poll details.');
+      toast.error(msg);
+    }
+  };
+
+  useEffect(() => {
+    getPollDetails();
+  }, [pollId]);
+
+  if (currentPollLoading) {
     return <Muted className="p-8 text-center">Loading poll...</Muted>;
   }
 
-  if (notFoundPoll) {
-    return <Muted className="p-8 text-center">Poll not found.</Muted>;
+  if (currentPollError || !currentPoll) {
+    return <Muted className="p-8 text-center">{currentPollError}</Muted>;
   }
 
-  if (!poll) {
-    return <Muted className="p-8 text-center">Unable to load poll.</Muted>;
-  }
-
-  const pollDetails: CombinedPollDetails = {
-    poll,
-    options: pollOptions,
-    votes,
-    voteSelections,
-    submittedVote,
-  };
-
-  return (
-    <PollDetails pollDetails={pollDetails} onSubmitVote={handleSubmitVote} />
-  );
+  return <PollDetails onSubmitVote={handleSubmitVote} />;
 }

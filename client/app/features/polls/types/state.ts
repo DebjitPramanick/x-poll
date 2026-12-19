@@ -2,8 +2,13 @@ import type { Poll, PollOption, PollVote, PollVoteSelection } from './data';
 
 export interface PollState {
   polls: Poll[];
-  loading: boolean;
-  error: string | null;
+  currentPoll: CombinedPollDetails | null;
+
+  pollsLoading: boolean;
+  currentPollLoading: boolean;
+
+  pollsError: string | null;
+  currentPollError: string | null;
 }
 
 export type PollCreate = Omit<

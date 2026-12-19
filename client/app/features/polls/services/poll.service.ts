@@ -1,4 +1,5 @@
 import type {
+  CombinedPollDetails,
   Poll,
   PollCreate,
   PollOption,
@@ -22,6 +23,34 @@ export class PollService {
 
   async getPollOptions(id: string): Promise<PollOption[] | null> {
     return this.repository.getOptions(id);
+  }
+
+  async getPollDetails(pollId: string): Promise<CombinedPollDetails> {
+    const promises = [
+      this.getPollById(pollId),
+      this.getPollOptions(pollId),
+      this.getPollVotes(pollId),
+    ] as const;
+
+    const [poll, pollOptions, pollVotes] = await Promise.all(promises);
+
+    const { votes, selections, submittedVote } = pollVotes;
+
+    if (!poll) {
+      throw new Error('Poll not found.');
+    }
+
+    if (!pollOptions) {
+      throw new Error('Poll options not found.');
+    }
+
+    return {
+      poll,
+      options: pollOptions,
+      votes,
+      voteSelections: selections,
+      submittedVote,
+    };
   }
 
   async getPollVotes(

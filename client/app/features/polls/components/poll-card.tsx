@@ -6,6 +6,7 @@ import { Badge, buttonVariants, Card, CardContent } from '@/components/ui';
 import type { Poll } from '../types';
 import { formatDateTime } from '@/lib/date';
 import { getPollStatus, getPollStatusBadgeConfig } from '../utils';
+import { PollChoices } from '../constants';
 
 export type ViewMode = 'grid' | 'list';
 
@@ -40,7 +41,7 @@ export function PollCard({ poll, viewMode }: PollCardProps) {
             </Badge>
 
             <Badge variant="secondary">
-              {poll.type === 'single_choice'
+              {poll.type === PollChoices.SINGLE_CHOICE
                 ? 'Single choice'
                 : 'Multiple choice'}
             </Badge>

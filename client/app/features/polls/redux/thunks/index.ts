@@ -1,13 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 
 import { pollService } from '../../services';
-import type { PollCreate } from '../../types';
+import type { CombinedPollDetails, PollCreate } from '../../types';
 
 export const fetchPolls = createAsyncThunk('poll/fetchPolls', async () => {
   return pollService.getAllPolls();
 });
 
-export const createPollAsync = createAsyncThunk(
+export const createPoll = createAsyncThunk(
   'poll/createPoll',
   async (poll: PollCreate) => {
     return pollService.createPoll(poll);
@@ -26,5 +26,12 @@ export const deletePollAsync = createAsyncThunk(
   async (id: string) => {
     await pollService.deletePoll(id);
     return id;
+  },
+);
+
+export const fetchPollDetails = createAsyncThunk(
+  'poll/fetchPollDetails',
+  async (pollId: string) => {
+    return pollService.getPollDetails(pollId);
   },
 );

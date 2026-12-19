@@ -36,10 +36,15 @@ import {
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux';
-import { createPollAsync } from '../../redux';
+import { createPoll } from '../../redux';
 import { PollCreate } from '../../types';
 import { toast } from 'sonner';
 import { getErrorMsg } from '@/lib/utils';
+import {
+  PollChoices,
+  PollPublicationStatus,
+  PollVisibility,
+} from '../../constants';
 
 const CreatePollForm = () => {
   const currentUser = useSelector((state: RootState) => state.user.currentUser);
@@ -111,7 +116,7 @@ const CreatePollForm = () => {
     const newPoll: PollCreate = { ...data, ownerId: currentUser?.id || 'ABC' };
 
     try {
-      await dispatch(createPollAsync(newPoll)).unwrap();
+      await dispatch(createPoll(newPoll)).unwrap();
       toast.success('Poll created successfully.');
       router.push('/app');
     } catch (error) {
@@ -167,11 +172,7 @@ const CreatePollForm = () => {
             />
 
             {errors.title ? (
-              <Muted
-                id="title-error"
-                role="alert"
-                className="text-destructive"
-              >
+              <Muted id="title-error" role="alert" className="text-destructive">
                 {errors.title.message}
               </Muted>
             ) : (
@@ -221,12 +222,12 @@ const CreatePollForm = () => {
             >
               {[
                 {
-                  value: 'single_choice',
+                  value: PollChoices.SINGLE_CHOICE,
                   label: 'Single choice',
                   description: 'Participants can select one option.',
                 },
                 {
-                  value: 'multiple_choice',
+                  value: PollChoices.MULTIPLE_CHOICE,
                   label: 'Multiple choice',
                   description: 'Participants can select multiple options.',
                 },
@@ -247,12 +248,10 @@ const CreatePollForm = () => {
                   />
 
                   <div className="space-y-1">
-                    <P className="text-sm font-medium leading-normal">
+                    <P className="text-sm leading-normal font-medium">
                       {item.label}
                     </P>
-                    <Muted className="text-xs">
-                      {item.description}
-                    </Muted>
+                    <Muted className="text-xs">{item.description}</Muted>
                   </div>
                 </Label>
               ))}
@@ -346,9 +345,7 @@ const CreatePollForm = () => {
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="visibility">
-              Visibility
-            </Label>
+            <Label htmlFor="visibility">Visibility</Label>
 
             <Select
               value={visibility}
@@ -366,9 +363,11 @@ const CreatePollForm = () => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="public">Public</SelectItem>
-                <SelectItem value="unlisted">Unlisted</SelectItem>
-                <SelectItem value="private">Private</SelectItem>
+                <SelectItem value={PollVisibility.PUBLIC}>Public</SelectItem>
+                <SelectItem value={PollVisibility.UNLISTED}>
+                  Unlisted
+                </SelectItem>
+                <SelectItem value={PollVisibility.PRIVATE}>Private</SelectItem>
               </SelectContent>
             </Select>
 
@@ -378,9 +377,7 @@ const CreatePollForm = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="publicationStatus">
-              Publication status
-            </Label>
+            <Label htmlFor="publicationStatus">Publication status</Label>
 
             <Select
               value={publicationStatus}
@@ -398,13 +395,17 @@ const CreatePollForm = () => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="draft">Save as draft</SelectItem>
-                <SelectItem value="published">Publish</SelectItem>
+                <SelectItem value={PollPublicationStatus.DRAFT}>
+                  Save as draft
+                </SelectItem>
+                <SelectItem value={PollPublicationStatus.PUBLISHED}>
+                  Publish
+                </SelectItem>
               </SelectContent>
             </Select>
 
             <Muted className="text-xs">
-              {publicationStatus === 'draft'
+              {publicationStatus === PollPublicationStatus.DRAFT
                 ? 'You can publish this poll later.'
                 : 'This poll will be published when submitted.'}
             </Muted>
@@ -431,11 +432,7 @@ const CreatePollForm = () => {
             />
 
             {errors.startDate && (
-              <Muted
-                id="start-error"
-                role="alert"
-                className="text-destructive"
-              >
+              <Muted id="start-error" role="alert" className="text-destructive">
                 {errors.startDate.message}
               </Muted>
             )}
@@ -462,11 +459,7 @@ const CreatePollForm = () => {
             />
 
             {errors.endDate && (
-              <Muted
-                id="end-error"
-                role="alert"
-                className="text-destructive"
-              >
+              <Muted id="end-error" role="alert" className="text-destructive">
                 {errors.endDate.message}
               </Muted>
             )}
@@ -531,11 +524,9 @@ const CreatePollForm = () => {
           />
         </div>
 
-        {pollType === 'multiple_choice' && (
+        {pollType === PollChoices.MULTIPLE_CHOICE && (
           <div className="mt-5 space-y-2">
-            <Label htmlFor="maxSelections">
-              Maximum selections
-            </Label>
+            <Label htmlFor="maxSelections">Maximum selections</Label>
 
             <Input
               id="maxSelections"

@@ -1,19 +1,27 @@
-export type PollType = 'single_choice' | 'multiple_choice';
+import {
+  PollLifecycleStatus,
+  PollPublicationStatus,
+  PollStatus,
+  PollChoices,
+  PollVisibility,
+} from '../constants';
 
-export type PollVisibility = 'public' | 'unlisted' | 'private';
+export type ValueOf<T> = T[keyof T];
 
-export type PollPublicationStatus = 'draft' | 'published' | 'archived';
-
-export type PollStatus = 'active' | 'upcoming' | 'ended' | 'draft';
+export type PollChoicesType = ValueOf<typeof PollChoices>;
+export type PollVisibilityType = ValueOf<typeof PollVisibility>;
+export type PollPublicationStatusType = ValueOf<typeof PollPublicationStatus>;
+export type PollStatusType = ValueOf<typeof PollStatus>;
+export type PollLifecycleStatusType = ValueOf<typeof PollLifecycleStatus>;
 
 export interface Poll {
   id: string;
   title: string;
   description?: string;
   ownerId: string;
-  type: PollType;
-  visibility: PollVisibility;
-  publicationStatus: PollPublicationStatus;
+  type: PollChoicesType;
+  visibility: PollVisibilityType;
+  publicationStatus: PollPublicationStatusType;
   startDate: string;
   endDate: string;
   settings: PollSettings;
@@ -30,8 +38,6 @@ export interface PollSettings {
   showVoterIdentity: boolean;
   requireAuthentication: boolean;
 }
-
-export type PollLifecycleStatus = 'upcoming' | 'active' | 'ended';
 
 export interface PollOption {
   id: string;
