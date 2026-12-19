@@ -35,8 +35,6 @@ export function Sidebar() {
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const userInitials = getUserNameInitials(currentUser?.name);
-
   const handleLogout = async () => {
     setIsLoggingOut(true);
 
@@ -58,19 +56,19 @@ export function Sidebar() {
     return [
       {
         label: 'Home',
-        href: '/',
+        href: '/app',
         icon: HomeIcon,
       },
       {
         label: 'My Polls',
-        href: '/my-polls',
+        href: '/app/my-polls',
         icon: ListChecks,
       },
       ...(isAdmin
         ? [
             {
               label: 'Data Seed',
-              href: '/admin/seed',
+              href: '/app/admin/seed',
               icon: DatabaseCog,
             },
           ]
@@ -90,7 +88,8 @@ export function Sidebar() {
         {navigationItems.map((item) => {
           const isActive =
             pathname === item.href ||
-            (item.href !== '/polls' && pathname.startsWith(`${item.href}/`));
+            (item.href !== '/app' &&
+              pathname.startsWith(`${item.href}/`));
 
           const Icon = item.icon;
 

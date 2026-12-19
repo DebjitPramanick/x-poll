@@ -7,7 +7,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '@/redux';
 import { UserRole } from '@/features/users/constants';
 import { fetchUser } from '@/features/users';
-import { PageLayout } from './pagelayout';
+import { PageLayout } from './page-layout';
+import { H2, Muted } from '../typography';
 
 const ROUTE_PERMISSIONS: {
   pattern: RegExp;
@@ -66,12 +67,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
 
     if (isAuthenticated && isLoginRoute) {
-      router.replace('/');
+      router.replace('/app');
       return;
     }
 
     if (currentUser && !isLoginRoute && !hasPermission) {
-      router.replace('/');
+      router.replace('/app');
     }
   }, [
     isLoading,
@@ -97,10 +98,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
         <ShieldAlert className="text-muted-foreground size-10" />
-        <h1 className="text-xl font-semibold">Access denied</h1>
-        <p className="text-muted-foreground text-sm">
+        <H2>Access denied</H2>
+        <Muted>
           Your account {`doesn't`} have permission to access this page.
-        </p>
+        </Muted>
       </div>
     );
   }

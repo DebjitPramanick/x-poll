@@ -51,7 +51,7 @@ export function LoginForm() {
 
     try {
       await dispatch(logIn(payload)).unwrap();
-      router.replace('/');
+      router.replace('/app');
     } catch (error) {
       const msg = getErrorMsg(error, 'Unable to log in. Please try again.');
       if (msg.toLowerCase().includes('not be found')) {

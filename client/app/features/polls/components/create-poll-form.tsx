@@ -89,7 +89,7 @@ const CreatePollForm = () => {
     try {
       await dispatch(createPollAsync(newPoll)).unwrap();
       toast.success('Poll created successfully.');
-      router.push('/');
+      router.push('/app');
     } catch (error) {
       const message = getErrorMsg(error, 'Failed to create poll.');
       toast.error(message);
