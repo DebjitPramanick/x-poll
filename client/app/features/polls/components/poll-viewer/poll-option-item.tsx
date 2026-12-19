@@ -1,6 +1,7 @@
 import { Check, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge, Button } from '@/components/ui';
+import { Small } from '@/components/typography';
 
 type PollOptionItemProps = {
   text: string;
@@ -47,7 +48,7 @@ export function PollOptionItem({
         )}
       </span>
 
-      <span className="flex-1 text-sm font-medium">{text}</span>
+      <Small className="flex-1">{text}</Small>
 
       {selected && (
         <Badge

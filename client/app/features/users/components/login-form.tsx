@@ -7,6 +7,8 @@ import { useDispatch } from 'react-redux';
 import { toast } from 'sonner';
 import type { AppDispatch } from '@/redux';
 import { getErrorMsg } from '@/lib/utils';
+import { H1, H3, Muted, P, Small } from '@/components/typography';
+import { Button } from '@/components/ui';
 import { logIn, signUp } from '../redux';
 import { PRESET_USERS, UserRole } from '../constants';
 import { UserLogIn, UserSignUp } from '../types';
@@ -77,21 +79,21 @@ export function LoginForm() {
             <Vote className="size-6" />
           </div>
 
-          <h1 className="text-3xl font-bold tracking-tight">
+          <H1 className="text-3xl font-bold lg:text-3xl">
             Welcome to X-Poll
-          </h1>
+          </H1>
 
-          <p className="text-muted-foreground mt-2 text-sm">
+          <Muted className="mt-2">
             Choose a demo account to continue.
-          </p>
+          </Muted>
         </div>
 
         <div className="bg-card rounded-2xl border p-5 shadow-sm sm:p-6">
           <div className="mb-5">
-            <h2 className="font-semibold">Sign in to your account</h2>
-            <p className="text-muted-foreground mt-1 text-sm">
+            <H3 className="text-base">Sign in to your account</H3>
+            <Muted className="mt-1">
               Select one of the preset roles below.
-            </p>
+            </Muted>
           </div>
 
           <div className="space-y-3">
@@ -100,48 +102,49 @@ export function LoginForm() {
               const Icon = config.icon;
 
               return (
-                <button
+                <Button
                   key={user.id}
                   type="button"
                   onClick={() => handleLogin(user)}
                   disabled={submittingUserId !== null}
                   aria-busy={submittingUserId === user.id}
-                  className="group hover:border-primary/50 hover:bg-muted/50 focus-visible:ring-primary flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                  variant="outline"
+                  className="group h-auto w-full justify-start gap-4 rounded-xl p-4 text-left whitespace-normal transition-all duration-200 hover:border-primary/50 hover:bg-muted/50 disabled:opacity-60"
                 >
                   <div className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors">
                     <Icon className="size-5" />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold">{user.name}</p>
+                    <P className="text-sm font-semibold">{user.name}</P>
 
-                    <p className="text-muted-foreground text-xs">
+                    <Muted className="text-xs">
                       {config.label}
-                    </p>
+                    </Muted>
 
-                    <p className="text-muted-foreground mt-1 text-xs">
+                    <Muted className="mt-1 text-xs">
                       {config.description}
-                    </p>
+                    </Muted>
                   </div>
 
                   {submittingUserId === user.id ? (
-                    <span className="text-primary flex items-center gap-2 text-sm">
+                    <Small className="text-primary flex items-center gap-2 font-normal">
                       <LoaderCircle className="size-4 animate-spin" />
                       Signing in
-                    </span>
+                    </Small>
                   ) : (
-                    <span className="text-muted-foreground text-sm transition-transform group-hover:translate-x-1">
+                    <Small className="text-muted-foreground font-normal transition-transform group-hover:translate-x-1">
                       →
-                    </span>
+                    </Small>
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>
 
-          <p className="text-muted-foreground mt-5 text-center text-xs">
+          <Muted className="mt-5 text-center text-xs">
             Demo environment · No password required
-          </p>
+          </Muted>
         </div>
       </div>
     </main>

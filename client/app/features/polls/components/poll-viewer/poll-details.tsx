@@ -79,19 +79,6 @@ export function PollDetails({ pollDetails, onSubmitVote }: PollDetailsProps) {
           </div>
 
           <div className="flex items-center gap-3 pt-1">
-            {/* <div className="bg-primary/10 text-primary flex size-9 items-center justify-center overflow-hidden rounded-full text-sm font-semibold">
-            {poll.creator.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={poll.creator.avatarUrl}
-                alt=""
-                className="size-full object-cover"
-              />
-            ) : (
-              poll.creator.name.charAt(0).toUpperCase()
-            )}
-          </div> */}
-
             <div>
               <P className="text-sm font-medium">{'Debjit Pramanick'}</P>
               {/** TODO: Replace with dynamic data*/}

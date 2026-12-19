@@ -4,10 +4,25 @@ import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Trash2 } from 'lucide-react';
+import { format, isValid } from 'date-fns';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import {
+  Button,
+  DateTimePicker,
+  Input,
+  Label,
+  RadioGroup,
+  RadioGroupItem,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+  Textarea,
+  CollapsibleSection,
+} from '@/components/ui';
+import { Muted, P, Small } from '@/components/typography';
 
 import {
   createPollSchema,
@@ -19,11 +34,10 @@ import {
   getVisibilityDescription,
 } from '@/features/polls/utils';
 import { useState } from 'react';
-import { CollapsibleSection } from '@/components/layout';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux';
-import { createPollAsync } from '../redux';
-import { PollCreate } from '../types';
+import { createPollAsync } from '../../redux';
+import { PollCreate } from '../../types';
 import { toast } from 'sonner';
 import { getErrorMsg } from '@/lib/utils';
 
@@ -70,6 +84,16 @@ const CreatePollForm = () => {
   const publicationStatus = useWatch({
     control: form.control,
     name: 'publicationStatus',
+  });
+
+  const startDate = useWatch({
+    control: form.control,
+    name: 'startDate',
+  });
+
+  const endDate = useWatch({
+    control: form.control,
+    name: 'endDate',
   });
 
   const settings = useWatch({
@@ -129,9 +153,9 @@ const CreatePollForm = () => {
       >
         <div className="space-y-5">
           <div className="space-y-2">
-            <label htmlFor="title" className="text-sm font-medium">
-              Poll title <span className="text-destructive">*</span>
-            </label>
+            <Label htmlFor="title">
+              Poll title <Small className="text-destructive">*</Small>
+            </Label>
 
             <Input
               id="title"
@@ -143,24 +167,22 @@ const CreatePollForm = () => {
             />
 
             {errors.title ? (
-              <p
+              <Muted
                 id="title-error"
                 role="alert"
-                className="text-destructive text-sm"
+                className="text-destructive"
               >
                 {errors.title.message}
-              </p>
+              </Muted>
             ) : (
-              <p id="title-hint" className="text-muted-foreground text-xs">
+              <Muted id="title-hint" className="text-xs">
                 Keep your question short and easy to understand.
-              </p>
+              </Muted>
             )}
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="description" className="text-sm font-medium">
-              Description
-            </label>
+            <Label htmlFor="description">Description</Label>
 
             <Textarea
               id="description"
@@ -172,26 +194,30 @@ const CreatePollForm = () => {
               {...form.register('description')}
             />
 
-            <p id="description-hint" className="text-muted-foreground text-xs">
+            <Muted id="description-hint" className="text-xs">
               Optional. Maximum 500 characters.
-            </p>
+            </Muted>
 
             {errors.description && (
-              <p role="alert" className="text-destructive text-sm">
+              <Muted role="alert" className="text-destructive">
                 {errors.description.message}
-              </p>
+              </Muted>
             )}
           </div>
 
           <div className="space-y-3">
-            <label className="text-sm font-medium" id="poll-type-label">
-              Poll type
-            </label>
+            <Label id="poll-type-label">Poll type</Label>
 
-            <div
-              role="radiogroup"
+            <RadioGroup
               aria-labelledby="poll-type-label"
               className="grid gap-3 sm:grid-cols-2"
+              value={pollType}
+              onValueChange={(value) =>
+                form.setValue('type', value as CreatePollFormValues['type'], {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
             >
               {[
                 {
@@ -205,32 +231,32 @@ const CreatePollForm = () => {
                   description: 'Participants can select multiple options.',
                 },
               ].map((item) => (
-                <label
+                <Label
                   key={item.value}
+                  htmlFor={`poll-type-${item.value}`}
                   className={`flex cursor-pointer gap-3 rounded-lg border p-4 transition-colors ${
                     pollType === item.value
                       ? 'border-primary bg-primary/5'
                       : 'hover:bg-muted/50'
                   }`}
                 >
-                  <input
-                    type="radio"
+                  <RadioGroupItem
+                    id={`poll-type-${item.value}`}
                     value={item.value}
-                    className="accent-primary mt-1"
-                    {...form.register('type')}
+                    className="mt-1"
                   />
 
-                  <span className="space-y-1">
-                    <span className="block text-sm font-medium">
+                  <div className="space-y-1">
+                    <P className="text-sm font-medium leading-normal">
                       {item.label}
-                    </span>
-                    <span className="text-muted-foreground block text-xs">
+                    </P>
+                    <Muted className="text-xs">
                       {item.description}
-                    </span>
-                  </span>
-                </label>
+                    </Muted>
+                  </div>
+                </Label>
               ))}
-            </div>
+            </RadioGroup>
           </div>
         </div>
       </CollapsibleSection>
@@ -243,18 +269,18 @@ const CreatePollForm = () => {
         onToggle={() => toggleSection('options')}
       >
         <div className="mb-4 flex justify-end">
-          <span className="bg-muted rounded-full px-2.5 py-1 text-xs font-medium">
+          <Small className="bg-muted rounded-full px-2.5 py-1 text-xs">
             {fields.length}/10
-          </span>
+          </Small>
         </div>
 
         <div className="space-y-3">
           {fields.map((field, index) => (
             <div key={field.id} className="flex items-start gap-2">
               <div className="flex-1 space-y-1">
-                <label htmlFor={`option-${index}`} className="sr-only">
+                <Label htmlFor={`option-${index}`} className="sr-only">
                   Option {index + 1}
-                </label>
+                </Label>
 
                 <Input
                   id={`option-${index}`}
@@ -269,13 +295,13 @@ const CreatePollForm = () => {
                 />
 
                 {errors.options?.[index]?.text && (
-                  <p
+                  <Muted
                     id={`option-${index}-error`}
                     role="alert"
                     className="text-destructive text-xs"
                   >
                     {errors.options[index]?.text?.message}
-                  </p>
+                  </Muted>
                 )}
               </div>
 
@@ -294,9 +320,9 @@ const CreatePollForm = () => {
         </div>
 
         {errors.options?.message && (
-          <p role="alert" className="text-destructive mt-2 text-sm">
+          <Muted role="alert" className="text-destructive mt-2">
             {errors.options.message}
-          </p>
+          </Muted>
         )}
 
         <Button
@@ -306,7 +332,7 @@ const CreatePollForm = () => {
           disabled={fields.length >= 10}
           onClick={() => append({ text: '', position: fields.length })}
         >
-          <Plus className="mr-2 size-4" />
+          <Plus className="size-4" />
           Add option
         </Button>
       </CollapsibleSection>
@@ -320,91 +346,129 @@ const CreatePollForm = () => {
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
-            <label htmlFor="visibility" className="text-sm font-medium">
+            <Label htmlFor="visibility">
               Visibility
-            </label>
+            </Label>
 
-            <select
-              id="visibility"
-              className="border-input bg-background focus-visible:ring-ring h-10 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
-              {...form.register('visibility')}
+            <Select
+              value={visibility}
+              onValueChange={(value) => {
+                if (value) {
+                  form.setValue(
+                    'visibility',
+                    value as CreatePollFormValues['visibility'],
+                    { shouldDirty: true, shouldValidate: true },
+                  );
+                }
+              }}
             >
-              <option value="public">Public</option>
-              <option value="unlisted">Unlisted</option>
-              <option value="private">Private</option>
-            </select>
+              <SelectTrigger id="visibility" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="public">Public</SelectItem>
+                <SelectItem value="unlisted">Unlisted</SelectItem>
+                <SelectItem value="private">Private</SelectItem>
+              </SelectContent>
+            </Select>
 
-            <p className="text-muted-foreground text-xs">
+            <Muted className="text-xs">
               {getVisibilityDescription(visibility)}
-            </p>
+            </Muted>
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="publicationStatus" className="text-sm font-medium">
+            <Label htmlFor="publicationStatus">
               Publication status
-            </label>
+            </Label>
 
-            <select
-              id="publicationStatus"
-              className="border-input bg-background focus-visible:ring-ring h-10 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
-              {...form.register('publicationStatus')}
+            <Select
+              value={publicationStatus}
+              onValueChange={(value) => {
+                if (value) {
+                  form.setValue(
+                    'publicationStatus',
+                    value as CreatePollFormValues['publicationStatus'],
+                    { shouldDirty: true, shouldValidate: true },
+                  );
+                }
+              }}
             >
-              <option value="draft">Save as draft</option>
-              <option value="published">Publish</option>
-            </select>
+              <SelectTrigger id="publicationStatus" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="draft">Save as draft</SelectItem>
+                <SelectItem value="published">Publish</SelectItem>
+              </SelectContent>
+            </Select>
 
-            <p className="text-muted-foreground text-xs">
+            <Muted className="text-xs">
               {publicationStatus === 'draft'
                 ? 'You can publish this poll later.'
                 : 'This poll will be published when submitted.'}
-            </p>
+            </Muted>
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="startDate" className="text-sm font-medium">
-              Start date and time <span className="text-destructive">*</span>
-            </label>
+            <Label htmlFor="startDate">
+              Start date and time <Small className="text-destructive">*</Small>
+            </Label>
 
-            <Input
+            <DateTimePicker
               id="startDate"
-              type="datetime-local"
+              timeLabel="Start time"
+              value={toValidDate(startDate)}
+              onChange={(value) =>
+                form.setValue(
+                  'startDate',
+                  value ? format(value, "yyyy-MM-dd'T'HH:mm") : '',
+                  { shouldDirty: true, shouldValidate: true },
+                )
+              }
               aria-invalid={!!errors.startDate}
               aria-describedby={errors.startDate ? 'start-error' : undefined}
-              {...form.register('startDate')}
             />
 
             {errors.startDate && (
-              <p
+              <Muted
                 id="start-error"
                 role="alert"
-                className="text-destructive text-sm"
+                className="text-destructive"
               >
                 {errors.startDate.message}
-              </p>
+              </Muted>
             )}
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="endDate" className="text-sm font-medium">
-              End date and time <span className="text-destructive">*</span>
-            </label>
+            <Label htmlFor="endDate">
+              End date and time <Small className="text-destructive">*</Small>
+            </Label>
 
-            <Input
+            <DateTimePicker
               id="endDate"
-              type="datetime-local"
+              timeLabel="End time"
+              value={toValidDate(endDate)}
+              onChange={(value) =>
+                form.setValue(
+                  'endDate',
+                  value ? format(value, "yyyy-MM-dd'T'HH:mm") : '',
+                  { shouldDirty: true, shouldValidate: true },
+                )
+              }
               aria-invalid={!!errors.endDate}
               aria-describedby={errors.endDate ? 'end-error' : undefined}
-              {...form.register('endDate')}
             />
 
             {errors.endDate && (
-              <p
+              <Muted
                 id="end-error"
                 role="alert"
-                className="text-destructive text-sm"
+                className="text-destructive"
               >
                 {errors.endDate.message}
-              </p>
+              </Muted>
             )}
           </div>
         </div>
@@ -469,9 +533,9 @@ const CreatePollForm = () => {
 
         {pollType === 'multiple_choice' && (
           <div className="mt-5 space-y-2">
-            <label htmlFor="maxSelections" className="text-sm font-medium">
+            <Label htmlFor="maxSelections">
               Maximum selections
-            </label>
+            </Label>
 
             <Input
               id="maxSelections"
@@ -485,14 +549,14 @@ const CreatePollForm = () => {
               })}
             />
 
-            <p className="text-muted-foreground text-xs">
+            <Muted className="text-xs">
               Maximum number of options a participant can select.
-            </p>
+            </Muted>
 
             {errors.settings?.maxSelections && (
-              <p role="alert" className="text-destructive text-sm">
+              <Muted role="alert" className="text-destructive">
                 {errors.settings.maxSelections.message}
-              </p>
+              </Muted>
             )}
           </div>
         )}
@@ -533,22 +597,27 @@ function SettingSwitch({
   return (
     <div className="flex items-center justify-between gap-4 py-4">
       <div className="space-y-1">
-        <label htmlFor={id} className="cursor-pointer text-sm font-medium">
+        <Label htmlFor={id} className="cursor-pointer">
           {title}
-        </label>
-        <p className="text-muted-foreground text-xs">{description}</p>
+        </Label>
+        <Muted className="text-xs">{description}</Muted>
       </div>
 
-      <input
+      <Switch
         id={id}
-        type="checkbox"
-        role="switch"
         checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-        className="accent-primary focus-visible:ring-ring size-4 shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        onCheckedChange={onChange}
+        className="shrink-0"
       />
     </div>
   );
 }
 
 export default CreatePollForm;
+
+function toValidDate(value: string | undefined): Date | undefined {
+  if (!value) return undefined;
+
+  const date = new Date(value);
+  return isValid(date) ? date : undefined;
+}

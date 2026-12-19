@@ -17,4 +17,7 @@ export * from './sonner';
 export * from './tabs';
 export * from './textarea';
 export * from './spinner';
+export * from './switch';
 export * from './avatar';
+export * from './collapsible';
+export * from './date-time-picker';

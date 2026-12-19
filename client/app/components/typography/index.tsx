@@ -17,7 +17,7 @@ export function H2({ className, ...props }: React.ComponentProps<'h2'>) {
   return (
     <h2
       className={cn(
-        'scroll-m-20 pb-2 text-3xl font-bold tracking-tight first:mt-0',
+        'scroll-m-20 pb-2 text-2xl font-bold tracking-tight first:mt-0',
         className,
       )}
       {...props}
@@ -29,7 +29,7 @@ export function H3({ className, ...props }: React.ComponentProps<'h3'>) {
   return (
     <h3
       className={cn(
-        'scroll-m-20 text-2xl font-semibold tracking-tight',
+        'scroll-m-20 text-xl font-semibold tracking-tight',
         className,
       )}
       {...props}
@@ -41,7 +41,7 @@ export function H4({ className, ...props }: React.ComponentProps<'h4'>) {
   return (
     <h4
       className={cn(
-        'scroll-m-20 text-xl font-semibold tracking-tight',
+        'scroll-m-20 text-lg font-semibold tracking-tight',
         className,
       )}
       {...props}
@@ -75,5 +75,14 @@ export function Small({ className, ...props }: React.ComponentProps<'small'>) {
 export function Muted({ className, ...props }: React.ComponentProps<'p'>) {
   return (
     <p className={cn('text-muted-foreground text-sm', className)} {...props} />
+  );
+}
+
+export function Label({ className, ...props }: React.ComponentProps<'label'>) {
+  return (
+    <label
+      className={cn('text-sm leading-none font-medium', className)}
+      {...props}
+    />
   );
 }

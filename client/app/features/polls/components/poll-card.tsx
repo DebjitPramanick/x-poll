@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, CalendarDays } from 'lucide-react';
 
-import { H2, Muted } from '@/components/typography';
+import { H2, Muted, Small } from '@/components/typography';
 import { Badge, buttonVariants, Card, CardContent } from '@/components/ui';
 import type { Poll } from '../types';
 import { formatDateTime } from '@/lib/date';
@@ -55,10 +55,10 @@ export function PollCard({ poll, viewMode }: PollCardProps) {
           </div>
 
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-            <span className="flex items-center gap-1.5">
+            <Small className="flex items-center gap-1.5 text-xs font-normal">
               <CalendarDays className="size-3.5" />
               {formatDateTime(poll.createdAt)}
-            </span>
+            </Small>
           </div>
         </div>
 
@@ -69,9 +69,9 @@ export function PollCard({ poll, viewMode }: PollCardProps) {
               : 'mt-auto flex items-center justify-between border-t pt-4'
           }
         >
-          <div className="text-muted-foreground text-xs">
+          <Muted className="text-xs">
             Ends {formatDateTime(poll.endDate)}
-          </div>
+          </Muted>
 
           <Link
             href={`/app/polls/${poll.id}`}
@@ -81,7 +81,7 @@ export function PollCard({ poll, viewMode }: PollCardProps) {
             })}
           >
             View Poll
-            <ArrowUpRight className="ml-2 size-3.5" />
+            <ArrowUpRight className="size-3.5" />
           </Link>
         </div>
       </CardContent>

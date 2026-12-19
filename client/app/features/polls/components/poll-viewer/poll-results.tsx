@@ -67,9 +67,9 @@ export function PollResults({
           <div key={option.id} className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="truncate text-sm font-medium">
+                <Muted className="truncate text-foreground font-medium">
                   {option.text}
-                </span>
+                </Muted>
 
                 {wasSelected && (
                   <CheckCircle2 className="text-primary size-4 shrink-0" />

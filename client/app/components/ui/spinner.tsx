@@ -1,5 +1,6 @@
 import { cn } from 'cn';
 import { LoaderCircle } from 'lucide-react';
+import { Small } from '@/components/typography';
 
 interface SpinnerProps {
   size?: 'sm' | 'md' | 'lg';
@@ -41,9 +42,14 @@ const Spinner = ({
       <ShadcnSpinner aria-hidden="true" className={sizeClasses[size]} />
 
       {label && (
-        <span className={cn('text-muted-foreground text-sm', labelClassName)}>
+        <Small
+          className={cn(
+            'text-muted-foreground font-normal leading-normal',
+            labelClassName,
+          )}
+        >
           {label}
-        </span>
+        </Small>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 
 import { Card, CardContent } from '@/components/ui';
-import { Muted } from '@/components/typography';
+import { Muted, P } from '@/components/typography';
 
 interface StatCardProps {
   title: string;
@@ -21,7 +21,7 @@ export function StatCard({
       <CardContent className="flex items-start justify-between px-4">
         <div className="space-y-2">
           <Muted>{title}</Muted>
-          <p className="text-3xl font-bold tracking-tight">{value}</p>
+          <P className="text-3xl font-bold tracking-tight">{value}</P>
           <Muted>{description}</Muted>
         </div>
 

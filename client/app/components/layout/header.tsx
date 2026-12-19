@@ -3,6 +3,7 @@ import { Vote } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux';
 import { getUserNameInitials } from '@/lib/utils';
+import { P } from '../typography';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui';
 
 export function Header() {
@@ -16,7 +17,7 @@ export function Header() {
           <Vote className="size-5" />
         </div>
 
-        <span className="text-lg font-bold tracking-tight">X-Poll</span>
+        <P className="text-lg leading-none font-bold tracking-tight">X-Poll</P>
       </Link>
 
       {/* Actions */}

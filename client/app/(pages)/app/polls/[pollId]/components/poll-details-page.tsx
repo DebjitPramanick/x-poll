@@ -9,6 +9,7 @@ import {
 import { usePoll } from '@/features/polls/hooks';
 import { getErrorMsg } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Muted } from '@/components/typography';
 
 interface PollDetailsPageProps {
   pollId: string;
@@ -40,15 +41,15 @@ export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
   };
 
   if (isLoading) {
-    return <div className="p-8 text-center">Loading poll...</div>;
+    return <Muted className="p-8 text-center">Loading poll...</Muted>;
   }
 
   if (notFoundPoll) {
-    return <div className="p-8 text-center">Poll not found.</div>;
+    return <Muted className="p-8 text-center">Poll not found.</Muted>;
   }
 
   if (!poll) {
-    return <div className="p-8 text-center">Unable to load poll.</div>;
+    return <Muted className="p-8 text-center">Unable to load poll.</Muted>;
   }
 
   const pollDetails: CombinedPollDetails = {

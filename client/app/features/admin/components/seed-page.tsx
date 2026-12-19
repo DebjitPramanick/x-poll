@@ -11,6 +11,8 @@ import { ResetDatabaseCard } from './reset-database';
 
 import type { DatabaseStats, SeedProgress } from '../types';
 import { PageHeader } from '@/components/layout';
+import { H2, Muted, P } from '@/components/typography';
+import { Button } from '@/components/ui';
 
 const INITIAL_STATS: DatabaseStats = {
   users: 0,
@@ -115,10 +117,12 @@ export function DataSeedPage() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="font-semibold">Database overview</h2>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <H2 className="border-0 pb-0 text-base font-semibold">
+            Database overview
+          </H2>
+          <Muted className="mt-1">
             Current records stored in your local IndexedDB database.
-          </p>
+          </Muted>
         </div>
 
         <DatabaseStatsCard stats={stats} loading={loadingStats} />
@@ -131,11 +135,13 @@ export function DataSeedPage() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h2 className="font-semibold">Generate demo data</h2>
-            <p className="text-muted-foreground mt-1 text-sm">
+            <H2 className="border-0 pb-0 text-base font-semibold">
+              Generate demo data
+            </H2>
+            <Muted className="mt-1">
               Populate the database with preset users, polls, options, votes and
               vote selections.
-            </p>
+            </Muted>
           </div>
         </div>
 
@@ -146,8 +152,8 @@ export function DataSeedPage() {
             ['Varied', 'Voting activity'],
           ].map(([value, label]) => (
             <div key={label} className="bg-muted/50 rounded-lg p-3">
-              <p className="text-lg font-semibold">{value}</p>
-              <p className="text-muted-foreground text-xs">{label}</p>
+              <P className="text-lg font-semibold">{value}</P>
+              <Muted className="text-xs">{label}</Muted>
             </div>
           ))}
         </div>
@@ -158,11 +164,11 @@ export function DataSeedPage() {
           error={error}
         />
 
-        <button
+        <Button
           type="button"
           onClick={handleGenerate}
           disabled={running || loadingStats || hasData}
-          className="bg-primary text-primary-foreground inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+          className="w-full sm:w-auto"
         >
           <Sparkles className="size-4" />
           {running
@@ -170,13 +176,13 @@ export function DataSeedPage() {
             : hasData
               ? 'Reset database to generate again'
               : 'Generate demo data'}
-        </button>
+        </Button>
 
         {hasData && (
-          <p className="text-muted-foreground text-xs">
+          <Muted className="text-xs">
             This demo generator requires an empty database. Use Reset Database
             before generating another dataset.
-          </p>
+          </Muted>
         )}
       </section>
 

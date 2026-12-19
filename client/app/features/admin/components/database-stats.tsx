@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 
 import type { DatabaseStats } from '../types';
+import { Muted, P } from '@/components/typography';
 
 interface DatabaseStatsProps {
   stats: DatabaseStats;
@@ -30,13 +31,13 @@ export function DatabaseStatsCard({
       {STAT_ITEMS.map(({ key, label, icon: Icon }) => (
         <div key={key} className="bg-card rounded-xl border p-4">
           <div className="flex items-center justify-between">
-            <p className="text-muted-foreground text-sm">{label}</p>
+            <Muted>{label}</Muted>
             <Icon className="text-muted-foreground size-4" />
           </div>
 
-          <p className="mt-3 text-2xl font-semibold tabular-nums">
+          <P className="mt-3 text-2xl font-semibold tabular-nums">
             {loading ? '—' : stats[key].toLocaleString()}
-          </p>
+          </P>
         </div>
       ))}
     </div>

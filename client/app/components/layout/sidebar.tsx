@@ -22,7 +22,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui';
-import { P } from '@/components/typography';
+import { Muted, P } from '@/components/typography';
 import { cn, getErrorMsg, getUserNameInitials } from '@/lib/utils';
 import type { AppDispatch, RootState } from '@/redux';
 import { logOut, UserRole } from '@/features/users';
@@ -79,9 +79,9 @@ export function Sidebar() {
   return (
     <aside className="bg-background sticky top-16 flex h-[calc(100vh-4rem)] w-64 shrink-0 flex-col border-r p-4">
       <div className="mb-4 px-3">
-        <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+        <Muted className="text-xs font-semibold tracking-wider uppercase">
           Workspace
-        </p>
+        </Muted>
       </div>
 
       <nav className="space-y-1">

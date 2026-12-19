@@ -1,4 +1,6 @@
 import { Trash2 } from 'lucide-react';
+import { H3, Muted } from '@/components/typography';
+import { Button } from '@/components/ui';
 
 interface ResetDatabaseProps {
   onReset: () => void;
@@ -24,21 +26,22 @@ export function ResetDatabaseCard({ onReset, disabled }: ResetDatabaseProps) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold">Reset database</h3>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <H3 className="text-base">Reset database</H3>
+          <Muted className="mt-1">
             Remove local polls, options, votes, selections and demo users while
             preserving the admin account admin@gmail.com.
-          </p>
+          </Muted>
 
-          <button
+          <Button
             type="button"
             disabled={disabled}
             onClick={handleReset}
-            className="border-destructive/40 text-destructive hover:bg-destructive/10 mt-4 inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+            variant="outline"
+            className="border-destructive/40 text-destructive hover:bg-destructive/10 mt-4"
           >
             <Trash2 className="size-4" />
             Reset demo data
-          </button>
+          </Button>
         </div>
       </div>
     </section>

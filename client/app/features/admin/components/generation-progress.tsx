@@ -1,6 +1,7 @@
 import { CheckCircle2, LoaderCircle, XCircle } from 'lucide-react';
 
 import type { SeedProgress } from '../types';
+import { Muted, P, Small } from '@/components/typography';
 
 interface GenerationProgressProps {
   progress: SeedProgress;
@@ -21,9 +22,9 @@ export function GenerationProgress({
   if (!running && progress.step === 'idle' && !error) {
     return (
       <div className="rounded-xl border border-dashed p-5">
-        <p className="text-muted-foreground text-sm">
+        <Muted>
           Generation progress will appear here after you start.
-        </p>
+        </Muted>
       </div>
     );
   }
@@ -43,9 +44,9 @@ export function GenerationProgress({
           <CheckCircle2 className="size-5 text-green-600" />
         )}
 
-        <p className="text-sm font-medium">
+        <P className="text-sm font-medium">
           {error ? 'Generation failed' : progress.message}
-        </p>
+        </P>
       </div>
 
       <div
@@ -63,8 +64,10 @@ export function GenerationProgress({
       </div>
 
       <div className="text-muted-foreground flex justify-between text-xs">
-        <span>{error ?? progress.message}</span>
-        <span className="tabular-nums">{percentage}%</span>
+        <Small className="text-xs font-normal">
+          {error ?? progress.message}
+        </Small>
+        <Small className="tabular-nums text-xs">{percentage}%</Small>
       </div>
     </div>
   );
