@@ -9,6 +9,7 @@ import type {
 
 import { SEED_USERS, SEED_POLL_DEFINITIONS } from '../data';
 import type { DatabaseStats, SeedProgress } from '../types';
+import { getAvatarUrl } from '@/lib/utils';
 
 type ProgressCallback = (progress: SeedProgress) => void;
 
@@ -176,6 +177,11 @@ export async function generateDemoData(
 
     const total = 5;
 
+    const usersToAdd = SEED_USERS.map((user) => ({
+      ...user,
+      avatarUrl: getAvatarUrl(user.email),
+    }));
+
     await db.transaction(
       'rw',
       [db.users, db.polls, db.pollOptions, db.votes, db.voteSelections],
@@ -186,7 +192,7 @@ export async function generateDemoData(
           completed: 0,
           total,
         });
-        await db.users.bulkAdd(SEED_USERS);
+        await db.users.bulkAdd(usersToAdd);
 
         onProgress({
           step: 'polls',

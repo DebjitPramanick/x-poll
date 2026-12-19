@@ -17,3 +17,4 @@ export * from './sonner';
 export * from './tabs';
 export * from './textarea';
 export * from './spinner';
+export * from './avatar';

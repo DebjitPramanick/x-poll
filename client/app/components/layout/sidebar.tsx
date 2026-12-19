@@ -14,6 +14,9 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
   Button,
   Popover,
   PopoverContent,
@@ -110,13 +113,18 @@ export function Sidebar() {
       </nav>
 
       {currentUser && (
-        <div className="bg-muted/50 mt-auto flex items-center gap-3 rounded-lg p-3">
-          <div
-            aria-hidden="true"
-            className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
-          >
-            {userInitials || 'U'}
-          </div>
+        <div className="bg-background-white mt-auto flex items-center gap-3 rounded-lg p-3">
+          <Avatar>
+            <AvatarImage
+              src={currentUser.avatarUrl}
+              alt="John Doe"
+              loading="eager"
+              fetchPriority="high"
+            />
+            <AvatarFallback>
+              {getUserNameInitials(currentUser.name)}
+            </AvatarFallback>
+          </Avatar>
 
           <div className="min-w-0 flex-1">
             <P className="truncate text-sm font-medium">{currentUser.name}</P>
@@ -130,6 +138,7 @@ export function Sidebar() {
                   size="icon"
                   aria-label="Open account menu"
                   aria-expanded={isAccountMenuOpen}
+                  className="cursor-pointer"
                 />
               }
             >
