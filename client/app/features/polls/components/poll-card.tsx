@@ -74,7 +74,7 @@ export function PollCard({ poll, viewMode }: PollCardProps) {
           </div>
 
           <Link
-            href={`/polls/${poll.id}`}
+            href={`/app/polls/${poll.id}`}
             className={buttonVariants({
               variant: 'outline',
               size: 'sm',

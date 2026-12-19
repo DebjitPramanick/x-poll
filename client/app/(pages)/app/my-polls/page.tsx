@@ -134,7 +134,7 @@ export default function MyPollsPage() {
         description="Manage your polls and track their performance."
         actionNode={
           <Link
-            href="/create-poll"
+            href="/app/create-poll"
             className={buttonVariants({
               variant: 'default',
               size: 'default',
@@ -278,7 +278,7 @@ export default function MyPollsPage() {
 
               {!searchQuery && dateFilter === 'all' && (
                 <Link
-                  href="/polls/create"
+                  href="/app/create-poll"
                   className={buttonVariants({ variant: 'default' })}
                 >
                   <Plus className="mr-2 size-4" />

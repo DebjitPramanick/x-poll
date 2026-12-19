@@ -46,7 +46,7 @@ export function PollDetails({ pollDetails, onSubmitVote }: PollDetailsProps) {
       <main className="w-full space-y-6">
         <div className="flex items-center justify-between gap-3">
           <Link
-            href="/"
+            href="/app"
             className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm transition-colors"
           >
             <ArrowLeft className="size-4" />

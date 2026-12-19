@@ -28,7 +28,7 @@ export default function HomePage() {
         title="Active Polls"
         description="Browse polls that are currently accepting votes."
         actionNode={
-          <Link href="/create-poll" className={buttonVariants()}>
+          <Link href="/app/create-poll" className={buttonVariants()}>
             <Plus className="size-4" />
             Create Poll
           </Link>

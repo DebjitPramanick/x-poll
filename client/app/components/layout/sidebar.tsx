@@ -88,8 +88,7 @@ export function Sidebar() {
         {navigationItems.map((item) => {
           const isActive =
             pathname === item.href ||
-            (item.href !== '/app' &&
-              pathname.startsWith(`${item.href}/`));
+            (item.href !== '/app' && pathname.startsWith(`${item.href}/`));
 
           const Icon = item.icon;
 

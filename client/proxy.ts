@@ -1,57 +1,94 @@
+import { UserRole } from '@/features/users';
 import { NextRequest, NextResponse } from 'next/server';
 
 const ROUTE_PERMISSIONS = [
   {
-    pattern: /^\/create-poll(?:\/.*)?$/,
-    roles: ['CREATOR', 'ADMIN'],
+    pattern: '/app',
+    roles: [UserRole.CREATOR, UserRole.ADMIN],
   },
   {
-    pattern: /^\/my-polls(?:\/.*)?$/,
-    roles: ['CREATOR', 'ADMIN'],
+    pattern: '/app/create-poll',
+    roles: [UserRole.CREATOR, UserRole.ADMIN],
   },
   {
-    pattern: /^\/polls\/[^/]+$/,
-    roles: ['CREATOR', 'ADMIN', 'VIEWER'],
+    pattern: '/app/my-polls',
+    roles: [UserRole.CREATOR, UserRole.ADMIN],
   },
   {
-    pattern: /^\/admin(?:\/.*)?$/,
-    roles: ['ADMIN'],
+    pattern: '/app/polls',
+    roles: [UserRole.CREATOR, UserRole.ADMIN, UserRole.VIEWER],
+  },
+  {
+    pattern: '/app/admin',
+    roles: [UserRole.ADMIN],
   },
 ];
 
-// const API_URL = process.env.API_URL!;
+const API_URL = process.env.API_URL!;
 
-// async function getCurrentUser() {
-//   const cookieStore = await cookies();
+async function getUserFromRequest(request: NextRequest) {
+  const cookie = request.headers.get('cookie');
 
-//   const response = await fetch(`${API_URL}/auth/me`, {
-//     headers: {
-//       Cookie: cookieStore.toString(),
-//     },
-//     cache: 'no-store',
-//   });
+  if (!cookie) {
+    return null;
+  }
 
-//   if (!response.ok) {
-//     return null;
-//   }
+  const response = await fetch(`${API_URL}/auth/me`, {
+    method: 'GET',
+    headers: {
+      Cookie: cookie,
+    },
+    cache: 'no-store',
+  });
 
-//   return response.json();
-// }
+  if (response.status === 401) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(`Authentication service failed: ${response.status}`);
+  }
+
+  return response.json();
+}
 
 export async function proxy(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
+  const { pathname } = request.nextUrl;
 
-  // const user = await getCurrentUser();
+  // try {
+  //   const user = await getUserFromRequest(request);
 
-  // if (!user) {
-  //   return NextResponse.redirect(new URL('/login', request.url));
+  //   if (pathname === '/login') {
+  //     if (user) {
+  //       return NextResponse.redirect(new URL('/app', request.url));
+  //     }
+
+  //     return NextResponse.next();
+  //   }
+
+  //   // Protect application routes
+  //   if (!user) {
+  //     return NextResponse.redirect(new URL('/login', request.url));
+  //   }
+
+  //   const route = ROUTE_PERMISSIONS.find((item) =>
+  //     pathname.startsWith(item.pattern),
+  //   );
+
+  //   if (route && !route.roles.includes(user.role)) {
+  //     return NextResponse.redirect(new URL('/app', request.url));
+  //   }
+
+  //   return NextResponse.next();
+  // } catch {
+  //   return new NextResponse('Authentication service unavailable', {
+  //     status: 503,
+  //   });
   // }
-
-  console.log('pathname', pathname);
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/app/:path*'],
+  matcher: ['/app/:path*', '/login/:path*'],
 };

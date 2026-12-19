@@ -17,7 +17,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   }, [error]);
 
   return (
-    <main className="bg-background relative flex h-[calc(100dvh-var(--header-height)-36px)] items-center justify-center overflow-hidden px-6 py-16">
+    <main className="bg-background-white relative flex h-full items-center justify-center overflow-hidden px-6 py-16">
       <div className="relative mx-auto w-full max-w-lg text-center">
         {/* Error icon */}
         <div className="border-destructive/10 bg-destructive/5 mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-3xl border shadow-sm">
@@ -55,7 +55,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           </Button>
 
           <Link
-            href="/"
+            href="/app"
             className={buttonVariants({
               variant: 'outline',
               size: 'lg',
