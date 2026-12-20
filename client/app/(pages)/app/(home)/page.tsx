@@ -36,11 +36,6 @@ export default function HomePage() {
       />
 
       <section className="space-y-5">
-        <div className="space-y-1">
-          <H2 className="border-0 pb-0 text-xl">All active polls</H2>
-          <Muted>{activePolls.length} polls accepting votes</Muted>
-        </div>
-
         {activePolls.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {activePolls.map((poll) => (

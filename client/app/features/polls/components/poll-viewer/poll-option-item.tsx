@@ -24,7 +24,7 @@ export function PollOptionItem({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        'group flex w-full cursor-pointer items-center gap-3 rounded-xl border p-4 text-left',
+        'group flex w-full cursor-pointer items-center gap-3 rounded-xl border px-4 py-8 text-left',
         'duration-200 ease-out',
         'focus-visible:ring-primary focus-visible:ring-2 focus-visible:ring-offset-2',
         'disabled:cursor-not-allowed disabled:opacity-70',

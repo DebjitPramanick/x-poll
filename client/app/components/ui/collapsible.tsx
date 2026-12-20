@@ -46,7 +46,7 @@ export function CollapsibleSection({
       onOpenChange={onToggle}
       className="bg-card overflow-hidden rounded-xl border"
     >
-      <CollapsibleTrigger className="hover:bg-background-grey bg-background flex w-full cursor-pointer items-center justify-between p-4 transition-colors">
+      <CollapsibleTrigger className="bg-background-white flex w-full cursor-pointer items-center justify-between p-4 transition-colors">
         <div>
           <H4 className="text-left">{title}</H4>
 

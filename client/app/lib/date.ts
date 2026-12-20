@@ -13,11 +13,11 @@ import {
   differenceInHours,
   startOfDay,
   endOfDay,
-  getUnixTime,
   differenceInSeconds,
-  intervalToDuration,
+  differenceInMilliseconds,
 } from 'date-fns';
 
+export { add } from 'date-fns';
 /**
  * Convert a Date or ISO date string into a valid Date.
  */
@@ -186,10 +186,17 @@ export const getNowISO = (): string => {
 };
 
 /**
- * Convert date into seconds
+ * Get difference in seconds
  */
 export const getDiffInSeconds = (targetDate: Date): number => {
   return differenceInSeconds(targetDate, new Date());
+};
+
+/**
+ * Get difference in milliseconds
+ */
+export const getDiffInMs = (targetDate: Date): number => {
+  return differenceInMilliseconds(targetDate, new Date());
 };
 
 /**

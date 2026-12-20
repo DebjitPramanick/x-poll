@@ -83,6 +83,28 @@ export const getPollStatusBadgeConfig = (status: PollStatusType) => {
   return config;
 };
 
+export const getVotingStatusBadgeConfig = (status: PollStatusType) => {
+  const variants: Record<PollStatusType, { label: string; className: string }> =
+    {
+      [PollStatus.ACTIVE]: {
+        label: 'Open',
+        className: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+      },
+      [PollStatus.UPCOMING]: {
+        label: 'Opening Soon',
+        className: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+      },
+      [PollStatus.ENDED]: {
+        label: 'Ended',
+        className: 'bg-muted text-muted-foreground',
+      },
+    };
+
+  const config = variants[status];
+
+  return config;
+};
+
 function getAnonymousVoterKey(): string {
   const STORAGE_KEY = 'x-poll-voter-key';
 

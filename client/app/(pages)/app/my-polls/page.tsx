@@ -197,7 +197,7 @@ export default function MyPollsPage() {
               placeholder="Search polls by title or description..."
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              className="pl-9"
+              className="bg-white pl-9"
             />
           </div>
 

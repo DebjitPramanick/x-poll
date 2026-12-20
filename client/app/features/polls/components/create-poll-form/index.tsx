@@ -554,7 +554,7 @@ const CreatePollForm = () => {
       </CollapsibleSection>
 
       {/* FORM ACTIONS */}
-      <div className="bg-background/95 fixed right-0 bottom-0 left-0 z-50 border-t p-4 backdrop-blur-md md:left-[256px]">
+      <div className="bg-background-white fixed right-0 bottom-0 left-0 z-50 border-t p-4 backdrop-blur-md md:left-[256px]">
         <div className="mx-auto flex w-full justify-end gap-3">
           <Button type="button" variant="outline" onClick={() => form.reset()}>
             Reset form

@@ -12,6 +12,9 @@ import { Muted } from '@/components/typography';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect } from 'react';
 import { AppDispatch, RootState } from '@/redux';
+import { PageHeader } from '@/components/layout';
+import { Button } from '@/components/ui';
+import { Share2 } from 'lucide-react';
 
 interface PollDetailsPageProps {
   pollId: string;
@@ -46,6 +49,23 @@ export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
     }
   };
 
+  const handleShare = async () => {
+    if (!currentPoll) {
+      toast.error('No poll found to share.');
+      return;
+    }
+
+    const { poll } = currentPoll;
+
+    const url = window.location.href;
+
+    if (navigator.share) {
+      await navigator.share({ title: poll.title, url });
+    } else {
+      await navigator.clipboard.writeText(url);
+    }
+  };
+
   useEffect(() => {
     getPollDetails();
   }, [pollId]);
@@ -58,5 +78,19 @@ export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
     return <Muted className="p-8 text-center">{currentPollError}</Muted>;
   }
 
-  return <PollDetails onSubmitVote={handleSubmitVote} />;
+  return (
+    <>
+      <PageHeader
+        title="Poll Details"
+        showBack
+        actionNode={
+          <Button onClick={handleShare}>
+            <Share2 className="size-4" />
+            Share poll
+          </Button>
+        }
+      />
+      <PollDetails onSubmitVote={handleSubmitVote} />;
+    </>
+  );
 }

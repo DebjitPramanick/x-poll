@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react';
 import { H3, Muted } from '@/components/typography';
-import { Button } from '@/components/ui';
+import { Button, Card, CardContent } from '@/components/ui';
 
 interface ResetDatabaseProps {
   onReset: () => void;
@@ -19,31 +19,33 @@ export function ResetDatabaseCard({ onReset, disabled }: ResetDatabaseProps) {
   };
 
   return (
-    <section className="border-destructive/30 rounded-xl border p-5">
-      <div className="flex items-start gap-3">
-        <div className="bg-destructive/10 text-destructive flex size-10 shrink-0 items-center justify-center rounded-lg">
-          <Trash2 className="size-5" />
-        </div>
+    <section>
+      <Card>
+        <CardContent className="flex items-start gap-3">
+          <div className="bg-destructive/10 text-destructive flex size-10 shrink-0 items-center justify-center rounded-lg">
+            <Trash2 className="size-5" />
+          </div>
 
-        <div className="min-w-0 flex-1">
-          <H3 className="text-base">Reset database</H3>
-          <Muted className="mt-1">
-            Remove local polls, options, votes, selections and demo users while
-            preserving the admin account admin@gmail.com.
-          </Muted>
+          <div className="min-w-0 flex-1">
+            <H3 className="text-base">Reset database</H3>
+            <Muted className="mt-1">
+              Remove local polls, options, votes, selections and demo users
+              while preserving the admin account admin@gmail.com.
+            </Muted>
 
-          <Button
-            type="button"
-            disabled={disabled}
-            onClick={handleReset}
-            variant="outline"
-            className="border-destructive/40 text-destructive hover:bg-destructive/10 mt-4"
-          >
-            <Trash2 className="size-4" />
-            Reset demo data
-          </Button>
-        </div>
-      </div>
+            <Button
+              type="button"
+              disabled={disabled}
+              onClick={handleReset}
+              variant="outline"
+              className="border-destructive/40 text-destructive hover:bg-destructive/10 mt-4"
+            >
+              <Trash2 className="size-4" />
+              Reset demo data
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </section>
   );
 }

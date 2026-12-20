@@ -1,39 +1,93 @@
 import { db } from '@/database';
-import { ADMIN_EMAIL } from '@/features/users/constants';
+import { ADMIN_EMAIL, UserRole } from '@/features/users/constants';
 import type {
   Poll,
   PollOption,
+  PollStatusType,
   PollVote,
   PollVoteSelection,
 } from '@/features/polls';
 
 import { SEED_USERS, SEED_POLL_DEFINITIONS } from '../data';
 import type { DatabaseStats, SeedProgress } from '../types';
-import { getAvatarUrl } from '@/lib/utils';
+import { getAvatarUrl, getRandomIntInclusive } from '@/lib/utils';
+import {
+  PollChoices,
+  PollPublicationStatus,
+  PollStatus,
+} from '@/features/polls/constants';
+import { add, getDiffInMs } from '@/lib/date';
 
 type ProgressCallback = (progress: SeedProgress) => void;
 
-function getPollDates(status: 'active' | 'upcoming' | 'ended') {
-  const now = Date.now();
-  const day = 24 * 60 * 60 * 1000;
+const POLL_DURATIONS = {
+  FIVE_MINUTES: 'FIVE_MINUTES',
+  FIFTEEN_MINUTES: 'FIFTEEN_MINUTES',
+  THIRTY_MINUTES: 'THIRTY_MINUTES',
+  ONE_HOUR: 'ONE_HOUR',
+  FOUR_HOURS: 'FOUR_HOURS',
+  ONE_DAY: 'ONE_DAY',
+  TWO_DAYS: 'TWO_DAYS',
+  TWO_MONTHS: 'TWO_MONTHS',
+};
 
-  if (status === 'upcoming') {
+type PollDurationType = keyof typeof POLL_DURATIONS;
+
+const getPollDuration = (combination: PollDurationType) => {
+  const now = new Date();
+
+  const durations: Record<PollDurationType, number> = {
+    FIVE_MINUTES: getDiffInMs(add(now, { minutes: 5 })),
+    FIFTEEN_MINUTES: getDiffInMs(add(now, { minutes: 15 })),
+    THIRTY_MINUTES: getDiffInMs(add(now, { minutes: 30 })),
+    ONE_HOUR: getDiffInMs(add(now, { hours: 1 })),
+    FOUR_HOURS: getDiffInMs(add(now, { hours: 4 })),
+    ONE_DAY: getDiffInMs(add(now, { days: 1 })),
+    TWO_DAYS: getDiffInMs(add(now, { days: 2 })),
+    TWO_MONTHS: getDiffInMs(add(now, { months: 2 })),
+  };
+
+  return durations[combination];
+};
+
+export function getPollDates(status: PollStatusType) {
+  const now = new Date();
+  const combinations = Object.keys(POLL_DURATIONS) as PollDurationType[];
+
+  const randomCombination =
+    combinations[getRandomIntInclusive(0, combinations.length - 1)];
+  const duration = getPollDuration(randomCombination);
+  const randomOffset = getRandomIntInclusive(1, 3) * 24 * 60 * 60 * 1000;
+
+  if (status === PollStatus.UPCOMING) {
+    const startDate = new Date(now.getTime() + randomOffset);
+    const endDate = new Date(startDate.getTime() + duration);
+
     return {
-      startDate: new Date(now + 3 * day).toISOString(),
-      endDate: new Date(now + 10 * day).toISOString(),
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString(),
     };
   }
 
-  if (status === 'ended') {
+  if (status === PollStatus.ENDED) {
+    const endDate = new Date(now.getTime() - randomOffset);
+    const startDate = new Date(endDate.getTime() - duration);
+
     return {
-      startDate: new Date(now - 10 * day).toISOString(),
-      endDate: new Date(now - 3 * day).toISOString(),
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString(),
     };
   }
+
+  // ACTIVE: randomly position the current time within the voting period.
+  const elapsed = duration * (getRandomIntInclusive(20, 80) / 100);
+
+  const startDate = new Date(now.getTime() - elapsed);
+  const endDate = new Date(startDate.getTime() + duration);
 
   return {
-    startDate: new Date(now - 2 * day).toISOString(),
-    endDate: new Date(now + 5 * day).toISOString(),
+    startDate: startDate.toISOString(),
+    endDate: endDate.toISOString(),
   };
 }
 
@@ -50,14 +104,16 @@ function createPollRecords() {
       type: definition.type,
       ownerId: definition.ownerId,
       visibility: definition.visibility,
-      publicationStatus: 'published',
+      publicationStatus: PollPublicationStatus.PUBLISHED,
       startDate: dates.startDate,
       endDate: dates.endDate,
       createdAt: now,
       updatedAt: now,
       settings: {
-        allowMultipleSelections: definition.type === 'multiple_choice',
-        maxSelections: definition.type === 'multiple_choice' ? 3 : undefined,
+        allowMultipleSelections:
+          definition.type === PollChoices.MULTIPLE_CHOICE,
+        maxSelections:
+          definition.type === PollChoices.MULTIPLE_CHOICE ? 3 : undefined,
         allowVoteChange: true,
         showResultsBeforeEnd: true,
         showVoterIdentity: false,
@@ -87,7 +143,7 @@ function createVoteRecords(options: PollOption[]): {
   const votes: PollVote[] = [];
   const selections: PollVoteSelection[] = [];
 
-  const viewers = SEED_USERS.filter((user) => user.role === 'VIEWER');
+  const viewers = SEED_USERS.filter((user) => user.role === UserRole.VIEWER);
 
   const now = Date.now();
   const day = 24 * 60 * 60 * 1000;
@@ -119,7 +175,7 @@ function createVoteRecords(options: PollOption[]): {
       );
 
       const selectedOptions =
-        poll.type === 'multiple_choice'
+        poll.type === PollChoices.MULTIPLE_CHOICE
           ? [
               pollOptions[pollOptionIdx],
               pollOptions[(pollOptionIdx + 1) % pollOptions.length],

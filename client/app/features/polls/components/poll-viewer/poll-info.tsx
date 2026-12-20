@@ -1,14 +1,14 @@
 import { H2, H3, Muted, P } from '@/components/typography';
-import { Card, CardContent } from '@/components/ui';
+import { Badge, Card, CardContent } from '@/components/ui';
 import { useCountDown } from '@/hooks';
 import { RootState } from '@/redux';
-import { CalendarClock, CircleHelp } from 'lucide-react';
+import { CalendarClock, CircleHelp, Hourglass } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { PollChoices, PollStatus } from '../../constants';
-import { getPollStatus } from '../../utils';
+import { getPollStatus, getVotingStatusBadgeConfig } from '../../utils';
 import { getTimeRemaining } from '@/lib/date';
 
-export const PollCountdown = () => {
+export const PollInfo = () => {
   const { poll, options } = useSelector(
     (state: RootState) => state.poll.currentPoll!,
   );
@@ -19,12 +19,7 @@ export const PollCountdown = () => {
     start: pollStatus === PollStatus.ACTIVE,
   });
 
-  const votingPeriodMessage =
-    pollStatus === PollStatus.ACTIVE
-      ? 'Voting is currently open.'
-      : pollStatus === PollStatus.UPCOMING
-        ? 'Voting will open soon.'
-        : 'Voting for this poll is closed.';
+  const votingStatusConfig = getVotingStatusBadgeConfig(pollStatus);
 
   return (
     <Card className="gap-0 rounded-2xl py-0 shadow-sm">
@@ -50,20 +45,25 @@ export const PollCountdown = () => {
           <div className="flex items-center gap-3">
             <CalendarClock className="text-muted-foreground size-5" />
             <H3 className="text-base">Voting period</H3>
+            <Badge variant="outline" className={votingStatusConfig.className}>
+              {votingStatusConfig.label}
+            </Badge>
           </div>
 
-          <H2 className="text-coral text-center">
-            {getTimeRemaining(timeLeftInSeconds)}
-          </H2>
-          <P
-            className={
-              pollStatus === PollStatus.ACTIVE
-                ? 'text-success'
-                : 'text-muted-foreground'
-            }
-          >
-            {votingPeriodMessage}
-          </P>
+          <div className="bg-coral/10 border-coral/30 overflow-hidden rounded-2xl border sm:grid-cols-3">
+            <div className="flex items-center gap-4 p-4">
+              <div className="border-coral/50 flex size-12 shrink-0 items-center justify-center border-r pr-4">
+                <Hourglass className="text-coral" size="xl" />
+              </div>
+
+              <div className="flex-1 space-y-1">
+                <Muted className="font-bold">Time Left:</Muted>
+                <H2 className="text-coral">
+                  {getTimeRemaining(timeLeftInSeconds)}
+                </H2>
+              </div>
+            </div>
+          </div>
         </section>
       </CardContent>
     </Card>

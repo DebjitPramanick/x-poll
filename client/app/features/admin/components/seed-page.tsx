@@ -12,7 +12,7 @@ import { ResetDatabaseCard } from './reset-database';
 import type { DatabaseStats, SeedProgress } from '../types';
 import { PageHeader } from '@/components/layout';
 import { H2, Muted, P } from '@/components/typography';
-import { Button } from '@/components/ui';
+import { Button, Card, CardContent, CardHeader } from '@/components/ui';
 
 const INITIAL_STATS: DatabaseStats = {
   users: 0,
@@ -108,7 +108,7 @@ export function DataSeedPage() {
   const hasData = stats.hasDemoData;
 
   return (
-    <div className="w-ful mx-auto space-y-8 pb-12">
+    <div className="w-ful mx-auto space-y-4 pb-12">
       <PageHeader
         title="Data Seed"
         description="Generate sample users, polls and voting activity to test different
@@ -128,62 +128,65 @@ export function DataSeedPage() {
         <DatabaseStatsCard stats={stats} loading={loadingStats} />
       </section>
 
-      <section className="space-y-4 rounded-xl border p-5 sm:p-6">
-        <div className="flex items-start gap-3">
-          <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
-            <Sparkles className="size-5" />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <H2 className="border-0 pb-0 text-base font-semibold">
-              Generate demo data
-            </H2>
-            <Muted className="mt-1">
-              Populate the database with preset users, polls, options, votes and
-              vote selections.
-            </Muted>
-          </div>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[
-            ['9', 'Preset users'],
-            ['30', 'Polls'],
-            ['Varied', 'Voting activity'],
-          ].map(([value, label]) => (
-            <div key={label} className="bg-muted/50 rounded-lg p-3">
-              <P className="text-lg font-semibold">{value}</P>
-              <Muted className="text-xs">{label}</Muted>
+      <section>
+        <Card>
+          <CardHeader className="flex items-start gap-3">
+            <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+              <Sparkles className="size-5" />
             </div>
-          ))}
-        </div>
 
-        <GenerationProgress
-          progress={progress}
-          running={running}
-          error={error}
-        />
+            <div className="min-w-0 flex-1">
+              <H2 className="border-0 pb-0 text-base font-semibold">
+                Generate demo data
+              </H2>
+              <Muted className="mt-1">
+                Populate the database with preset users, polls, options, votes
+                and vote selections.
+              </Muted>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[
+                ['9', 'Preset users'],
+                ['30', 'Polls'],
+                ['Varied', 'Voting activity'],
+              ].map(([value, label]) => (
+                <div key={label} className="bg-muted/50 rounded-lg p-3">
+                  <P className="text-lg font-semibold">{value}</P>
+                  <Muted className="text-xs">{label}</Muted>
+                </div>
+              ))}
+            </div>
 
-        <Button
-          type="button"
-          onClick={handleGenerate}
-          disabled={running || loadingStats || hasData}
-          className="w-full sm:w-auto"
-        >
-          <Sparkles className="size-4" />
-          {running
-            ? 'Please wait...'
-            : hasData
-              ? 'Reset database to generate again'
-              : 'Generate demo data'}
-        </Button>
+            <GenerationProgress
+              progress={progress}
+              running={running}
+              error={error}
+            />
 
-        {hasData && (
-          <Muted className="text-xs">
-            This demo generator requires an empty database. Use Reset Database
-            before generating another dataset.
-          </Muted>
-        )}
+            <Button
+              type="button"
+              onClick={handleGenerate}
+              disabled={running || loadingStats || hasData}
+              className="w-full sm:w-auto"
+            >
+              <Sparkles className="size-4" />
+              {running
+                ? 'Please wait...'
+                : hasData
+                  ? 'Reset database to generate again'
+                  : 'Generate demo data'}
+            </Button>
+
+            {hasData && (
+              <Muted className="text-xs">
+                This demo generator requires an empty database. Use Reset
+                Database before generating another dataset.
+              </Muted>
+            )}
+          </CardContent>
+        </Card>
       </section>
 
       <ResetDatabaseCard

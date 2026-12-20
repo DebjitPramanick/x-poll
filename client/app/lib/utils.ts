@@ -43,3 +43,9 @@ export const getAvatarUrl = (uniqueStr: string) => {
 
   return `https://api.dicebear.com/11.x/bottts-neutral/svg?seed=${seed}&backgroundColor=${bg}&textureVariant=${texture}&mouthVariant=${mouth}&eyesVariant=${eyes}`;
 };
+
+export const getRandomIntInclusive = (min: number, max: number) => {
+  const minCeiled = Math.ceil(min);
+  const maxFloored = Math.floor(max);
+  return Math.floor(Math.random() * (maxFloored - minCeiled + 1)) + minCeiled;
+};
