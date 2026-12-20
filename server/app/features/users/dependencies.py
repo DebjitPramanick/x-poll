@@ -22,20 +22,16 @@ def get_current_user(request: Request, db: db_dependency):
         raise AuthenticationException()
 
     try:
-        print(token)
         payload = decode_access_token(token)
 
         user_id = payload.sub
         session_id = payload.sid
         token_type = payload.type
 
-        print(payload.model_dump())
-
         if not user_id or token_type != "access":
             raise HTTPException(status_code=401, detail="Invalid access token")
 
-    except JWTError as e:
-        print(e)
+    except JWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired access token")
 
     now = get_now()

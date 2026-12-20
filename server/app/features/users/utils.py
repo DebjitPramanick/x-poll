@@ -63,11 +63,14 @@ def generate_refresh_token() -> tuple[str, datetime]:
 
 
 def decode_access_token(token: str) -> AccessTokenPayload:
-    return jwt.decode(
+    claims = jwt.decode(
         token=token,
         key=app_config.jwt_secret_key,
         algorithms=[app_config.jwt_algorithm],
+        audience="x-poll-client",
+        issuer="x-poll-api",
     )
+    return AccessTokenPayload.model_validate(claims)
 
 
 def hash_refresh_token(token: str) -> str:
