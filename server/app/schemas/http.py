@@ -5,6 +5,8 @@ from pydantic import BaseModel
 T = TypeVar("T")
 
 class ErrorCode(Enum):
+    USER_NOT_AUTHENTICATED = "USER_NOT_AUTHENTICATED"
+    INSUFFICIENT_PERMISSION = "INSUFFICIENT_PERMISSION"
     USER_NOT_FOUND = "USER_NOT_FOUND"
 
 

@@ -1,9 +1,8 @@
 from datetime import datetime, timezone
 import uuid
-from sqlalchemy import String, DateTime, Enum as SQLEnum
+from sqlalchemy import ForeignKey, String, DateTime, Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from .user_enums import UserRole
+from .enums import UserRole
 from ...models.base import Base
 
 class User(Base):
@@ -56,3 +55,38 @@ class User(Base):
         nullable=False
     )
 
+
+
+class UserSession(Base):
+    __tablename__ = "user_sessions"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True,
+        default=uuid.uuid4
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    refresh_token_hash: Mapped[str] = mapped_column(
+        String(64),
+        nullable=False
+    )
+
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False
+    )
+
+    revoked_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
