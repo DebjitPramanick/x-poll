@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from ..routes.user_routes import router as user_router
+from ..features.users import router as user_router
 
 def create_app():
     app = FastAPI()
