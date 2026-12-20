@@ -1,20 +1,30 @@
 from datetime import datetime
 from typing import Literal
-from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, SecretStr, StrictStr
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    HttpUrl,
+    SecretStr,
+    StrictStr,
+)
 
 from .enums import UserRole
 
+
 class UserValidation(BaseModel):
     pass
+
 
 class UserBase(UserValidation):
     name: StrictStr = Field(min_length=3, max_length=50)
     email: EmailStr = Field(min_length=10, max_length=60)
 
+
 class UserResponse(UserBase):
-    id: UUID
+    id: StrictStr
     role: UserRole
     avatar_url: HttpUrl
     created_at: datetime
@@ -22,8 +32,10 @@ class UserResponse(UserBase):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class UserSignup(UserBase):
     password: SecretStr = Field(min_length=8, max_length=20)
+
 
 class UserLogin(UserValidation):
     email: StrictStr = Field(min_length=10, max_length=110)
@@ -31,8 +43,8 @@ class UserLogin(UserValidation):
 
 
 class AccessTokenPayload(UserValidation):
-    sub: UUID
-    sid: UUID
+    sub: StrictStr
+    sid: StrictStr
     role: UserRole
     iat: datetime
     exp: datetime
@@ -44,7 +56,7 @@ class AccessTokenPayload(UserValidation):
 
 
 class UserSessionPayload(BaseModel):
-    user_id: UUID
+    user_id: StrictStr
     refresh_token_hash: SecretStr
     expires_at: datetime
     revoked_at: datetime | None
@@ -54,7 +66,7 @@ class UserSessionPayload(BaseModel):
 
 
 class UserSessionResponse(UserSessionPayload):
-    id: UUID
+    id: StrictStr
 
     model_config = ConfigDict(from_attributes=True)
 
