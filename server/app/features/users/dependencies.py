@@ -4,22 +4,23 @@ from fastapi import Depends, HTTPException, Request
 from jose import JWTError
 from sqlalchemy import select
 
+from ...core.exceptions import AppException, ErrorCode
+
 from ...utils.date import get_now
 from .enums import UserRole
 from .models import User, UserSession
 from .utils import decode_access_token
-from ...services.exception_handler import (
-    AuthenticationException,
-    InsufficientPermissionException,
-)
-from ...services.database import db_dependency
+
+from ...core.database import db_dependency
 
 
 def get_current_user(request: Request, db: db_dependency):
     token = request.cookies.get("access_token")
 
     if not token:
-        raise AuthenticationException()
+        raise AppException(
+            code=ErrorCode.USER_NOT_AUTHENTICATED, message="User is not authenticated."
+        )
 
     try:
         payload = decode_access_token(token)
@@ -29,10 +30,16 @@ def get_current_user(request: Request, db: db_dependency):
         token_type = payload.type
 
         if not user_id or token_type != "access":
-            raise HTTPException(status_code=401, detail="Invalid access token")
+            raise AppException(
+                code=ErrorCode.USER_NOT_AUTHENTICATED,
+                message="Invalid access token.",
+            )
 
     except JWTError:
-        raise HTTPException(status_code=401, detail="Invalid or expired access token")
+        raise AppException(
+            code=ErrorCode.USER_NOT_AUTHENTICATED,
+            message="Invalid or expired access token",
+        )
 
     now = get_now()
     active_session = db.scalar(
@@ -45,15 +52,15 @@ def get_current_user(request: Request, db: db_dependency):
     )
 
     if not active_session:
-        raise HTTPException(
-            status_code=401,
-            detail="Session is invalid, expired, or revoked",
+        raise AppException(
+            code=ErrorCode.SESSION_EXPIRED,
+            message="Session is invalid, expired, or revoked.",
         )
 
     user = db.scalar(select(User).where(User.id == user_id))
 
     if not user:
-        raise HTTPException(status_code=401, detail="User not found")
+        raise AppException(code=ErrorCode.RESOURCE_NOT_FOUND, message="User not found")
 
     return user
 
@@ -61,7 +68,10 @@ def get_current_user(request: Request, db: db_dependency):
 def require_roles(*roles: UserRole):
     async def role_checker(user: User = Depends(get_current_user)):
         if user.role not in roles:
-            raise InsufficientPermissionException()
+            raise AppException(
+                code=ErrorCode.INSUFFICIENT_PERMISSION,
+                message="User does not have the permission to access this resource.",
+            )
 
         return user
 

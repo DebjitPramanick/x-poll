@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
+
+from ...core.exceptions.exceptions import AppException, ErrorCode
 from ...utils.cookies import delete_cookie, set_cookie
 from ...utils.date import get_now
 from .dependencies import get_current_user
@@ -15,7 +17,7 @@ from .utils import (
 from .models import User, UserSession
 from .schemas import UserLogin, UserResponse, UserSignup
 from ...schemas.http import APIResponse
-from ...services.database import db_dependency
+from ...core.database import db_dependency
 
 router = APIRouter()
 
@@ -33,9 +35,9 @@ def signup_user(payload: UserSignup, response: Response, db: db_dependency):
         existing_user = db.scalar(select(User).where(User.email == payload.email))
 
         if existing_user:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="An account with this email already exists.",
+            raise AppException(
+                code=ErrorCode.INVALID_CREDENTIALS,
+                message="An account with this email already exists.",
             )
 
         # Use creation
@@ -98,10 +100,12 @@ def login_user(payload: UserLogin, response: Response, db: db_dependency):
     with db.begin():
         user = db.scalar(select(User).where(User.email == payload.email))
 
-        if not user or not verify_password(payload.password, user.password):
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Invalid email or password",
+        if not user or not verify_password(
+            payload.password.get_secret_value(), user.password
+        ):
+            raise AppException(
+                code=ErrorCode.INVALID_CREDENTIALS,
+                message="Invalid email or password",
             )
 
         refresh_token, refresh_expires_at = generate_refresh_token()
@@ -142,7 +146,7 @@ def login_user(payload: UserLogin, response: Response, db: db_dependency):
     return APIResponse[UserResponse](data=user, message="Login successful.")
 
 
-@router.get("/auth/logout", response_model=APIResponse, status_code=status.HTTP_200_OK)
+@router.post("/auth/logout", response_model=APIResponse, status_code=status.HTTP_200_OK)
 def logout_user(request: Request, response: Response, db: db_dependency):
 
     refresh_token = request.cookies.get("refresh_token")
@@ -174,7 +178,9 @@ def get_me(current_user: User = Depends(get_current_user)):
     return APIResponse(data=current_user)
 
 
-@router.get("/auth/refresh", response_model=APIResponse, status_code=status.HTTP_200_OK)
+@router.post(
+    "/auth/refresh", response_model=APIResponse, status_code=status.HTTP_200_OK
+)
 def refresh_tokens(
     request: Request,
     response: Response,
@@ -183,9 +189,9 @@ def refresh_tokens(
     refresh_token = request.cookies.get("refresh_token")
 
     if not refresh_token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Refresh token missing.",
+        raise AppException(
+            code=ErrorCode.REFRESH_TOKEN_MISSING,
+            message="Refresh token is missing.",
         )
 
     token_hash = hash_refresh_token(refresh_token)
@@ -197,31 +203,31 @@ def refresh_tokens(
         )
 
         if not user_session:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid refresh token.",
+            raise AppException(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="User session not found.",
             )
 
         now = get_now()
 
         if user_session.revoked_at is not None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Session has been revoked.",
+            raise AppException(
+                code=ErrorCode.SESSION_EXPIRED,
+                message="Session has been revoked.",
             )
 
         if user_session.expires_at <= now:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Refresh token expired.",
+            raise AppException(
+                code=ErrorCode.SESSION_EXPIRED,
+                message="Session has expired.",
             )
 
         user = db.get(User, user_session.user_id)
 
         if not user:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="User not found.",
+            raise AppException(
+                code=ErrorCode.RESOURCE_NOT_FOUND,
+                message="User not found.",
             )
 
         # Generate replacement tokens.

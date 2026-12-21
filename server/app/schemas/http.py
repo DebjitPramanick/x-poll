@@ -4,13 +4,17 @@ from pydantic import BaseModel
 
 T = TypeVar("T")
 
-class ErrorCode(Enum):
-    USER_NOT_AUTHENTICATED = "USER_NOT_AUTHENTICATED"
-    INSUFFICIENT_PERMISSION = "INSUFFICIENT_PERMISSION"
-    USER_NOT_FOUND = "USER_NOT_FOUND"
-
 
 class APIResponse(BaseModel, Generic[T]):
     data: T | None = None
-    message: str | None = None
-    error_code: ErrorCode | None = None
+    message: str = "Success"
+
+
+class APIError(BaseModel):
+    code: str
+    message: str
+    details: list | dict | None = None
+
+
+class APIErrorResponse(BaseModel):
+    error: APIError
