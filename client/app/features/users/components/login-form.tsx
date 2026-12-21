@@ -19,7 +19,7 @@ import { AppDispatch, RootState } from '@/redux';
 import { logIn } from '../redux';
 import { UserLogIn } from '../types';
 import { useRouter } from 'next/navigation';
-import { getErrorMsg } from '@/lib/utils';
+import { getErrorMsg } from '@/lib/generic';
 import { toast } from 'sonner';
 
 export function LoginForm() {

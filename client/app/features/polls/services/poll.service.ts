@@ -17,6 +17,10 @@ export class PollService {
     return this.repository.getAll();
   }
 
+  async getActivePolls(): Promise<Poll[]> {
+    return this.repository.getActivePolls();
+  }
+
   async getPollById(id: string): Promise<Poll | null> {
     return this.repository.getById(id);
   }

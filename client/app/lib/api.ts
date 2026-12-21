@@ -1,9 +1,13 @@
 import type { APIResponse } from '@/types';
 
+// const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
 export async function apiFetch<T>(
-  url: string,
+  initialUrl: string,
   options?: RequestInit,
 ): Promise<APIResponse<T>> {
+  const url = getApiUrl(initialUrl);
+
   const response = await fetch(url, {
     ...options,
     body: transformRequestBody(options?.body),
@@ -13,6 +17,8 @@ export async function apiFetch<T>(
     },
     cache: 'no-store',
   });
+
+  console.log(response);
 
   const result: APIResponse<T> = await response.json();
 
@@ -67,4 +73,13 @@ export function transformKeysToCamelCase(value: unknown): unknown {
   }
 
   return value;
+}
+
+function getApiUrl(url: string) {
+  try {
+    new URL(url);
+    return url;
+  } catch {
+    return `/api/${url.startsWith('/') ? url.slice(1) : url}`;
+  }
 }

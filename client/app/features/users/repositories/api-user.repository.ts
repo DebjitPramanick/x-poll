@@ -4,18 +4,13 @@ import { UserRepository } from './user.repository';
 import { apiFetch } from '@/lib/api';
 import { HTTPError } from '@/lib/errors';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-export class APIRepository implements UserRepository {
+export class APIUserRepository implements UserRepository {
   async logIn(payload: UserLogIn): Promise<User> {
-    const response: APIResponse<User> = await apiFetch(
-      `${API_URL}/auth/login`,
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-        credentials: 'include',
-      },
-    );
+    const response: APIResponse<User> = await apiFetch('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      credentials: 'include',
+    });
 
     if (response.error) {
       throw new HTTPError(response.error);
@@ -25,7 +20,7 @@ export class APIRepository implements UserRepository {
   }
 
   async signUp(payload: UserSignUp): Promise<User> {
-    const response = await apiFetch<User>(`${API_URL}/auth/signup`, {
+    const response = await apiFetch<User>('/auth/signup', {
       method: 'POST',
       body: JSON.stringify(payload),
       credentials: 'include',
@@ -44,7 +39,7 @@ export class APIRepository implements UserRepository {
       headers['Cookie'] = cookies;
     }
 
-    const response = await apiFetch<User>(`${API_URL}/auth/me`, {
+    const response = await apiFetch<User>('/auth/me', {
       method: 'GET',
       headers: { ...headers },
     });
@@ -57,7 +52,7 @@ export class APIRepository implements UserRepository {
   }
 
   async logOut(): Promise<void> {
-    const response = await apiFetch<User>(`${API_URL}/auth/logout`, {
+    const response = await apiFetch<User>('/auth/logout', {
       method: 'POST',
       credentials: 'include',
     });
@@ -68,7 +63,7 @@ export class APIRepository implements UserRepository {
   }
 
   async getById(userId: string): Promise<User | null> {
-    const response = await fetch(`${API_URL}/users/${userId}`, {
+    const response = await fetch(`/users/${userId}`, {
       method: 'GET',
     });
 

@@ -1,5 +1,5 @@
 import { Check, Circle } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/generic';
 import { Badge, Button } from '@/components/ui';
 import { Small } from '@/components/typography';
 

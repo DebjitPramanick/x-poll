@@ -8,7 +8,7 @@ import { Button, Card, CardContent } from '@/components/ui';
 import { H3, Muted } from '@/components/typography';
 import { SubmitVotePayload } from '../../types';
 import { getPollStatus } from '../../utils';
-import { getErrorMsg } from '@/lib/utils';
+import { getErrorMsg } from '@/lib/generic';
 import { PollChoices, PollStatus } from '../../constants';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux';

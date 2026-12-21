@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Vote } from 'lucide-react';
 import type { User } from '@/features/users';
-import { getUserNameInitials } from '@/lib/utils';
+import { getUserNameInitials } from '@/lib/generic';
 import { P } from '../typography';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui';
 

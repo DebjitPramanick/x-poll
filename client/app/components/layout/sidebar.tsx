@@ -23,7 +23,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui';
 import { Muted, P } from '@/components/typography';
-import { cn, getErrorMsg, getUserNameInitials } from '@/lib/utils';
+import { cn, getErrorMsg, getUserNameInitials } from '@/lib/generic';
 import { getMatchedRoute } from '@/lib/routes';
 import type { AppDispatch } from '@/redux';
 import { logOut, type User } from '@/features/users';

@@ -10,7 +10,7 @@ import type {
 
 import { SEED_USERS, SEED_POLL_DEFINITIONS } from '../data';
 import type { DatabaseStats, SeedProgress } from '../types';
-import { getAvatarUrl, getRandomIntInclusive } from '@/lib/utils';
+import { getAvatarUrl, getRandomIntInclusive } from '@/lib/generic';
 import {
   PollChoices,
   PollPublicationStatus,

@@ -3,7 +3,7 @@ import type { User, UserLogIn, UserSignUp } from '../types';
 import type { UserRepository } from './user.repository';
 import { CURRENT_USER_STORAGE_KEY } from '../constants';
 import { getNowISO } from '@/lib/date';
-import { getAvatarUrl } from '@/lib/utils';
+import { getAvatarUrl } from '@/lib/generic';
 
 export class DexieUserRepository implements UserRepository {
   async logIn(user: UserLogIn): Promise<User> {

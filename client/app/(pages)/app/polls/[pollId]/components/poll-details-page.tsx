@@ -6,7 +6,7 @@ import {
   pollService,
   type SubmitVotePayload,
 } from '@/features/polls';
-import { getErrorMsg } from '@/lib/utils';
+import { getErrorMsg } from '@/lib/generic';
 import { toast } from 'sonner';
 import { Muted } from '@/components/typography';
 import { useDispatch, useSelector } from 'react-redux';

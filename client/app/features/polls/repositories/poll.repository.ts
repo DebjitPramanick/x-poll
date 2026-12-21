@@ -7,6 +7,8 @@ import type {
 } from '../types';
 
 export interface PollRepository {
+  getActivePolls(): Promise<Poll[]>;
+
   getAll(): Promise<Poll[]>;
 
   getById(pollId: string): Promise<Poll | null>;

@@ -39,7 +39,7 @@ import { AppDispatch, RootState } from '@/redux';
 import { createPoll } from '../../redux';
 import { PollCreate } from '../../types';
 import { toast } from 'sonner';
-import { getErrorMsg } from '@/lib/utils';
+import { getErrorMsg } from '@/lib/generic';
 import {
   PollChoices,
   PollPublicationStatus,
