@@ -179,7 +179,9 @@ def get_me(current_user: User = Depends(get_current_user)):
 
 
 @router.post(
-    "/auth/refresh", response_model=APIResponse, status_code=status.HTTP_200_OK
+    "/auth/refresh",
+    response_model=APIResponse[UserResponse],
+    status_code=status.HTTP_200_OK,
 )
 def refresh_tokens(
     request: Request,
@@ -259,7 +261,8 @@ def refresh_tokens(
         expires=refresh_expires_at,
     )
 
-    return APIResponse(
+    return APIResponse[UserResponse](
+        data=user,
         message="Tokens refreshed successfully.",
     )
 

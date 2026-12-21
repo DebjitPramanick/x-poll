@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import {
   Ellipsis,
   HomeIcon,
@@ -24,14 +24,14 @@ import {
 } from '@/components/ui';
 import { Muted, P } from '@/components/typography';
 import { cn, getErrorMsg, getUserNameInitials } from '@/lib/utils';
-import type { AppDispatch, RootState } from '@/redux';
-import { logOut, UserRole } from '@/features/users';
+import { getMatchedRoute } from '@/lib/routes';
+import type { AppDispatch } from '@/redux';
+import { logOut, type User } from '@/features/users';
 
-export function Sidebar() {
+export function Sidebar({ currentUser }: { currentUser: User }) {
   const pathname = usePathname();
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
-  const currentUser = useSelector((state: RootState) => state.user.currentUser);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -50,10 +50,7 @@ export function Sidebar() {
   };
 
   const navigationItems = useMemo(() => {
-    const userRole = currentUser?.role;
-    const isAdmin = userRole === UserRole.ADMIN;
-
-    return [
+    const items = [
       {
         label: 'Home',
         href: '/app',
@@ -64,17 +61,17 @@ export function Sidebar() {
         href: '/app/my-polls',
         icon: ListChecks,
       },
-      ...(isAdmin
-        ? [
-            {
-              label: 'Data Seed',
-              href: '/app/admin/seed',
-              icon: DatabaseCog,
-            },
-          ]
-        : []),
+      {
+        label: 'Data Seed',
+        href: '/app/admin/seed',
+        icon: DatabaseCog,
+      },
     ];
-  }, [currentUser]);
+
+    return items.filter((item) =>
+      getMatchedRoute(item.href)?.roles.includes(currentUser.role),
+    );
+  }, [currentUser.role]);
 
   return (
     <aside className="bg-background-white sticky top-16 flex h-[calc(100vh-4rem)] w-64 shrink-0 flex-col border-r p-4">

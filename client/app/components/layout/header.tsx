@@ -1,14 +1,11 @@
 import Link from 'next/link';
 import { Vote } from 'lucide-react';
-import { useSelector } from 'react-redux';
-import { RootState } from '@/redux';
+import type { User } from '@/features/users';
 import { getUserNameInitials } from '@/lib/utils';
 import { P } from '../typography';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui';
 
-export function Header() {
-  const currentUser = useSelector((state: RootState) => state.user.currentUser);
-
+export function Header({ currentUser }: { currentUser: User }) {
   return (
     <header className="bg-background-white sticky top-0 z-50 flex h-16 items-center justify-between border-b px-4">
       {/* Logo */}

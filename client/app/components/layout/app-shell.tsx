@@ -19,5 +19,5 @@ export function AppShell({
     dispatch(setUser(currentUser));
   }, [currentUser, dispatch]);
 
-  return <PageLayout>{children}</PageLayout>;
+  return <PageLayout currentUser={currentUser}>{children}</PageLayout>;
 }

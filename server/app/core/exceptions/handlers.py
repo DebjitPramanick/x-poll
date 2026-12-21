@@ -96,6 +96,6 @@ async def unhandled_exception_handler(
     )
 
     return JSONResponse(
-        status_code=error_code,
+        status_code=status_code,
         content=response.model_dump(mode="json"),
     )

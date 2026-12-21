@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from fastapi import Depends, HTTPException, Request
-from jose import JWTError
+from jose import ExpiredSignatureError, JWTError
 from sqlalchemy import select
 
 from ...core.exceptions import AppException, ErrorCode
@@ -31,13 +31,19 @@ def get_current_user(request: Request, db: db_dependency):
 
         if not user_id or token_type != "access":
             raise AppException(
-                code=ErrorCode.USER_NOT_AUTHENTICATED,
+                code=ErrorCode.INVALID_ACCESS_TOKEN,
                 message="Invalid access token.",
             )
 
+    except ExpiredSignatureError:
+        raise AppException(
+            code=ErrorCode.ACCESS_TOKEN_EXPIRED,
+            message="Access token has expired.",
+        )
+
     except JWTError:
         raise AppException(
-            code=ErrorCode.USER_NOT_AUTHENTICATED,
+            code=ErrorCode.INVALID_ACCESS_TOKEN,
             message="Invalid or expired access token",
         )
 
