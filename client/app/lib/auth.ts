@@ -2,39 +2,45 @@
 This will be used when the actual implementation moves to server side
 */
 
-import { UserRole } from '@/features/users';
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { User } from '@/features/users';
+import { apiFetch } from './api';
+import { NextRequest } from 'next/server';
 
-const API_URL = process.env.API_URL!;
+const API_URL = process.env.API_URL;
 
-export async function getCurrentUser() {
-  const cookieStore = await cookies();
+export async function getUserFromRequest(
+  request: NextRequest,
+): Promise<User | null> {
+  const cookie = request.headers.get('cookie');
 
-  const response = await fetch(`${API_URL}/auth/me`, {
-    headers: {
-      Cookie: cookieStore.toString(),
-    },
-    cache: 'no-store',
-  });
-
-  if (!response.ok) {
+  if (!cookie) {
     return null;
   }
 
-  return response.json();
-}
+  const response = await apiFetch<User>(`${API_URL}/auth/me`, {
+    method: 'GET',
+    headers: {
+      Cookie: cookie,
+    },
+  });
 
-export async function requireUser(allowedRoles?: UserRole[]) {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    redirect('/login');
+  if (response.error) {
+    return null;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    redirect('/');
-  }
-
-  return user;
+  return response.data ?? null;
 }
+
+// export async function requireUser(allowedRoles?: UserRole[]) {
+//   const user = await getCurrentUser();
+
+//   if (!user) {
+//     redirect('/login');
+//   }
+
+//   if (allowedRoles && !allowedRoles.includes(user.role)) {
+//     redirect('/');
+//   }
+
+//   return user;
+// }

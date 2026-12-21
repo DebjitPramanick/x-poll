@@ -21,7 +21,7 @@ def create_app():
 
     app.add_middleware(  # Adding CORS middleware to the FAST API app
         CORSMiddleware,
-        allow_origins=["http://localhost:3000"],
+        allow_origins=["http://localhost:8001"],
         allow_headers=[
             "*"
         ],  # Specifies which request headers the browser is allowed to send

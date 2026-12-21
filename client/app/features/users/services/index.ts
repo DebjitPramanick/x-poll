@@ -1,8 +1,8 @@
-import { DexieUserRepository } from '../repositories';
+import { APIRepository } from '../repositories';
 import { UserService } from './user.service';
 
 export { UserService } from './user.service';
 
-const userRepository = new DexieUserRepository();
+const userRepository = new APIRepository();
 
 export const userService = new UserService(userRepository);

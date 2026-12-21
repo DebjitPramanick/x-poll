@@ -1,9 +1,9 @@
 import type { User } from '../types';
 
 export const UserRole = {
-  CREATOR: 'CREATOR',
-  VIEWER: 'VIEWER',
-  ADMIN: 'ADMIN',
+  CREATOR: 'creator',
+  VIEWER: 'viewer',
+  ADMIN: 'admin',
 } as const;
 export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 

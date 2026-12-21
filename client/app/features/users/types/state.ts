@@ -2,10 +2,20 @@ import type { User } from './data';
 
 export interface UserState {
   currentUser: User | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
+  isLoadingUser: boolean;
+  currentUserError: string | null;
+
+  isActionInProgress: boolean;
+  actionError: string | null;
 }
 
-export type UserLogIn = Pick<User, 'name' | 'email'>;
+export type UserLogIn = {
+  email: string;
+  password: string;
+};
 
-export type UserSignUp = Pick<User, 'name' | 'email' | 'role'>;
+export type UserSignUp = {
+  name: string;
+  email: string;
+  password: string;
+};

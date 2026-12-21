@@ -5,7 +5,7 @@ export interface UserRepository {
 
   signUp(user: UserSignUp): Promise<User>;
 
-  getCurrentUser(): Promise<User | null>;
+  getCurrentUser(cookies?: string): Promise<User | null>;
 
   logOut(): Promise<void>;
 

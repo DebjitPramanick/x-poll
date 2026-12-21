@@ -13,6 +13,7 @@ class APIResponse(BaseModel, Generic[T]):
 class APIError(BaseModel):
     code: str
     message: str
+    status_code: int
     details: list | dict | None = None
 
 

@@ -1,12 +1,13 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { User, UserState } from '../../types';
-import { fetchUser, logIn, logOut, signUp } from '../thunks';
-import { CURRENT_USER_STORAGE_KEY } from '../../constants';
+import { logIn, logOut, signUp } from '../thunks';
 
 const initialState: UserState = {
   currentUser: null,
-  isAuthenticated: false,
-  isLoading: true,
+  isLoadingUser: false,
+  currentUserError: null,
+  isActionInProgress: false,
+  actionError: null,
 };
 
 const userSlice = createSlice({
@@ -15,43 +16,53 @@ const userSlice = createSlice({
   reducers: {
     setUser: (state, action: PayloadAction<User>) => {
       state.currentUser = action.payload;
-      state.isAuthenticated = true;
     },
     clearUser: (state) => {
       state.currentUser = null;
-      state.isAuthenticated = false;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchUser.pending, (state) => {
-        state.isLoading = true;
-      })
-      .addCase(fetchUser.fulfilled, (state, action) => {
-        const loggedInUser = action.payload;
-        if (loggedInUser) {
-          state.currentUser = loggedInUser;
-          state.isAuthenticated = action.payload !== null;
-          state.isLoading = false;
-        }
-      })
-      .addCase(fetchUser.rejected, (state) => {
-        state.currentUser = null;
-        state.isAuthenticated = false;
-        state.isLoading = false;
+      .addCase(signUp.pending, (state) => {
+        state.isActionInProgress = true;
+        state.currentUserError = null;
       })
       .addCase(signUp.fulfilled, (state, action) => {
         state.currentUser = action.payload;
-        state.isAuthenticated = true;
+        state.isActionInProgress = false;
+      })
+      .addCase(signUp.rejected, (state, action) => {
+        state.currentUserError =
+          action.error.message ||
+          'Failed to sign up user. Try again after sometime.';
+        state.isActionInProgress = false;
+      })
+      .addCase(logIn.pending, (state) => {
+        state.isActionInProgress = true;
+        state.currentUserError = null;
       })
       .addCase(logIn.fulfilled, (state, action) => {
         state.currentUser = action.payload;
-        state.isAuthenticated = true;
+        state.isActionInProgress = false;
+      })
+      .addCase(logIn.rejected, (state, action) => {
+        state.currentUserError =
+          action.error.message ||
+          'Failed to log in user. Try again after sometime.';
+        state.isActionInProgress = false;
+      })
+      .addCase(logOut.pending, (state) => {
+        state.isActionInProgress = true;
       })
       .addCase(logOut.fulfilled, (state) => {
         state.currentUser = null;
-        state.isAuthenticated = false;
-        localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
+        state.isActionInProgress = false;
+      })
+      .addCase(logOut.rejected, (state, action) => {
+        state.currentUserError =
+          action.error.message ||
+          'Failed to log out user. Try again after sometime.';
+        state.isActionInProgress = false;
       });
   },
 });

@@ -4,8 +4,8 @@ import type { UserRepository } from '../repositories';
 export class UserService {
   constructor(private readonly repository: UserRepository) {}
 
-  async getCurrentUser(): Promise<User | null> {
-    return this.repository.getCurrentUser();
+  async getCurrentUser(cookies?: string): Promise<User | null> {
+    return this.repository.getCurrentUser(cookies);
   }
 
   async signUp(user: UserSignUp): Promise<User> {
