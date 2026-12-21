@@ -1,11 +1,10 @@
-from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Request, Response, status
 from sqlalchemy import select
 
 from ...core.exceptions.exceptions import AppException, ErrorCode
 from ...utils.cookies import delete_cookie, set_cookie
 from ...utils.date import get_now
-from .dependencies import get_current_user
+from .dependencies import admin_dependency, auth_dependency
 from .utils import (
     generate_access_token,
     generate_refresh_token,
@@ -15,7 +14,7 @@ from .utils import (
     verify_password,
 )
 from .models import User, UserSession
-from .schemas import UserLogin, UserResponse, UserSignup
+from .schemas import UserLogin, UserResponse, UserRoleUpdate, UserSignup
 from ...schemas.http import APIResponse
 from ...core.database import db_dependency
 
@@ -154,7 +153,7 @@ def logout_user(request: Request, response: Response, db: db_dependency):
     if refresh_token:
         token_hash = hash_refresh_token(refresh_token)
 
-        session = db.scalars(
+        session = db.scalar(
             select(UserSession).where(
                 UserSession.refresh_token_hash == token_hash,
                 UserSession.revoked_at.is_(None),
@@ -174,8 +173,8 @@ def logout_user(request: Request, response: Response, db: db_dependency):
 @router.get(
     "/auth/me", response_model=APIResponse[UserResponse], status_code=status.HTTP_200_OK
 )
-def get_me(current_user: User = Depends(get_current_user)):
-    return APIResponse(data=current_user)
+def get_me(context: auth_dependency):
+    return APIResponse(data=context.user)
 
 
 @router.post(
@@ -276,3 +275,38 @@ def get_users(db: db_dependency):
     statement = select(User)
     users = db.scalars(statement).all()
     return APIResponse(data=users)
+
+
+# ADMIN Routes
+
+
+@router.patch(
+    "/users/{user_id}/role",
+    response_model=APIResponse[UserResponse],
+    status_code=status.HTTP_200_OK,
+)
+def update_user_role(
+    user_id: str,
+    payload: UserRoleUpdate,
+    db: db_dependency,
+    _: admin_dependency,
+):
+
+    with db.begin():
+        user = db.scalars(select(User).where(User.id == user_id)).first()
+        if not user:
+            raise AppException(
+                code=ErrorCode.RESOURCE_NOT_FOUND, message="User is not found."
+            )
+
+        if user.role == payload.role:
+            raise AppException(
+                code=ErrorCode.OPERATION_NOT_ALLOWED,
+                message=f"User role is already {payload.role.value}.",
+            )
+
+        user.role = payload.role
+        db.flush()
+        db.refresh(user)
+
+    return APIResponse(data=user, message="Role is updated successfully.")

@@ -21,7 +21,6 @@ import { UserLogIn } from '../types';
 import { useRouter } from 'next/navigation';
 import { getErrorMsg } from '@/lib/utils';
 import { toast } from 'sonner';
-import { HTTPError } from '@/lib/errors';
 
 export function LoginForm() {
   const dispatch = useDispatch<AppDispatch>();
@@ -48,9 +47,7 @@ export function LoginForm() {
       await dispatch(logIn(payload)).unwrap();
       router.replace('/app');
     } catch (error) {
-      toast.error(
-        getErrorMsg(error as HTTPError, 'Unable to log in. Please try again.'),
-      );
+      toast.error(getErrorMsg(error, 'Unable to log in. Please try again.'));
     }
   };
 

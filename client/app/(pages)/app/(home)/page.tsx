@@ -2,12 +2,11 @@
 
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import Link from 'next/link';
-import { Plus, Vote } from 'lucide-react';
+import { Vote } from 'lucide-react';
 
 import { PageHeader } from '@/components/layout';
 import { H2, Muted } from '@/components/typography';
-import { Card, CardContent, buttonVariants } from '@/components/ui';
+import { Card, CardContent } from '@/components/ui';
 import { PollCard } from '@/features/polls/components';
 import { fetchPolls } from '@/features/polls';
 import { type AppDispatch, type RootState } from '@/redux';
@@ -27,12 +26,6 @@ export default function HomePage() {
       <PageHeader
         title="Active Polls"
         description="Browse polls that are currently accepting votes."
-        actionNode={
-          <Link href="/app/create-poll" className={buttonVariants()}>
-            <Plus className="size-4" />
-            Create Poll
-          </Link>
-        }
       />
 
       <section className="space-y-5">

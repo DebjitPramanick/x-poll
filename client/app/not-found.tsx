@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { Home, ArrowLeft } from 'lucide-react';
+import { Home } from 'lucide-react';
 import { buttonVariants } from './components/ui';
 
 export default function NotFound() {
   return (
-    <main className="flex h-full flex-col items-center justify-center px-6 text-center">
+    <main className="flex h-[100vh] flex-col items-center justify-center px-6 text-center">
       <span className="text-primary text-8xl font-bold tracking-tight">
         404
       </span>

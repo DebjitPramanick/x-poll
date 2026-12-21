@@ -1,13 +1,22 @@
 import { avatarConfig } from '@/constants';
-import { HTTPError } from './errors';
 
 export { cn } from 'cn';
 
 export const getErrorMsg = (
-  error: HTTPError,
+  error: unknown,
   msg: string = 'Something went wrong!',
 ) => {
-  return error.message ?? msg;
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'message' in error &&
+    typeof error.message === 'string' &&
+    error.message.length > 0
+  ) {
+    return error.message;
+  }
+
+  return msg;
 };
 
 export const getUserNameInitials = (username: string = '') => {

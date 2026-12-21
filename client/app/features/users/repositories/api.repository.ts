@@ -59,6 +59,7 @@ export class APIRepository implements UserRepository {
   async logOut(): Promise<void> {
     const response = await apiFetch<User>(`${API_URL}/auth/logout`, {
       method: 'POST',
+      credentials: 'include',
     });
 
     if (response.error) {

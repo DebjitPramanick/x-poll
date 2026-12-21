@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -40,6 +41,10 @@ class UserLogin(UserValidation):
     password: SecretStr = Field(min_length=8, max_length=20)
 
 
+class UserRoleUpdate(UserValidation):
+    role: UserRole
+
+
 class AccessTokenPayload(UserValidation):
     sub: StrictStr
     sid: StrictStr
@@ -54,7 +59,7 @@ class AccessTokenPayload(UserValidation):
 
 
 class UserSessionPayload(BaseModel):
-    user_id: StrictStr
+    user_id: UUID
     refresh_token_hash: SecretStr
     expires_at: datetime
     revoked_at: datetime | None
@@ -64,7 +69,7 @@ class UserSessionPayload(BaseModel):
 
 
 class UserSessionResponse(UserSessionPayload):
-    id: StrictStr
+    id: UUID
 
     model_config = ConfigDict(from_attributes=True)
 

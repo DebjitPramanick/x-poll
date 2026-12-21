@@ -1,8 +1,13 @@
 from datetime import datetime, timezone
+from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
 from jose import ExpiredSignatureError, JWTError
 from sqlalchemy import select
+
+from ...features.users.schemas import UserResponse, UserSessionResponse
+
+from ...schemas.auth import AuthContext
 
 from ...core.exceptions import AppException, ErrorCode
 
@@ -14,7 +19,7 @@ from .utils import decode_access_token
 from ...core.database import db_dependency
 
 
-def get_current_user(request: Request, db: db_dependency):
+def get_auth_context(request: Request, db: db_dependency) -> AuthContext:
     token = request.cookies.get("access_token")
 
     if not token:
@@ -47,38 +52,64 @@ def get_current_user(request: Request, db: db_dependency):
             message="Invalid or expired access token",
         )
 
-    now = get_now()
-    active_session = db.scalar(
-        select(UserSession).where(
-            UserSession.id == session_id,
-            UserSession.user_id == user_id,
-            UserSession.revoked_at.is_(None),
-            UserSession.expires_at > now,
-        )
-    )
-
-    if not active_session:
-        raise AppException(
-            code=ErrorCode.SESSION_EXPIRED,
-            message="Session is invalid, expired, or revoked.",
+    with db.begin():
+        now = get_now()
+        active_session = db.scalar(
+            select(UserSession).where(
+                UserSession.id == session_id,
+                UserSession.user_id == user_id,
+                UserSession.revoked_at.is_(None),
+                UserSession.expires_at > now,
+            )
         )
 
-    user = db.scalar(select(User).where(User.id == user_id))
+        if not active_session:
+            raise AppException(
+                code=ErrorCode.SESSION_EXPIRED,
+                message="Session is invalid, expired, or revoked.",
+            )
 
-    if not user:
-        raise AppException(code=ErrorCode.RESOURCE_NOT_FOUND, message="User not found")
+        user = db.scalar(select(User).where(User.id == user_id))
 
-    return user
+        if not user:
+            raise AppException(
+                code=ErrorCode.RESOURCE_NOT_FOUND, message="User not found"
+            )
+
+        context = AuthContext(
+            user=UserResponse.model_validate(user),
+            session=UserSessionResponse.model_validate(active_session),
+            access_token=token,
+        )
+
+    return context
 
 
 def require_roles(*roles: UserRole):
-    async def role_checker(user: User = Depends(get_current_user)):
-        if user.role not in roles:
+    async def role_checker(auth: auth_dependency):
+        current_user = auth.user
+
+        print(current_user)
+
+        if current_user.role not in roles:
             raise AppException(
                 code=ErrorCode.INSUFFICIENT_PERMISSION,
-                message="User does not have the permission to access this resource.",
+                message="User does not have the permission.",
             )
 
-        return user
+        return auth
 
     return role_checker
+
+
+auth_dependency = Annotated[AuthContext, Depends(get_auth_context)]
+
+admin_dependency = Annotated[
+    AuthContext,
+    Depends(require_roles(UserRole.ADMIN)),
+]
+
+creator_dependency = Annotated[
+    AuthContext,
+    Depends(require_roles(UserRole.CREATOR)),
+]
