@@ -1,22 +1,22 @@
-from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, Request
 from jose import ExpiredSignatureError, JWTError
 from sqlalchemy import select
 
-from ...features.users.schemas import UserResponse, UserSessionResponse
+from ..features.users.enums import UserRole
+from ..features.users.models import User, UserSession
+from ..features.users.utils import decode_access_token
 
-from ...schemas.auth import AuthContext
+from ..features.users.schemas import UserResponse, UserSessionResponse
 
-from ...core.exceptions import AppException, ErrorCode
+from ..schemas.auth import AuthContext
 
-from ...utils.date import get_now
-from .enums import UserRole
-from .models import User, UserSession
-from .utils import decode_access_token
+from ..core.exceptions import AppException, ErrorCode
 
-from ...core.database import db_dependency
+from ..utils.date import get_now
+
+from ..core.database import db_dependency
 
 
 def get_auth_context(request: Request, db: db_dependency) -> AuthContext:
@@ -70,6 +70,8 @@ def get_auth_context(request: Request, db: db_dependency) -> AuthContext:
             )
 
         user = db.scalar(select(User).where(User.id == user_id))
+
+        print(user.polls)
 
         if not user:
             raise AppException(

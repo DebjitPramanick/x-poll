@@ -38,6 +38,12 @@ class User(Base):
         nullable=False,
     )
 
+    polls: Mapped[list["Poll"]] = relationship(
+        back_populates="owner",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
 
 class UserSession(Base):
     __tablename__ = "user_sessions"

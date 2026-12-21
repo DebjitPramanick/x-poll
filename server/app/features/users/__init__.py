@@ -1,4 +1,1 @@
-from .routes import *
-from .models import *
-from .schemas import *
-from .enums import *
+"""User feature package; import modules explicitly to avoid circular imports."""

@@ -1,8 +1,71 @@
 import { z } from 'zod';
+import {
+  PollChoices,
+  PollLifecycleStatus,
+  PollPublicationStatus,
+  PollStatus,
+  PollVisibility,
+} from '../constants';
 
-const pollOptionSchema = z.object({
+export const pollChoiceSchema = z.enum(PollChoices);
+export const pollVisibilitySchema = z.enum(PollVisibility);
+export const pollPublicationStatusSchema = z.enum(PollPublicationStatus);
+export const pollStatusSchema = z.enum(PollStatus);
+export const pollLifecycleStatusSchema = z.enum(PollLifecycleStatus);
+
+export const pollSettingsSchema = z.object({
+  allowMultipleSelections: z.boolean(),
+  maxSelections: z.number().int().min(1).optional(),
+  allowVoteChange: z.boolean(),
+  showResultsBeforeEnd: z.boolean(),
+  showVoterIdentity: z.boolean(),
+  requireAuthentication: z.boolean(),
+});
+
+export const pollOptionSchema = z.object({
+  id: z.string().min(1),
+  pollId: z.string().min(1),
   text: z.string().trim().min(1, 'Option cannot be empty'),
   position: z.number().int().gte(0, 'Should not be less than 0.'),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+});
+
+export const createPollOptionSchema = pollOptionSchema.pick({
+  text: true,
+  position: true,
+});
+
+export const pollVoteSchema = z.object({
+  id: z.string().min(1),
+  pollId: z.string().min(1),
+  voterId: z.string().optional(),
+  voterKey: z.string().min(1),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+});
+
+export const pollVoteSelectionSchema = z.object({
+  id: z.string().min(1),
+  voteId: z.string().min(1),
+  optionId: z.string().min(1),
+  createdAt: z.string().min(1),
+});
+
+export const pollSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().trim().min(5).max(150),
+  description: z.string().max(500).optional(),
+  ownerId: z.string().min(1),
+  type: pollChoiceSchema,
+  visibility: pollVisibilitySchema,
+  publicationStatus: pollPublicationStatusSchema,
+  startDate: z.string().min(1),
+  endDate: z.string().min(1),
+  settings: pollSettingsSchema,
+  createdAt: z.string().min(1),
+  updatedAt: z.string().optional(),
+  deletedAt: z.string().optional(),
 });
 
 export const createPollSchema = z
@@ -18,29 +81,25 @@ export const createPollSchema = z
       .trim()
       .max(500, 'Description cannot exceed 500 characters'),
 
-    type: z.enum(['single_choice', 'multiple_choice']),
+    type: pollChoiceSchema,
 
     options: z
-      .array(pollOptionSchema)
+      .array(createPollOptionSchema)
       .min(2, 'Add at least 2 options')
       .max(10, 'You can add up to 10 options'),
 
-    visibility: z.enum(['public', 'unlisted', 'private']),
+    visibility: pollVisibilitySchema,
 
-    publicationStatus: z.enum(['draft', 'published']),
+    publicationStatus: z.enum({
+      DRAFT: PollPublicationStatus.DRAFT,
+      PUBLISHED: PollPublicationStatus.PUBLISHED,
+    }),
 
     startDate: z.string().min(1, 'Start date is required'),
 
     endDate: z.string().min(1, 'End date is required'),
 
-    settings: z.object({
-      allowMultipleSelections: z.boolean(),
-      maxSelections: z.number().int().min(1).optional(),
-      allowVoteChange: z.boolean(),
-      showResultsBeforeEnd: z.boolean(),
-      showVoterIdentity: z.boolean(),
-      requireAuthentication: z.boolean(),
-    }),
+    settings: pollSettingsSchema,
   })
   .superRefine((data, ctx) => {
     const normalizedOptions = data.options.map((option) =>
@@ -106,3 +165,8 @@ export const createPollSchema = z
   });
 
 export type CreatePollFormValues = z.infer<typeof createPollSchema>;
+export type PollSettingsValues = z.infer<typeof pollSettingsSchema>;
+export type PollOptionValues = z.infer<typeof pollOptionSchema>;
+export type PollVoteValues = z.infer<typeof pollVoteSchema>;
+export type PollVoteSelectionValues = z.infer<typeof pollVoteSelectionSchema>;
+export type PollValues = z.infer<typeof pollSchema>;

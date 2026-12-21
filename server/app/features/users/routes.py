@@ -4,7 +4,7 @@ from sqlalchemy import select
 from ...core.exceptions.exceptions import AppException, ErrorCode
 from ...utils.cookies import delete_cookie, set_cookie
 from ...utils.date import get_now
-from .dependencies import admin_dependency, auth_dependency
+from ...dependencies.auth import admin_dependency, auth_dependency
 from .utils import (
     generate_access_token,
     generate_refresh_token,

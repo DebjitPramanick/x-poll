@@ -6,6 +6,7 @@ export async function apiFetch<T>(
 ): Promise<APIResponse<T>> {
   const response = await fetch(url, {
     ...options,
+    body: transformRequestBody(options?.body),
     headers: {
       'Content-Type': 'application/json',
       ...options?.headers,
@@ -16,6 +17,35 @@ export async function apiFetch<T>(
   const result: APIResponse<T> = await response.json();
 
   return transformKeysToCamelCase(result) as APIResponse<T>;
+}
+
+function transformRequestBody(body: BodyInit | null | undefined) {
+  if (typeof body !== 'string') {
+    return body;
+  }
+
+  try {
+    return JSON.stringify(toSnakeCase(JSON.parse(body)));
+  } catch {
+    return body;
+  }
+}
+
+function toSnakeCase(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(toSnakeCase);
+  }
+
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, nestedValue]) => [
+        key.replace(/[A-Z]/g, (character) => `_${character.toLowerCase()}`),
+        toSnakeCase(nestedValue),
+      ]),
+    );
+  }
+
+  return value;
 }
 
 function toCamelCase(key: string): string {

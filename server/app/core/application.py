@@ -11,13 +11,15 @@ from ..core.exceptions import (
     http_exception_handler,
     unhandled_exception_handler,
 )
-from ..features.users import router as user_router
+from ..features.users.routes import router as user_router
+from ..features.polls.routes import router as poll_router
 
 
 def create_app():
     app = FastAPI()
 
     app.include_router(prefix="/api", router=user_router, tags=["Users"])
+    app.include_router(prefix="/api", router=poll_router, tags=["Polls"])
 
     app.add_middleware(  # Adding CORS middleware to the FAST API app
         CORSMiddleware,
