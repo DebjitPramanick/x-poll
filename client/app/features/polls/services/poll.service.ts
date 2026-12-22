@@ -27,6 +27,10 @@ export class PollService {
     return this.repository.getById(id);
   }
 
+  async submitVote(payload: SubmitVotePayload): Promise<PollVote> {
+    return this.repository.submitVote(payload);
+  }
+
   async getPollOptions(id: string): Promise<PollOption[] | null> {
     return [];
   }
@@ -43,11 +47,6 @@ export class PollService {
       votes: [],
       selections: [],
     };
-  }
-
-  async submitVote(payload: SubmitVotePayload): Promise<PollVote> {
-    const { pollId, optionIds } = payload;
-    return {} as PollVote;
   }
 
   async createPoll(poll: PollCreate): Promise<Poll> {

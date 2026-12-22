@@ -7,6 +7,7 @@ from .schemas import (
     PollCreate,
     PollResponse,
     PollUpdate,
+    PollVoteResponse,
     PollVoteSubmission,
     PollWithOptionsResponse,
 )
@@ -82,18 +83,18 @@ def create_poll(
 
 @router.post(
     "/polls/submit-vote",
-    response_model=APIResponse[PollResponse],
+    response_model=APIResponse[PollVoteResponse],
     status_code=status.HTTP_201_CREATED,
 )
 def submit_vote(
     payload: PollVoteSubmission, db: db_dependency, context: auth_dependency
 ):
     current_user = context.user
-    poll = PollService(db).submit_vote(
+    vote = PollService(db).submit_vote(
         current_user.id, payload.poll_id, payload.option_ids
     )
-    return APIResponse[PollResponse](
-        data=PollResponse.model_validate(poll),
+    return APIResponse[PollVoteResponse](
+        data=PollVoteResponse.model_validate(vote),
         message="Vote submitted successfully.",
     )
 

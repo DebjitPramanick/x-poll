@@ -1,5 +1,5 @@
 import type { CreatePollFormValues } from '../schemas/poll.schema';
-import type { Poll, PollStatusType, PollVisibilityType } from '../types';
+import type { Poll, PollStatusType } from '../types';
 import {
   PollPublicationStatus,
   PollStatus,

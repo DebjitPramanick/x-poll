@@ -23,5 +23,5 @@ export interface PollRepository {
     pollId: string;
     optionIds: string[];
     voterId?: string;
-  }): Promise<PollVote | null>;
+  }): Promise<PollVote>;
 }

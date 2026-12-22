@@ -54,9 +54,7 @@ export interface PollOption {
 export interface PollVote {
   id: string;
   pollId: string;
-  voterId?: string;
-  // Opaque identifier used to enforce one submission per voter.
-  voterKey: string;
+  voterId: string;
   selections: PollVoteSelection[];
   createdAt: string;
   updatedAt: string;

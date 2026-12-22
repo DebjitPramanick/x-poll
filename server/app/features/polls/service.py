@@ -5,7 +5,7 @@ from ...features.users.repository import UserRepository
 from ...core.exceptions.exceptions import AppException, ErrorCode
 from ...utils.date import get_now
 from .enums import PollChoiceEnum, PollPublicationStatusEnum
-from .models import Poll
+from .models import Poll, Vote
 from .repository import PollRepository
 from .schemas import (
     PollCreate,
@@ -44,7 +44,7 @@ class PollService:
             # are still available from the session.
             return poll
 
-    def submit_vote(self, voter_id: str, poll_id: str, option_ids: list[str]) -> Poll:
+    def submit_vote(self, voter_id: str, poll_id: str, option_ids: list[str]) -> Vote:
         with self.db.begin():
             voter = self.user_repository.get_by_id(voter_id)
 
@@ -124,6 +124,4 @@ class PollService:
             else:
                 self.repository.create_selections(selections)
 
-            # Validate while the write transaction is active and relationships
-            # are still available from the session.
-            return poll
+            return vote

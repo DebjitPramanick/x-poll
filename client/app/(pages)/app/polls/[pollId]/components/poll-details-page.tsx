@@ -55,12 +55,10 @@ export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
       return;
     }
 
-    const { poll } = currentPoll;
-
     const url = window.location.href;
 
     if (navigator.share) {
-      await navigator.share({ title: poll.title, url });
+      await navigator.share({ title: currentPoll.title, url });
     } else {
       await navigator.clipboard.writeText(url);
     }
@@ -68,7 +66,7 @@ export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
 
   useEffect(() => {
     getPollDetails();
-  }, [pollId]);
+  }, []);
 
   if (currentPollLoading) {
     return <Muted className="p-8 text-center">Loading poll...</Muted>;

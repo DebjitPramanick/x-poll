@@ -1,14 +1,7 @@
 import { getNowISO } from '@/lib/date';
-import type {
-  Poll,
-  PollCreate,
-  PollOption,
-  PollVote,
-  PollVoteSelection,
-} from '../types';
+import type { Poll, PollCreate, PollOption, PollVote } from '../types';
 import { db } from '@/database';
 import type { PollRepository } from './poll.repository';
-import { getVoterKey } from '../utils';
 import { apiFetch } from '@/lib/api';
 import { HTTPError } from '@/lib/errors';
 import { APIResponse } from '@/types';
@@ -63,6 +56,25 @@ export class APIPollRepository implements PollRepository {
     return response.data;
   }
 
+  async submitVote(payload: {
+    pollId: string;
+    optionIds: string[];
+  }): Promise<PollVote> {
+    const response: APIResponse<PollVote> = await apiFetch(
+      '/polls/submit-vote',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    );
+
+    if (response.error) {
+      throw new HTTPError(response.error);
+    }
+
+    return response.data;
+  }
+
   async getAll(): Promise<Poll[]> {
     return db.polls.toArray();
   }
@@ -96,17 +108,5 @@ export class APIPollRepository implements PollRepository {
 
   async delete(id: string): Promise<void> {
     await db.polls.delete(id);
-  }
-
-  async submitVote({
-    pollId,
-    optionIds,
-    voterId,
-  }: {
-    pollId: string;
-    optionIds: string[];
-    voterId?: string;
-  }): Promise<PollVote | null> {
-    return null;
   }
 }
