@@ -57,6 +57,24 @@ class PollRepository:
         self.db.flush()
         return poll
 
+    def create_in_bulk(self, owner_id: str, payload: list[PollCreate]) -> list[Poll]:
+        polls_data = [
+            poll_payload.model_dump(exclude={"options"}) for poll_payload in payload
+        ]
+        polls = [Poll(owner_id=owner_id, **poll_data) for poll_data in polls_data]
+        self.db.add_all(polls)
+        self.db.flush()
+
+        options = [
+            PollOption(poll_id=poll.id, **option.model_dump())
+            for poll, poll_payload in zip(polls, payload, strict=True)
+            for option in poll_payload.options
+        ]
+        self.db.add_all(options)
+        self.db.flush()
+
+        return polls
+
     def create_vote(self, payload: PollVoteCreate) -> Vote:
         vote_data = payload.model_dump()
         vote = Vote(**vote_data)
