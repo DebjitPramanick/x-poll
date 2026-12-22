@@ -33,15 +33,10 @@ export class APIUserRepository implements UserRepository {
     return response.data;
   }
 
-  async getCurrentUser(cookies?: string): Promise<User> {
-    const headers: HeadersInit = {};
-    if (cookies) {
-      headers['Cookie'] = cookies;
-    }
-
+  async getCurrentUser(options?: RequestInit): Promise<User> {
     const response = await apiFetch<User>('/auth/me', {
       method: 'GET',
-      headers: { ...headers },
+      ...options,
     });
 
     if (response.error) {
@@ -62,11 +57,16 @@ export class APIUserRepository implements UserRepository {
     }
   }
 
-  async getById(userId: string): Promise<User | null> {
-    const response = await fetch(`/users/${userId}`, {
+  async getById(userId: string, options?: RequestInit): Promise<User> {
+    const response: APIResponse<User> = await apiFetch(`/users/${userId}`, {
       method: 'GET',
+      ...options,
     });
 
-    return response.json();
+    if (response.error) {
+      throw new HTTPError(response.error);
+    }
+
+    return response.data;
   }
 }

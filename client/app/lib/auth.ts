@@ -57,17 +57,3 @@ export async function getUserFromRequest(
 
   return { user: null, cookies: [] };
 }
-
-// export async function requireUser(allowedRoles?: UserRole[]) {
-//   const user = await getCurrentUser();
-
-//   if (!user) {
-//     redirect('/login');
-//   }
-
-//   if (allowedRoles && !allowedRoles.includes(user.role)) {
-//     redirect('/');
-//   }
-
-//   return user;
-// }

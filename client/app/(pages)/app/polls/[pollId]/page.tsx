@@ -22,6 +22,7 @@ async function PollPageContent({ params }: PollPageProps) {
   const cookieStore = await cookies();
 
   const pollDetails = await pollService.getById(pollId, {
+    cache: 'force-cache',
     headers: { Cookie: cookieStore.toString() },
   });
 

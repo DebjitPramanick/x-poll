@@ -4,8 +4,8 @@ import type { UserRepository } from '../repositories';
 export class UserService {
   constructor(private readonly repository: UserRepository) {}
 
-  async getCurrentUser(cookies?: string): Promise<User | null> {
-    return this.repository.getCurrentUser(cookies);
+  async getCurrentUser(options?: RequestInit): Promise<User> {
+    return this.repository.getCurrentUser(options);
   }
 
   async signUp(user: UserSignUp): Promise<User> {
@@ -20,7 +20,7 @@ export class UserService {
     return this.repository.logOut();
   }
 
-  async getUserById(userId: string): Promise<User | null> {
-    return this.repository.getById(userId);
+  async getUserById(userId: string, options?: RequestInit): Promise<User> {
+    return this.repository.getById(userId, options);
   }
 }

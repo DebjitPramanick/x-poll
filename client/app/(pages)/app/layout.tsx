@@ -2,11 +2,7 @@ import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { AppShell, PageLoader } from '@/components/layout';
-import { type User } from '@/features/users';
-import { apiFetch } from '@/lib/api';
-import { APIResponse } from '@/types';
-
-const API_URL = process.env.API_URL;
+import { userService, type User } from '@/features/users';
 
 async function AuthenticatedApp({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
@@ -14,18 +10,11 @@ async function AuthenticatedApp({ children }: { children: React.ReactNode }) {
   let currentUser: User;
 
   try {
-    const response: APIResponse<User> = await apiFetch(`${API_URL}/auth/me`, {
-      method: 'GET',
+    currentUser = await userService.getCurrentUser({
       headers: {
         Cookie: cookieStore.toString(),
       },
     });
-
-    if (response.error) {
-      redirect('/login');
-    }
-
-    currentUser = response.data;
   } catch {
     redirect('/login');
   }

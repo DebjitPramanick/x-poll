@@ -7,13 +7,13 @@ export async function apiFetch<T>(
   const url = getApiUrl(initialUrl);
 
   const response = await fetch(url, {
+    cache: 'no-store',
     ...options,
     body: transformRequestBody(options?.body),
     headers: {
       'Content-Type': 'application/json',
       ...options?.headers,
     },
-    cache: 'no-store',
   });
 
   const result: APIResponse<T> = await response.json();

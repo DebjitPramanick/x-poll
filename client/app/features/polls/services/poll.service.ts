@@ -12,16 +12,16 @@ import { CursorPage, OffsetPage } from '@/types';
 export class PollService {
   constructor(private readonly repository: PollRepository) {}
 
-  async getAll(): Promise<Poll[]> {
-    return this.repository.getAll();
+  async getAll(options?: RequestInit): Promise<Poll[]> {
+    return this.repository.getAll(options);
   }
 
-  async getActivePolls(): Promise<CursorPage<Poll>> {
-    return this.repository.getActivePolls();
+  async getActivePolls(options?: RequestInit): Promise<CursorPage<Poll>> {
+    return this.repository.getActivePolls(options);
   }
 
-  async getMyPolls(): Promise<OffsetPage<Poll>> {
-    return this.repository.getMyPolls();
+  async getMyPolls(options?: RequestInit): Promise<OffsetPage<Poll>> {
+    return this.repository.getMyPolls(options);
   }
 
   async getById(id: string, options?: RequestInit): Promise<Poll> {
@@ -44,8 +44,11 @@ export class PollService {
     return this.repository.submitVote(payload);
   }
 
-  async getVotesForPoll(poll_id: string): Promise<CursorPage<PollVote>> {
-    return this.repository.getVotesForPoll(poll_id);
+  async getVotesForPoll(
+    poll_id: string,
+    options?: RequestInit,
+  ): Promise<CursorPage<PollVote>> {
+    return this.repository.getVotesForPoll(poll_id, options);
   }
 
   async getPollOptions(id: string): Promise<PollOption[] | null> {

@@ -5,9 +5,9 @@ export interface UserRepository {
 
   signUp(user: UserSignUp): Promise<User>;
 
-  getCurrentUser(cookies?: string): Promise<User | null>;
+  getCurrentUser(options?: RequestInit): Promise<User>;
 
   logOut(): Promise<void>;
 
-  getById(userId: string): Promise<User | null>;
+  getById(userId: string, options?: RequestInit): Promise<User>;
 }
