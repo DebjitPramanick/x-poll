@@ -1,5 +1,3 @@
-export * from './db-seed.service';
-
 import { APIAdminRepository } from '../repositories';
 import { AdminService } from './admin.service';
 

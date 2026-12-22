@@ -113,10 +113,8 @@ const CreatePollForm = () => {
       return;
     }
 
-    const newPoll: PollCreate = { ...data, ownerId: currentUser?.id || 'ABC' };
-
     try {
-      await dispatch(createPoll(newPoll)).unwrap();
+      await dispatch(createPoll(data)).unwrap();
       toast.success('Poll created successfully.');
       router.push('/app');
     } catch (error) {

@@ -14,12 +14,7 @@ export function DataSeedPage() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <PollSeedCard
-          onValidated={(data) => {
-            // Connect your seed mutation/API here.
-            console.log(data);
-          }}
-        />
+        <PollSeedCard />
 
         {/* <SeedCard
           title="Future seed operation"
