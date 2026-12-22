@@ -71,8 +71,6 @@ def get_auth_context(request: Request, db: db_dependency) -> AuthContext:
 
         user = db.scalar(select(User).where(User.id == user_id))
 
-        print(user.polls)
-
         if not user:
             raise AppException(
                 code=ErrorCode.RESOURCE_NOT_FOUND, message="User not found"

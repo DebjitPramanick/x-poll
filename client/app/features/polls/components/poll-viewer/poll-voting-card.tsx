@@ -18,9 +18,7 @@ type PollVotingCardProps = {
 };
 
 export function PollVotingCard({ onSubmitVote }: PollVotingCardProps) {
-  const { poll, options, voteSelections, submittedVote } = useSelector(
-    (state: RootState) => state.poll.currentPoll!,
-  );
+  const poll = useSelector((state: RootState) => state.poll.currentPoll!);
 
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -82,16 +80,17 @@ export function PollVotingCard({ onSubmitVote }: PollVotingCardProps) {
     }
   };
 
-  useEffect(() => {
-    if (voteSelections.length && submittedVote) {
-      const selectionIds = voteSelections
-        .filter((selection) => selection.voteId === submittedVote.id)
-        .map((selection) => selection.optionId);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSelectedOptionIds(selectionIds);
-      setHasSubmitted(true);
-    }
-  }, [submittedVote, voteSelections]);
+  // TODO: Revisit this when REST API will return submitted vote details
+  // useEffect(() => {
+  //   if (voteSelections.length && submittedVote) {
+  //     const selectionIds = voteSelections
+  //       .filter((selection) => selection.voteId === submittedVote.id)
+  //       .map((selection) => selection.optionId);
+  //     // eslint-disable-next-line react-hooks/set-state-in-effect
+  //     setSelectedOptionIds(selectionIds);
+  //     setHasSubmitted(true);
+  //   }
+  // }, [submittedVote, voteSelections]);
 
   const showResults = useMemo(() => {
     const showResultsBeforeEnd = poll.settings.showResultsBeforeEnd;
@@ -113,7 +112,7 @@ export function PollVotingCard({ onSubmitVote }: PollVotingCardProps) {
         ) : (
           <>
             <div className="space-y-3">
-              {options.map((option) => (
+              {poll.options.map((option) => (
                 <PollOptionItem
                   key={option.id}
                   text={option.text}

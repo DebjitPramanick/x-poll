@@ -1,6 +1,10 @@
 import type { CreatePollFormValues } from '../schemas/poll.schema';
-import type { Poll, PollStatusType } from '../types';
-import { PollPublicationStatus, PollStatus } from '../constants';
+import type { Poll, PollStatusType, PollVisibilityType } from '../types';
+import {
+  PollPublicationStatus,
+  PollStatus,
+  PollVisibility,
+} from '../constants';
 
 export const getDefaultPollSettings = () => ({
   allowMultipleSelections: false,
@@ -34,9 +38,9 @@ export const getVisibilityDescription = (
   visibility: CreatePollFormValues['visibility'],
 ) => {
   const descriptions = {
-    public: 'Anyone can discover and view this poll.',
-    unlisted: 'Only people with the poll link can access it.',
-    private: 'Restrict access to authorized users.',
+    [PollVisibility.PUBLIC]: 'Anyone can discover and view this poll.',
+    [PollVisibility.UNLISTED]: 'Only people with the poll link can access it.',
+    [PollVisibility.PRIVATE]: 'Restrict access to authorized users.',
   };
 
   return descriptions[visibility];

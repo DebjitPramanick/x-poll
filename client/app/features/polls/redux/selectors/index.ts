@@ -1,10 +1,10 @@
 import { createSelector } from '@reduxjs/toolkit';
-import { CombinedPollDetails, PollVote, PollVoteSelection } from '../../types';
+import { Poll, PollVote, PollVoteSelection } from '../../types';
 import { RootState } from '@/redux';
 
 export const selectStats = createSelector(
   [(state: RootState) => state.poll.currentPoll],
-  (currentPoll: CombinedPollDetails | null) => {
+  (currentPoll: Poll | null) => {
     if (!currentPoll) {
       return {
         totalVotes: 0,
@@ -13,7 +13,7 @@ export const selectStats = createSelector(
       };
     }
 
-    const { votes, voteSelections } = currentPoll;
+    const { votes } = currentPoll;
     const votesMap = votes.reduce(
       (prev: Record<string, PollVote>, cur: PollVote) => {
         prev[cur.id] = cur;
@@ -21,6 +21,11 @@ export const selectStats = createSelector(
       },
       {},
     );
+
+    const voteSelections = votes.reduce((prev, vote) => {
+      prev.push(...vote.selections);
+      return prev;
+    }, [] as PollVoteSelection[]);
 
     const optionIdToVotes = voteSelections.reduce(
       (prev: Record<string, PollVote[]>, cur: PollVoteSelection) => {

@@ -1,22 +1,25 @@
-import type { Poll, PollOption, PollVote, PollVoteSelection } from './data';
+import type { Poll, PollOption } from './data';
 
 export interface PollState {
   polls: Poll[];
   activePolls: Poll[];
-  currentPoll: CombinedPollDetails | null;
+  myPolls: Poll[];
+  currentPoll: Poll | null;
 
   pollsLoading: boolean;
   activePollsLoading: boolean;
   currentPollLoading: boolean;
+  myPollsLoading: boolean;
 
   pollsError: string | null;
   currentPollError: string | null;
   activePollsError: string | null;
+  myPollsError: string | null;
 }
 
 export type PollCreate = Omit<
   Poll,
-  'id' | 'createdAt' | 'updatedAt' | 'deletedAt'
+  'id' | 'createdAt' | 'updatedAt' | 'owner' | 'votes'
 > & {
   options: Pick<PollOption, 'text' | 'position'>[];
 };
@@ -24,12 +27,4 @@ export type PollCreate = Omit<
 export interface SubmitVotePayload {
   pollId: string;
   optionIds: string[];
-}
-
-export interface CombinedPollDetails {
-  poll: Poll;
-  options: PollOption[];
-  votes: PollVote[];
-  voteSelections: PollVoteSelection[];
-  submittedVote?: PollVote;
 }

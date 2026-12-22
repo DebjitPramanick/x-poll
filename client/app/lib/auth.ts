@@ -34,8 +34,6 @@ export async function getUserFromRequest(
     return { user: response.data, cookies: [] };
   }
 
-  console.log('Auth me response', response.error);
-
   if (response.error.statusCode === 401) {
     const refreshResponse = await fetch(`${API_URL}/auth/refresh`, {
       method: 'POST',
@@ -48,8 +46,6 @@ export async function getUserFromRequest(
     const refreshResult = transformKeysToCamelCase(
       (await refreshResponse.json()) as APIResponse<User>,
     ) as APIResponse<User>;
-
-    console.log('Refresh response', refreshResult.error);
 
     if (!refreshResult.error) {
       return {

@@ -18,8 +18,6 @@ export async function apiFetch<T>(
     cache: 'no-store',
   });
 
-  console.log(response);
-
   const result: APIResponse<T> = await response.json();
 
   return transformKeysToCamelCase(result) as APIResponse<T>;

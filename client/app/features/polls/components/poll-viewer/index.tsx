@@ -34,9 +34,7 @@ const CHART_COLORS = [
 ];
 
 export function PollDetails({ onSubmitVote }: PollDetailsProps) {
-  const { poll, options, submittedVote } = useSelector(
-    (state: RootState) => state.poll.currentPoll!,
-  );
+  const poll = useSelector((state: RootState) => state.poll.currentPoll!);
   const { totalVotes, optionIdToVotes } = useSelector(selectStats);
 
   const { pollStatus, statusBadgeConfig } = useMemo(() => {
@@ -47,11 +45,13 @@ export function PollDetails({ onSubmitVote }: PollDetailsProps) {
     };
   }, [poll]);
 
+  const submittedVote = {}; // TODO: Revisit this logic
+
   const canSeeResults =
     (poll.settings.showResultsBeforeEnd && !!submittedVote) ||
     pollStatus === PollStatus.ENDED;
 
-  const resultItems = options.map((option, index) => ({
+  const resultItems = poll.options.map((option, index) => ({
     id: option.id,
     text: option.text,
     count: optionIdToVotes[option.id]?.length ?? 0,

@@ -14,10 +14,21 @@ export const fetchActivePolls = createAsyncThunk(
   },
 );
 
+export const fetchMyPolls = createAsyncThunk('poll/fetchMyPolls', async () => {
+  return pollService.getMyPolls();
+});
+
 export const createPoll = createAsyncThunk(
   'poll/createPoll',
   async (poll: PollCreate) => {
     return pollService.createPoll(poll);
+  },
+);
+
+export const fetchPollDetails = createAsyncThunk(
+  'poll/fetchPollDetails',
+  async (pollId: string) => {
+    return pollService.getPollById(pollId);
   },
 );
 
@@ -33,12 +44,5 @@ export const deletePollAsync = createAsyncThunk(
   async (id: string) => {
     await pollService.deletePoll(id);
     return id;
-  },
-);
-
-export const fetchPollDetails = createAsyncThunk(
-  'poll/fetchPollDetails',
-  async (pollId: string) => {
-    return pollService.getPollDetails(pollId);
   },
 );

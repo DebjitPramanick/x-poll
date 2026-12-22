@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy import select
 
+from ...core.exceptions.exceptions import AppException, ErrorCode
+
 from ...utils.date import get_now
 
 from .models import Poll, PollOption
@@ -9,7 +11,7 @@ from ...dependencies.auth import auth_dependency, require_roles
 from ...features.users.enums import UserRole
 from ...schemas.auth import AuthContext
 
-from .schemas import PollCreate, PollResponse, PollUpdate
+from .schemas import PollCreate, PollResponse, PollUpdate, PollWithOptionsResponse
 from ...core.database import db_dependency
 from ...schemas.http import APIResponse
 
@@ -29,7 +31,40 @@ def get_active_polls(
     active_polls = db.scalars(
         select(Poll).where(Poll.start_date <= now, Poll.end_date >= now)
     ).all()
-    return APIResponse(data=active_polls, message="")
+    return APIResponse(data=active_polls)
+
+
+@router.get(
+    "/polls/my-polls",
+    response_model=APIResponse[list[PollResponse]],
+    status_code=status.HTTP_200_OK,
+)
+def get_active_polls(
+    db: db_dependency,
+    context: auth_dependency,
+):
+    current_user = context.user
+    my_polls = db.scalars(select(Poll).where(Poll.owner_id == current_user.id)).all()
+    return APIResponse(data=my_polls)
+
+
+@router.get(
+    "/polls/{poll_id}",
+    response_model=APIResponse[PollWithOptionsResponse],
+    status_code=status.HTTP_200_OK,
+)
+def get_poll_by_id(
+    poll_id: str,
+    db: db_dependency,
+    context: auth_dependency,
+):
+    poll_details = db.scalars(select(Poll).where(Poll.id == poll_id)).first()
+    if not poll_details:
+        raise AppException(code=ErrorCode.RESOURCE_NOT_FOUND, message="Poll not found.")
+
+    return APIResponse(
+        data=PollWithOptionsResponse.model_validate(poll_details), message=""
+    )
 
 
 @router.post(
@@ -60,6 +95,18 @@ def create_poll(
     return APIResponse[PollResponse](
         data=poll_response,
         message="Poll created successfully.",
+    )
+
+
+@router.post(
+    "/polls/submit-vote",
+    response_model=APIResponse[PollResponse],
+    status_code=status.HTTP_201_CREATED,
+)
+def submit_vote(payload: PollCreate, db: db_dependency, context: auth_dependency):
+    current_user = context.user
+    return APIResponse[PollResponse](
+        message="Vote submitted successfully.",
     )
 
 

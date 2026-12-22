@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, model_validator
 
+from ...features.users.schemas import UserResponse
+
 from .enums import (
     PollChoiceEnum,
     PollPublicationStatusEnum,
@@ -36,6 +38,40 @@ class PollOptionResponse(PollOptionBase):
     model_config = ConfigDict(from_attributes=True)
 
 
+class PollVoteSelectionBase(BaseModel):
+    vote_id: StrictStr
+    option_id: StrictStr
+
+
+class PollVoteSelectionCreate(PollVoteSelectionBase):
+    pass
+
+
+class PollVoteSelectionResponse(PollVoteSelectionBase):
+    id: StrictStr
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PollVoteBase(BaseModel):
+    poll_id: StrictStr
+    voter_id: StrictStr | None = None
+    voter_key: StrictStr = Field(min_length=10, max_length=512)
+
+
+class PollVoteCreate(PollVoteBase):
+    pass
+
+
+class PollVoteResponse(PollVoteBase):
+    id: StrictStr
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class PollInputBase(BaseModel):
     title: StrictStr = Field(min_length=5, max_length=150)
     description: StrictStr | None = Field(default=None, max_length=500)
@@ -53,10 +89,16 @@ class PollBase(PollInputBase):
 
 class PollResponse(PollBase):
     id: StrictStr
+    owner: UserResponse
+    votes: list[PollVoteResponse] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class PollWithOptionsResponse(PollResponse):
+    options: list[PollOptionResponse]
 
 
 class PollCreate(PollInputBase):
@@ -145,37 +187,3 @@ class PollUpdate(BaseModel):
                 )
 
         return self
-
-
-class PollVoteBase(BaseModel):
-    poll_id: StrictStr
-    voter_id: StrictStr | None = None
-    voter_key: StrictStr = Field(min_length=10, max_length=512)
-
-
-class PollVoteCreate(PollVoteBase):
-    pass
-
-
-class PollVoteResponse(PollVoteBase):
-    id: StrictStr
-    created_at: datetime
-    updated_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class PollVoteSelectionBase(BaseModel):
-    vote_id: StrictStr
-    option_id: StrictStr
-
-
-class PollVoteSelectionCreate(PollVoteSelectionBase):
-    pass
-
-
-class PollVoteSelectionResponse(PollVoteSelectionBase):
-    id: StrictStr
-    created_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)

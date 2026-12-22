@@ -32,11 +32,13 @@ import {
 import { type AppDispatch, type RootState } from '@/redux';
 import { PollCard, type ViewMode } from '@/features/polls/components';
 import { PageHeader } from '@/components/layout';
-import { fetchPolls } from '@/features/polls';
+import { fetchMyPolls } from '@/features/polls';
 import { StatCard } from './components/stat-card';
 import { getPollStatus } from '@/features/polls/utils';
 
 type DateFilter = 'all' | 'last_7_days' | 'last_30_days' | 'this_year';
+
+// TODO: Revisit this page to implement proper loading and error states
 
 const dateFilterOptions: {
   label: string;
@@ -74,14 +76,8 @@ function isWithinDateFilter(date: string, filter: DateFilter): boolean {
 }
 
 export default function MyPollsPage() {
-  const polls = useSelector((state: RootState) => state.poll.polls);
-  const currentUser = useSelector((state: RootState) => state.user.currentUser);
+  const myPolls = useSelector((state: RootState) => state.poll.myPolls);
   const dispatch = useDispatch<AppDispatch>();
-  const ownerId = currentUser?.id ?? 'ABC';
-  const myPolls = useMemo(
-    () => polls.filter((poll) => poll.ownerId === ownerId),
-    [polls, ownerId],
-  );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
@@ -119,7 +115,7 @@ export default function MyPollsPage() {
   }, [myPolls, searchQuery, dateFilter]);
 
   useEffect(() => {
-    dispatch(fetchPolls());
+    dispatch(fetchMyPolls());
   }, [dispatch]);
 
   const selectedDateLabel =

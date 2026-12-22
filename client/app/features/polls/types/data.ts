@@ -1,3 +1,4 @@
+import { User } from '@/features/users';
 import {
   PollLifecycleStatus,
   PollPublicationStatus,
@@ -25,9 +26,11 @@ export interface Poll {
   startDate: string;
   endDate: string;
   settings: PollSettings;
+  owner: User;
+  votes: PollVote[];
+  options: PollOption[];
   createdAt: string;
   updatedAt?: string;
-  deletedAt?: string;
 }
 
 export interface PollSettings {
@@ -54,6 +57,7 @@ export interface PollVote {
   voterId?: string;
   // Opaque identifier used to enforce one submission per voter.
   voterKey: string;
+  selections: PollVoteSelection[];
   createdAt: string;
   updatedAt: string;
 }

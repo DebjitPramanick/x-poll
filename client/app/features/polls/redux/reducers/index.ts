@@ -4,6 +4,7 @@ import {
   createPoll,
   deletePollAsync,
   fetchActivePolls,
+  fetchMyPolls,
   fetchPollDetails,
   fetchPolls,
 } from '../thunks';
@@ -12,14 +13,17 @@ const initialState: PollState = {
   polls: [],
   currentPoll: null,
   activePolls: [],
+  myPolls: [],
 
   pollsLoading: false,
   currentPollLoading: false,
   activePollsLoading: false,
+  myPollsLoading: false,
 
   pollsError: null,
   currentPollError: null,
   activePollsError: null,
+  myPollsError: null,
 };
 
 const pollSlice = createSlice({
@@ -56,6 +60,18 @@ const pollSlice = createSlice({
       .addCase(fetchActivePolls.rejected, (state, action) => {
         state.activePollsLoading = false;
         state.activePollsError = action.error.message ?? 'Failed to load polls';
+      })
+      .addCase(fetchMyPolls.pending, (state) => {
+        state.myPollsLoading = true;
+        state.myPollsError = null;
+      })
+      .addCase(fetchMyPolls.fulfilled, (state, action) => {
+        state.myPollsLoading = false;
+        state.myPolls = action.payload;
+      })
+      .addCase(fetchMyPolls.rejected, (state, action) => {
+        state.myPollsLoading = false;
+        state.myPollsError = action.error.message ?? 'Failed to load polls';
       })
       .addCase(fetchPollDetails.pending, (state) => {
         state.currentPollLoading = true;

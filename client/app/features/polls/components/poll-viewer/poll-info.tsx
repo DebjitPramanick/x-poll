@@ -9,9 +9,7 @@ import { getPollStatus, getVotingStatusBadgeConfig } from '../../utils';
 import { getTimeRemaining } from '@/lib/date';
 
 export const PollInfo = () => {
-  const { poll, options } = useSelector(
-    (state: RootState) => state.poll.currentPoll!,
-  );
+  const poll = useSelector((state: RootState) => state.poll.currentPoll!);
 
   const pollStatus = getPollStatus(poll);
   const timeLeftInSeconds = useCountDown({
@@ -35,7 +33,7 @@ export const PollInfo = () => {
           <Muted className="leading-6">
             {poll.type === PollChoices.SINGLE_CHOICE
               ? 'Select one option that best represents your opinion.'
-              : `Choose up to ${poll.settings.maxSelections ?? options.length} options that best represent your opinion.`}
+              : `Choose up to ${poll.settings.maxSelections ?? poll.options.length} options that best represent your opinion.`}
           </Muted>
         </section>
 

@@ -11,7 +11,6 @@ from pydantic import (
     StrictStr,
 )
 
-from ...features.polls.schemas import PollResponse
 from .enums import UserRole
 
 
@@ -28,7 +27,6 @@ class UserResponse(UserBase):
     id: StrictStr
     role: UserRole
     avatar_url: HttpUrl
-    polls: list[PollResponse] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 
