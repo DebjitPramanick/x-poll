@@ -57,3 +57,28 @@ export const getRandomIntInclusive = (min: number, max: number) => {
 export const randomID = () => {
   return crypto.randomUUID();
 };
+
+export type DebouncedFunction<Args extends unknown[]> = ((
+  ...args: Args
+) => void) & {
+  cancel: () => void;
+};
+
+export function debounce<Args extends unknown[]>(
+  callback: (...args: Args) => void,
+  delayMs: number,
+): DebouncedFunction<Args> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+
+  const debounced = ((...args: Args) => {
+    if (timeout !== undefined) clearTimeout(timeout);
+    timeout = setTimeout(() => callback(...args), delayMs);
+  }) as DebouncedFunction<Args>;
+
+  debounced.cancel = () => {
+    if (timeout !== undefined) clearTimeout(timeout);
+    timeout = undefined;
+  };
+
+  return debounced;
+}

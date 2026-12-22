@@ -46,6 +46,23 @@ export class APIUserRepository implements UserRepository {
     return response.data;
   }
 
+  async searchUsers(query: string, options?: RequestInit): Promise<User[]> {
+    const params = new URLSearchParams({ query });
+    const response = await apiFetch<User[]>(
+      `/users/search?${params.toString()}`,
+      {
+        method: 'GET',
+        ...options,
+      },
+    );
+
+    if (response.error) {
+      throw new HTTPError(response.error);
+    }
+
+    return response.data;
+  }
+
   async logOut(): Promise<void> {
     const response = await apiFetch<User>('/auth/logout', {
       method: 'POST',

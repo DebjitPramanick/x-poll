@@ -8,6 +8,10 @@ export class UserService {
     return this.repository.getCurrentUser(options);
   }
 
+  async searchUsers(query: string, options?: RequestInit): Promise<User[]> {
+    return this.repository.searchUsers(query, options);
+  }
+
   async signUp(user: UserSignUp): Promise<User> {
     return this.repository.signUp(user);
   }

@@ -156,6 +156,12 @@ class UserService:
     def get_users(self) -> list[User]:
         return self.repository.list_users()
 
+    def search_users(self, query: str) -> list[User]:
+        normalized_query = query.strip()
+        if not normalized_query:
+            return []
+        return self.repository.search_users(normalized_query)
+
     def update_role(self, user_id: str, payload: UserRoleUpdate) -> User:
         with self.db.begin():
             user = self.repository.get_by_id(user_id)

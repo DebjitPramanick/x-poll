@@ -1,3 +1,8 @@
+import { SeedPollsPayload } from '../types';
+
 export interface AdminRepository {
-  createSeedPolls(options?: RequestInit): Promise<void>;
+  createSeedPolls(
+    payload: SeedPollsPayload,
+    options?: RequestInit,
+  ): Promise<void>;
 }

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, Query, Request, Response, status
 
 from ...core.database import db_dependency
 from ...core.exceptions.exceptions import AppException, ErrorCode
@@ -82,6 +82,18 @@ def refresh_tokens(request: Request, response: Response, db: db_dependency):
         data=result.user,
         message="Tokens refreshed successfully.",
     )
+
+
+@router.get(
+    "/users/search",
+    response_model=APIResponse[list[UserResponse]],
+    status_code=status.HTTP_200_OK,
+)
+def search_users(
+    db: db_dependency,
+    query: str = Query(default="", min_length=0, max_length=60),
+):
+    return APIResponse(data=UserService(db).search_users(query))
 
 
 @router.get(

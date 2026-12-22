@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from .models import User, UserSession
@@ -41,6 +41,24 @@ class UserRepository:
 
     def list_users(self) -> list[User]:
         return list(self.db.scalars(select(User)).all())
+
+    def search_users(self, query: str) -> list[User]:
+        escaped_query = (
+            query.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        )
+        pattern = f"%{escaped_query}%"
+        statement = (
+            select(User)
+            .where(
+                or_(
+                    User.name.ilike(pattern, escape="\\"),
+                    User.email.ilike(pattern, escape="\\"),
+                )
+            )
+            .order_by(User.name, User.id)
+            .limit(10)
+        )
+        return list(self.db.scalars(statement).all())
 
     def flush(self) -> None:
         self.db.flush()

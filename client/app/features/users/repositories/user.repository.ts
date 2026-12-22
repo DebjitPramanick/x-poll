@@ -7,6 +7,8 @@ export interface UserRepository {
 
   getCurrentUser(options?: RequestInit): Promise<User>;
 
+  searchUsers(query: string, options?: RequestInit): Promise<User[]>;
+
   logOut(): Promise<void>;
 
   getById(userId: string, options?: RequestInit): Promise<User>;

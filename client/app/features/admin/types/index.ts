@@ -1,25 +1,6 @@
-export type SeedStep =
-  | 'idle'
-  | 'users'
-  | 'polls'
-  | 'options'
-  | 'votes'
-  | 'selections'
-  | 'complete'
-  | 'error';
+import { PollCreate } from '@/features/polls';
 
-export interface SeedProgress {
-  step: SeedStep;
-  message: string;
-  completed: number;
-  total: number;
-}
-
-export interface DatabaseStats {
-  users: number;
-  polls: number;
-  options: number;
-  votes: number;
-  selections: number;
-  hasDemoData: boolean;
+export interface SeedPollsPayload {
+  userId: string;
+  seedPolls: PollCreate[];
 }
