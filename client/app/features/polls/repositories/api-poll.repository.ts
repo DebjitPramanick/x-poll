@@ -7,16 +7,17 @@ import { HTTPError } from '@/lib/errors';
 import { APIResponse, CursorPage, OffsetPage } from '@/types';
 
 export class APIPollRepository implements PollRepository {
-  async getAll(): Promise<Poll[]> {
+  async getAll(options?: RequestInit): Promise<Poll[]> {
     // TODO: Implement this
     return [];
   }
 
-  async getActivePolls(): Promise<CursorPage<Poll>> {
+  async getActivePolls(options?: RequestInit): Promise<CursorPage<Poll>> {
     const response: APIResponse<CursorPage<Poll>> = await apiFetch(
       '/polls/active',
       {
         method: 'GET',
+        ...options,
       },
     );
 
@@ -27,11 +28,12 @@ export class APIPollRepository implements PollRepository {
     return response.data;
   }
 
-  async getMyPolls(): Promise<OffsetPage<Poll>> {
+  async getMyPolls(options?: RequestInit): Promise<OffsetPage<Poll>> {
     const response: APIResponse<OffsetPage<Poll>> = await apiFetch(
       '/polls/my-polls',
       {
         method: 'GET',
+        ...options,
       },
     );
 
@@ -42,9 +44,10 @@ export class APIPollRepository implements PollRepository {
     return response.data;
   }
 
-  async getById(id: string): Promise<Poll> {
+  async getById(id: string, options?: RequestInit): Promise<Poll> {
     const response: APIResponse<Poll> = await apiFetch(`/polls/${id}`, {
       method: 'GET',
+      ...options,
     });
 
     if (response.error) {
@@ -110,11 +113,15 @@ export class APIPollRepository implements PollRepository {
     return response.data;
   }
 
-  async getVotesForPoll(pollId: string): Promise<CursorPage<PollVote>> {
+  async getVotesForPoll(
+    pollId: string,
+    options?: RequestInit,
+  ): Promise<CursorPage<PollVote>> {
     const response: APIResponse<CursorPage<PollVote>> = await apiFetch(
       `/polls/${pollId}/votes`,
       {
         method: 'GET',
+        ...options,
       },
     );
 

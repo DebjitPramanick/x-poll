@@ -1,16 +1,17 @@
-import { H2, H3, Muted, P } from '@/components/typography';
+import { H2, H3, Muted } from '@/components/typography';
 import { Badge, Card, CardContent } from '@/components/ui';
 import { useCountDown } from '@/hooks';
-import { RootState } from '@/redux';
 import { CalendarClock, CircleHelp, Hourglass } from 'lucide-react';
-import { useSelector } from 'react-redux';
 import { PollChoices, PollStatus } from '../../constants';
 import { getPollStatus, getVotingStatusBadgeConfig } from '../../utils';
 import { getTimeRemaining } from '@/lib/date';
+import { Poll } from '../../types';
 
-export const PollInfo = () => {
-  const poll = useSelector((state: RootState) => state.poll.currentPoll!);
+interface PollInfoProps {
+  poll: Poll;
+}
 
+export const PollInfo = ({ poll }: PollInfoProps) => {
   const pollStatus = getPollStatus(poll);
   const timeLeftInSeconds = useCountDown({
     deadline: new Date(poll.endDate),

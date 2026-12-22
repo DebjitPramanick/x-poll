@@ -1,18 +1,15 @@
 'use client';
 
 import {
-  fetchPollDetails,
   Poll,
   PollDetails,
   pollService,
+  PollVote,
   type SubmitVotePayload,
 } from '@/features/polls';
 import { getErrorMsg } from '@/lib/generic';
 import { toast } from 'sonner';
-import { Muted } from '@/components/typography';
-import { useDispatch, useSelector } from 'react-redux';
-import { useEffect } from 'react';
-import { AppDispatch, RootState } from '@/redux';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/layout';
 import { Button } from '@/components/ui';
 import { Share2 } from 'lucide-react';
@@ -24,13 +21,12 @@ interface PollDetailsPageProps {
 export default function PollDetailsPage({
   poll: currentPoll,
 }: PollDetailsPageProps) {
-  const {} = useSelector((state: RootState) => state.poll);
-
-  const dispatch = useDispatch<AppDispatch>();
+  const [votes, setVotes] = useState<PollVote[]>([]);
 
   const handleSubmitVote = async (payload: SubmitVotePayload) => {
     try {
       await pollService.submitVote(payload);
+      await fetchVotesForPoll();
       // await getPollDetails();
     } catch (error) {
       const msg = getErrorMsg(
@@ -41,11 +37,12 @@ export default function PollDetailsPage({
     }
   };
 
-  const getPollDetails = async () => {
+  const fetchVotesForPoll = async () => {
     try {
-      // await dispatch(fetchPollDetails(pollId));
+      const response = await pollService.getVotesForPoll(currentPoll.id);
+      setVotes(response.items);
     } catch (error) {
-      const msg = getErrorMsg(error, 'Failed to load poll details.');
+      const msg = getErrorMsg(error, 'Failed to load votes for poll.');
       toast.error(msg);
     }
   };
@@ -66,7 +63,7 @@ export default function PollDetailsPage({
   };
 
   useEffect(() => {
-    getPollDetails();
+    fetchVotesForPoll();
   }, []);
 
   return (
@@ -81,7 +78,12 @@ export default function PollDetailsPage({
           </Button>
         }
       />
-      <PollDetails onSubmitVote={handleSubmitVote} />;
+      <PollDetails
+        poll={currentPoll}
+        votes={votes}
+        onSubmitVote={handleSubmitVote}
+      />
+      ;
     </>
   );
 }

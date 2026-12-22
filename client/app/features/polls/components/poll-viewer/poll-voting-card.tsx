@@ -1,25 +1,22 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CheckCircle2, Loader2, LockKeyhole, Vote } from 'lucide-react';
 import { PollOptionItem } from './poll-option-item';
 import { PollResults } from './poll-results';
 import { Button, Card, CardContent } from '@/components/ui';
 import { H3, Muted } from '@/components/typography';
-import { SubmitVotePayload } from '../../types';
+import { Poll, SubmitVotePayload } from '../../types';
 import { getPollStatus } from '../../utils';
 import { getErrorMsg } from '@/lib/generic';
 import { PollChoices, PollStatus } from '../../constants';
-import { useSelector } from 'react-redux';
-import { RootState } from '@/redux';
 
 type PollVotingCardProps = {
+  poll: Poll;
   onSubmitVote: (payload: SubmitVotePayload) => Promise<void>;
 };
 
-export function PollVotingCard({ onSubmitVote }: PollVotingCardProps) {
-  const poll = useSelector((state: RootState) => state.poll.currentPoll!);
-
+export function PollVotingCard({ poll, onSubmitVote }: PollVotingCardProps) {
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
@@ -106,6 +103,7 @@ export function PollVotingCard({ onSubmitVote }: PollVotingCardProps) {
         {showResults ? (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
             <PollResults
+              poll={poll}
               selectedOptionIds={hasSubmitted ? selectedOptionIds : []}
             />
           </div>

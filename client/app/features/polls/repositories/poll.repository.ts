@@ -2,13 +2,13 @@ import { CursorPage, OffsetPage } from '@/types';
 import type { Poll, PollCreate, PollVote } from '../types';
 
 export interface PollRepository {
-  getAll(): Promise<Poll[]>;
+  getAll(options?: RequestInit): Promise<Poll[]>;
 
-  getActivePolls(): Promise<CursorPage<Poll>>;
+  getActivePolls(options?: RequestInit): Promise<CursorPage<Poll>>;
 
-  getMyPolls(): Promise<OffsetPage<Poll>>;
+  getMyPolls(options?: RequestInit): Promise<OffsetPage<Poll>>;
 
-  getById(pollId: string): Promise<Poll>;
+  getById(pollId: string, options?: RequestInit): Promise<Poll>;
 
   create(poll: PollCreate): Promise<Poll>;
 
@@ -26,5 +26,8 @@ export interface PollRepository {
     voterId?: string;
   }): Promise<PollVote>;
 
-  getVotesForPoll(pollId: string): Promise<CursorPage<PollVote>>;
+  getVotesForPoll(
+    pollId: string,
+    options?: RequestInit,
+  ): Promise<CursorPage<PollVote>>;
 }

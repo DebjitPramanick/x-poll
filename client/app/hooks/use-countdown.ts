@@ -6,10 +6,11 @@ interface CountDownProps {
   start?: boolean;
 }
 
+// TODO: Revisit this later, there is a glitch of countdown timer
 export const useCountDown = ({ deadline, start = true }: CountDownProps) => {
-  const [timeLeftInSec, setTimeLeftInSec] = useState(() =>
-    Math.max(0, getDiffInSeconds(deadline)),
-  );
+  // Keep the first render identical on the server and client. The real
+  // countdown is calculated after hydration in the effect below.
+  const [timeLeftInSec, setTimeLeftInSec] = useState(0);
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -31,8 +32,9 @@ export const useCountDown = ({ deadline, start = true }: CountDownProps) => {
       }
     };
 
+    updateCountdown();
+
     if (start) {
-      updateCountdown();
       intervalRef.current = setInterval(updateCountdown, 1000);
     }
 

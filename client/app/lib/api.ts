@@ -1,7 +1,5 @@
 import type { APIResponse } from '@/types';
 
-// const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 export async function apiFetch<T>(
   initialUrl: string,
   options?: RequestInit,
@@ -78,6 +76,14 @@ function getApiUrl(url: string) {
     new URL(url);
     return url;
   } catch {
-    return `/api/${url.startsWith('/') ? url.slice(1) : url}`;
+    const path = url.startsWith('/') ? url.slice(1) : url;
+    const apiBaseUrl =
+      typeof window === 'undefined' ? process.env.API_URL : undefined;
+
+    if (apiBaseUrl) {
+      return `${apiBaseUrl.replace(/\/$/, '')}/${path}`;
+    }
+
+    return `/api/${path}`;
   }
 }

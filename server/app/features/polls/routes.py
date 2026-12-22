@@ -63,13 +63,11 @@ def get_active_polls(
 def get_poll_by_id(
     poll_id: str,
     db: db_dependency,
-    context: auth_dependency,
+    _: auth_dependency,
 ):
     poll_details = PollService(db).get_poll(poll_id)
 
-    return APIResponse(
-        data=PollWithOptionsResponse.model_validate(poll_details), message=""
-    )
+    return APIResponse(data=PollWithOptionsResponse.model_validate(poll_details))
 
 
 @router.post(
@@ -143,7 +141,7 @@ def submit_vote(
     status_code=status.HTTP_200_OK,
 )
 def get_votes_for_poll(
-    poll_id: str, db: db_dependency, _: auth_dependency, pagination: offset_pagination
+    poll_id: str, db: db_dependency, _: auth_dependency, pagination: cursor_pagination
 ):
     votes = PollService(db).get_votes_for_poll(poll_id, pagination)
-    return APIResponse(data=votes, message="")
+    return APIResponse(data=votes)

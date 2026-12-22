@@ -2,17 +2,19 @@ import { Check, Circle } from 'lucide-react';
 import { Muted } from '@/components/typography';
 import { Progress } from '@/components/ui';
 import { useSelector } from 'react-redux';
-import type { RootState } from '@/redux';
 import { selectStats } from '../../redux';
+import { Poll } from '../../types';
 
 type PollResultsProps = {
+  poll: Poll;
   selectedOptionIds?: string[];
 };
 
-export function PollResults({ selectedOptionIds = [] }: PollResultsProps) {
-  const options = useSelector(
-    (state: RootState) => state.poll.currentPoll!.options,
-  );
+export function PollResults({
+  poll,
+  selectedOptionIds = [],
+}: PollResultsProps) {
+  const options = poll.options;
   const { totalVotes, optionIdToVotes } = useSelector(selectStats);
 
   return (

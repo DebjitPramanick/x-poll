@@ -24,8 +24,8 @@ export class PollService {
     return this.repository.getMyPolls();
   }
 
-  async getById(id: string): Promise<Poll> {
-    return this.repository.getById(id);
+  async getById(id: string, options?: RequestInit): Promise<Poll> {
+    return this.repository.getById(id, options);
   }
 
   async create(poll: PollCreate): Promise<Poll> {

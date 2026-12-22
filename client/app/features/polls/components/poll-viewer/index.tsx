@@ -1,20 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import {
-  ArrowLeft,
-  CalendarClock,
-  ChartNoAxesColumn,
-  Share2,
-  Vote,
-} from 'lucide-react';
+import { CalendarClock, ChartNoAxesColumn, Vote } from 'lucide-react';
 import { H2, H3, Muted, P, Small } from '@/components/typography';
-import { Badge, Button, Card, CardContent } from '@/components/ui';
-import type { RootState } from '@/redux';
+import { Badge, Card, CardContent } from '@/components/ui';
 import { selectStats } from '../../redux';
-import type { SubmitVotePayload } from '../../types';
+import type { Poll, PollVote, SubmitVotePayload } from '../../types';
 import { PollChoices, PollStatus } from '../../constants';
 import { getPollStatus, getPollStatusBadgeConfig } from '../../utils';
 import { PollVotingCard } from './poll-voting-card';
@@ -22,6 +14,8 @@ import { PollInfo } from './poll-info';
 import { formatDateTime } from '@/lib/date';
 
 type PollDetailsProps = {
+  poll: Poll;
+  votes: PollVote[];
   onSubmitVote: (payload: SubmitVotePayload) => Promise<void>;
 };
 
@@ -33,8 +27,7 @@ const CHART_COLORS = [
   'color-mix(in srgb, var(--primary) 12%, var(--card))',
 ];
 
-export function PollDetails({ onSubmitVote }: PollDetailsProps) {
-  const poll = useSelector((state: RootState) => state.poll.currentPoll!);
+export function PollDetails({ poll, votes, onSubmitVote }: PollDetailsProps) {
   const { totalVotes, optionIdToVotes } = useSelector(selectStats);
 
   const { pollStatus, statusBadgeConfig } = useMemo(() => {
@@ -153,12 +146,12 @@ export function PollDetails({ onSubmitVote }: PollDetailsProps) {
             </div>
           </section>
 
-          <PollVotingCard onSubmitVote={onSubmitVote} />
+          <PollVotingCard poll={poll} onSubmitVote={onSubmitVote} />
         </CardContent>
       </Card>
 
       <aside className="space-y-4">
-        <PollInfo />
+        <PollInfo poll={poll} />
 
         {canSeeResults && (
           <Card className="gap-0 rounded-2xl py-0 shadow-sm">
