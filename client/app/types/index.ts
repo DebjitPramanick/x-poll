@@ -1,3 +1,21 @@
+export interface OffsetPage<T> {
+  items: T[];
+  page: number;
+  limit: number;
+  total: number;
+  total_pages: number;
+  has_next: boolean;
+  has_previous: boolean;
+}
+
+export interface CursorPage<T> {
+  items: T[];
+  limit: number;
+  next_cursor: string | null;
+  has_next: boolean;
+  has_previous: boolean;
+}
+
 export interface APIError {
   code: string;
   message: string;

@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 
+from ...core.pagination import PaginationParams
 from ...features.users.repository import UserRepository
 
 from ...core.exceptions.exceptions import AppException, ErrorCode
@@ -23,11 +24,11 @@ class PollService:
         self.user_repository = UserRepository(db)
         self.db = db
 
-    def get_active_polls(self) -> list[Poll]:
-        return self.repository.get_active()
+    def get_active_polls(self, params: PaginationParams):
+        return self.repository.get_active(params)
 
-    def get_polls_by_owner(self, owner_id: str) -> list[Poll]:
-        return self.repository.get_by_owner(owner_id)
+    def get_polls_by_owner(self, owner_id: str, params: PaginationParams):
+        return self.repository.get_by_owner(owner_id, params)
 
     def get_poll(self, poll_id: str) -> Poll:
         poll = self.repository.get_by_id(poll_id)
@@ -125,3 +126,13 @@ class PollService:
                 self.repository.create_selections(selections)
 
             return vote
+
+    def get_votes_for_poll(self, poll_id: str, params: PaginationParams):
+        poll = self.repository.get_by_id(poll_id)
+        if poll is None:
+            raise AppException(
+                code=ErrorCode.RESOURCE_NOT_FOUND, message="Poll not found."
+            )
+
+        votes = self.repository.get_votes_for_poll(poll_id, params)
+        return votes

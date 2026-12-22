@@ -15,6 +15,9 @@ export default function HomePage() {
   const { activePolls, activePollsError, activePollsLoading } = useSelector(
     (state: RootState) => state.poll,
   );
+
+  const polls = activePolls.items;
+
   const dispatch = useDispatch<AppDispatch>();
 
   const getActivePolls = () => {
@@ -56,7 +59,7 @@ export default function HomePage() {
               </Button>
             </CardContent>
           </Card>
-        ) : !activePolls.length ? (
+        ) : !polls.length ? (
           <Card>
             <CardContent className="flex min-h-64 flex-col items-center justify-center gap-3 text-center">
               <div className="bg-muted rounded-full p-4">
@@ -73,7 +76,7 @@ export default function HomePage() {
           </Card>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {activePolls.map((poll) => (
+            {polls.map((poll) => (
               <PollCard key={poll.id} poll={poll} viewMode="grid" />
             ))}
           </div>

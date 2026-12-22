@@ -8,12 +8,16 @@ import {
   fetchPollDetails,
   fetchPolls,
 } from '../thunks';
+import {
+  CURSOR_PAGE_DEFAULT_STATE,
+  OFFSET_PAGE_DEFAULT_STATE,
+} from '@/constants';
 
 const initialState: PollState = {
   polls: [],
   currentPoll: null,
-  activePolls: [],
-  myPolls: [],
+  activePolls: CURSOR_PAGE_DEFAULT_STATE,
+  myPolls: OFFSET_PAGE_DEFAULT_STATE,
 
   pollsLoading: false,
   currentPollLoading: false,

@@ -76,7 +76,7 @@ function isWithinDateFilter(date: string, filter: DateFilter): boolean {
 }
 
 export default function MyPollsPage() {
-  const myPolls = useSelector((state: RootState) => state.poll.myPolls);
+  const myPolls = useSelector((state: RootState) => state.poll.myPolls.items);
   const dispatch = useDispatch<AppDispatch>();
 
   const [searchQuery, setSearchQuery] = useState('');

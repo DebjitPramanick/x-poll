@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ...core.pagination import PaginationParams, paginate
 from ...utils.date import get_now
 from .enums import PollPublicationStatusEnum
 from .models import Poll, PollOption, Vote, VoteSelection
@@ -13,21 +14,30 @@ class PollRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_active(self) -> list[Poll]:
+    def get_active(self, params: PaginationParams):
         now = get_now()
-        return list(
-            self.db.scalars(
-                select(Poll).where(
-                    Poll.publication_status == PollPublicationStatusEnum.PUBLISHED,
-                    Poll.start_date <= now,
-                    Poll.end_date >= now,
-                )
-            ).all()
+        statement = select(Poll).where(
+            Poll.publication_status == PollPublicationStatusEnum.PUBLISHED,
+            Poll.start_date <= now,
+            Poll.end_date >= now,
+        )
+        return paginate(
+            self.db,
+            statement,
+            params,
+            sort_column=Poll.created_at,
+            tie_breaker=Poll.id,
         )
 
-    def get_by_owner(self, owner_id: str) -> list[Poll]:
-        return list(
-            self.db.scalars(select(Poll).where(Poll.owner_id == owner_id)).all()
+    def get_by_owner(self, owner_id: str, params: PaginationParams):
+        statement = select(Poll).where(Poll.owner_id == owner_id)
+
+        return paginate(
+            self.db,
+            statement,
+            params,
+            sort_column=Poll.created_at,
+            tie_breaker=Poll.id,
         )
 
     def get_by_id(self, poll_id: str) -> Poll | None:
@@ -57,6 +67,16 @@ class PollRepository:
     def get_vote_by_voter(self, poll_id: str, voter_id: str) -> Vote | None:
         return self.db.scalar(
             select(Vote).where(Vote.poll_id == poll_id, Vote.voter_id == voter_id)
+        )
+
+    def get_votes_for_poll(self, poll_id: str, params: PaginationParams):
+        statement = select(Vote).where(Vote.poll_id == poll_id)
+        return paginate(
+            self.db,
+            statement,
+            params,
+            sort_column=Vote.created_at,
+            tie_breaker=Vote.id,
         )
 
     def create_selections(

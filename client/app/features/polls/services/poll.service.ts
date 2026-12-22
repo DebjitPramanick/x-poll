@@ -7,28 +7,45 @@ import type {
   SubmitVotePayload,
 } from '../types';
 import type { PollRepository } from '../repositories';
+import { CursorPage, OffsetPage } from '@/types';
 
 export class PollService {
   constructor(private readonly repository: PollRepository) {}
 
-  async getAllPolls(): Promise<Poll[]> {
+  async getAll(): Promise<Poll[]> {
     return this.repository.getAll();
   }
 
-  async getActivePolls(): Promise<Poll[]> {
+  async getActivePolls(): Promise<CursorPage<Poll>> {
     return this.repository.getActivePolls();
   }
 
-  async getMyPolls(): Promise<Poll[]> {
+  async getMyPolls(): Promise<OffsetPage<Poll>> {
     return this.repository.getMyPolls();
   }
 
-  async getPollById(id: string): Promise<Poll | null> {
+  async getById(id: string): Promise<Poll> {
     return this.repository.getById(id);
+  }
+
+  async create(poll: PollCreate): Promise<Poll> {
+    return this.repository.create(poll);
+  }
+
+  async update(id: string, updates: Partial<Poll>): Promise<Poll> {
+    return this.repository.update(id, updates);
+  }
+
+  async delete(id: string): Promise<void> {
+    return this.repository.delete(id);
   }
 
   async submitVote(payload: SubmitVotePayload): Promise<PollVote> {
     return this.repository.submitVote(payload);
+  }
+
+  async getVotesForPoll(poll_id: string): Promise<CursorPage<PollVote>> {
+    return this.repository.getVotesForPoll(poll_id);
   }
 
   async getPollOptions(id: string): Promise<PollOption[] | null> {
@@ -47,17 +64,5 @@ export class PollService {
       votes: [],
       selections: [],
     };
-  }
-
-  async createPoll(poll: PollCreate): Promise<Poll> {
-    return this.repository.create(poll);
-  }
-
-  async updatePoll(id: string, updates: Partial<Poll>): Promise<Poll> {
-    return this.repository.update(id, updates);
-  }
-
-  async deletePoll(id: string): Promise<void> {
-    return this.repository.delete(id);
   }
 }

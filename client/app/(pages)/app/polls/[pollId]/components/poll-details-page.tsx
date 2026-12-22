@@ -2,6 +2,7 @@
 
 import {
   fetchPollDetails,
+  Poll,
   PollDetails,
   pollService,
   type SubmitVotePayload,
@@ -17,20 +18,20 @@ import { Button } from '@/components/ui';
 import { Share2 } from 'lucide-react';
 
 interface PollDetailsPageProps {
-  pollId: string;
+  poll: Poll;
 }
 
-export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
-  const { currentPoll, currentPollError, currentPollLoading } = useSelector(
-    (state: RootState) => state.poll,
-  );
+export default function PollDetailsPage({
+  poll: currentPoll,
+}: PollDetailsPageProps) {
+  const {} = useSelector((state: RootState) => state.poll);
 
   const dispatch = useDispatch<AppDispatch>();
 
   const handleSubmitVote = async (payload: SubmitVotePayload) => {
     try {
       await pollService.submitVote(payload);
-      await getPollDetails();
+      // await getPollDetails();
     } catch (error) {
       const msg = getErrorMsg(
         error,
@@ -42,7 +43,7 @@ export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
 
   const getPollDetails = async () => {
     try {
-      await dispatch(fetchPollDetails(pollId));
+      // await dispatch(fetchPollDetails(pollId));
     } catch (error) {
       const msg = getErrorMsg(error, 'Failed to load poll details.');
       toast.error(msg);
@@ -67,14 +68,6 @@ export default function PollDetailsPage({ pollId }: PollDetailsPageProps) {
   useEffect(() => {
     getPollDetails();
   }, []);
-
-  if (currentPollLoading) {
-    return <Muted className="p-8 text-center">Loading poll...</Muted>;
-  }
-
-  if (currentPollError || !currentPoll) {
-    return <Muted className="p-8 text-center">{currentPollError}</Muted>;
-  }
 
   return (
     <>

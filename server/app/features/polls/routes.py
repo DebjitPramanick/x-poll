@@ -1,4 +1,11 @@
 from fastapi import APIRouter, Depends, status
+
+from ...core.pagination import (
+    cursor_pagination,
+    offset_pagination,
+    CursorPage,
+    OffsetPage,
+)
 from ...dependencies.auth import auth_dependency, require_roles
 from ...features.users.enums import UserRole
 from ...schemas.auth import AuthContext
@@ -20,28 +27,31 @@ router = APIRouter()
 
 @router.get(
     "/polls/active",
-    response_model=APIResponse[list[PollResponse]],
+    response_model=APIResponse[CursorPage[PollResponse]],
+    response_model_exclude_none=True,
     status_code=status.HTTP_200_OK,
 )
 def get_active_polls(
     db: db_dependency,
     _: auth_dependency,
+    pagination: cursor_pagination,
 ):
-    active_polls = PollService(db).get_active_polls()
+    active_polls = PollService(db).get_active_polls(pagination)
     return APIResponse(data=active_polls)
 
 
 @router.get(
     "/polls/my-polls",
-    response_model=APIResponse[list[PollResponse]],
+    response_model=APIResponse[OffsetPage[PollResponse]],
     status_code=status.HTTP_200_OK,
 )
 def get_active_polls(
     db: db_dependency,
-    context: auth_dependency,
+    pagination: offset_pagination,
+    context: AuthContext = Depends(require_roles(UserRole.ADMIN, UserRole.CREATOR)),
 ):
     current_user = context.user
-    my_polls = PollService(db).get_polls_by_owner(current_user.id)
+    my_polls = PollService(db).get_polls_by_owner(current_user.id, pagination)
     return APIResponse(data=my_polls)
 
 
@@ -81,24 +91,6 @@ def create_poll(
     )
 
 
-@router.post(
-    "/polls/submit-vote",
-    response_model=APIResponse[PollVoteResponse],
-    status_code=status.HTTP_201_CREATED,
-)
-def submit_vote(
-    payload: PollVoteSubmission, db: db_dependency, context: auth_dependency
-):
-    current_user = context.user
-    vote = PollService(db).submit_vote(
-        current_user.id, payload.poll_id, payload.option_ids
-    )
-    return APIResponse[PollVoteResponse](
-        data=PollVoteResponse.model_validate(vote),
-        message="Vote submitted successfully.",
-    )
-
-
 @router.patch(
     "/polls/{poll_id}",
     response_model=APIResponse[PollResponse],
@@ -124,3 +116,34 @@ def get_active_polls(
     context: AuthContext = Depends(require_roles(UserRole.ADMIN, UserRole.CREATOR)),
 ):
     return APIResponse(message="")
+
+
+@router.post(
+    "/polls/submit-vote",
+    response_model=APIResponse[PollVoteResponse],
+    status_code=status.HTTP_201_CREATED,
+)
+def submit_vote(
+    payload: PollVoteSubmission, db: db_dependency, context: auth_dependency
+):
+    current_user = context.user
+    vote = PollService(db).submit_vote(
+        current_user.id, payload.poll_id, payload.option_ids
+    )
+    return APIResponse[PollVoteResponse](
+        data=PollVoteResponse.model_validate(vote),
+        message="Vote submitted successfully.",
+    )
+
+
+@router.get(
+    "/polls/{poll_id}/votes",
+    response_model=APIResponse[CursorPage[PollVoteResponse]],
+    response_model_exclude_none=True,
+    status_code=status.HTTP_200_OK,
+)
+def get_votes_for_poll(
+    poll_id: str, db: db_dependency, _: auth_dependency, pagination: offset_pagination
+):
+    votes = PollService(db).get_votes_for_poll(poll_id, pagination)
+    return APIResponse(data=votes, message="")

@@ -4,7 +4,7 @@ import { pollService } from '../../services';
 import type { PollCreate } from '../../types';
 
 export const fetchPolls = createAsyncThunk('poll/fetchPolls', async () => {
-  return pollService.getAllPolls();
+  return pollService.getAll();
 });
 
 export const fetchActivePolls = createAsyncThunk(
@@ -21,28 +21,28 @@ export const fetchMyPolls = createAsyncThunk('poll/fetchMyPolls', async () => {
 export const createPoll = createAsyncThunk(
   'poll/createPoll',
   async (poll: PollCreate) => {
-    return pollService.createPoll(poll);
+    return pollService.create(poll);
   },
 );
 
 export const fetchPollDetails = createAsyncThunk(
   'poll/fetchPollDetails',
   async (pollId: string) => {
-    return pollService.getPollById(pollId);
+    return pollService.getById(pollId);
   },
 );
 
 export const createPollOptions = createAsyncThunk(
   'poll/createPoll',
   async (poll: PollCreate) => {
-    return pollService.createPoll(poll);
+    return pollService.create(poll);
   },
 );
 
 export const deletePollAsync = createAsyncThunk(
   'poll/deletePoll',
   async (id: string) => {
-    await pollService.deletePoll(id);
+    await pollService.delete(id);
     return id;
   },
 );
