@@ -1,126 +1,57 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  Search,
-  LayoutGrid,
-  List,
-  Plus,
-  Vote,
-  Clock,
-  CheckCircle2,
-  Archive,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { Plus, Vote, Clock, CheckCircle2, Archive } from 'lucide-react';
 import Link from 'next/link';
 
-import { H2, Muted } from '@/components/typography';
+import { H2 } from '@/components/typography';
 
 import {
-  Button,
-  Input,
   Card,
   CardContent,
-  Separator,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
   buttonVariants,
+  DataTablePagination,
 } from '@/components/ui';
 import { type AppDispatch, type RootState } from '@/redux';
-import { PollCard, type ViewMode } from '@/features/polls/components';
 import { PageHeader } from '@/components/layout';
 import { fetchMyPolls } from '@/features/polls';
 import { StatCard } from './components/stat-card';
 import { getPollStatus } from '@/features/polls/utils';
-
-type DateFilter = 'all' | 'last_7_days' | 'last_30_days' | 'this_year';
+import { PollsTable } from './components/poll-table';
 
 // TODO: Revisit this page to implement proper loading and error states
 
-const dateFilterOptions: {
-  label: string;
-  value: DateFilter;
-}[] = [
-  { label: 'All time', value: 'all' },
-  { label: 'Last 7 days', value: 'last_7_days' },
-  { label: 'Last 30 days', value: 'last_30_days' },
-  { label: 'This year', value: 'this_year' },
-];
-
-function isWithinDateFilter(date: string, filter: DateFilter): boolean {
-  const createdAt = new Date(date);
-  const now = new Date();
-
-  switch (filter) {
-    case 'last_7_days': {
-      const from = new Date(now);
-      from.setDate(now.getDate() - 7);
-      return createdAt >= from && createdAt <= now;
-    }
-
-    case 'last_30_days': {
-      const from = new Date(now);
-      from.setDate(now.getDate() - 30);
-      return createdAt >= from && createdAt <= now;
-    }
-
-    case 'this_year':
-      return createdAt.getFullYear() === now.getFullYear();
-
-    default:
-      return true;
-  }
-}
-
 export default function MyPollsPage() {
-  const myPolls = useSelector((state: RootState) => state.poll.myPolls.items);
+  const paginatedPolls = useSelector((state: RootState) => state.poll.myPolls);
   const dispatch = useDispatch<AppDispatch>();
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [dateFilter, setDateFilter] = useState<DateFilter>('all');
+  const { items, total } = paginatedPolls;
 
   // Dashboard statistics
   const stats = useMemo(() => {
     return {
-      total: myPolls.length,
-      active: myPolls.filter((poll) => getPollStatus(poll) === 'active').length,
-      upcoming: myPolls.filter((poll) => getPollStatus(poll) === 'upcoming')
+      total: total,
+      active: items.filter((poll) => getPollStatus(poll) === 'active').length,
+      upcoming: items.filter((poll) => getPollStatus(poll) === 'upcoming')
         .length,
-      ended: myPolls.filter((poll) => getPollStatus(poll) === 'ended').length,
+      ended: items.filter((poll) => getPollStatus(poll) === 'ended').length,
     };
-  }, [myPolls]);
+  }, [items, total]);
 
-  // Search and date filtering
-  const filteredPolls = useMemo(() => {
-    return myPolls
-      .filter((poll) => {
-        const query = searchQuery.toLowerCase().trim();
-
-        const matchesSearch =
-          poll.title.toLowerCase().includes(query) ||
-          (poll.description || '').toLowerCase().includes(query);
-
-        const matchesDate = isWithinDateFilter(poll.createdAt, dateFilter);
-
-        return matchesSearch && matchesDate;
-      })
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      );
-  }, [myPolls, searchQuery, dateFilter]);
+  const pagination: DataTablePagination = {
+    page: paginatedPolls.page,
+    pageSize: paginatedPolls.limit,
+    total: paginatedPolls.total,
+    onPageChange: (page: number) => {
+      //TODO: Fetch next page
+      console.log(page);
+    },
+  };
 
   useEffect(() => {
     dispatch(fetchMyPolls());
   }, [dispatch]);
-
-  const selectedDateLabel =
-    dateFilterOptions.find((option) => option.value === dateFilter)?.label ??
-    'All time';
 
   return (
     <div className="space-y-8">
@@ -178,83 +109,12 @@ export default function MyPollsPage() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="space-y-1">
             <H2 className="border-0 pb-0 text-xl">All your polls</H2>
-            <Muted>{filteredPolls.length} polls found</Muted>
-          </div>
-        </div>
-
-        <Separator />
-
-        {/* Search and filters */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-
-            <Input
-              placeholder="Search polls by title or description..."
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              className="bg-white pl-9"
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Date filter */}
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={<Button variant="outline" className="gap-2" />}
-              >
-                <SlidersHorizontal className="size-4" />
-                <span>{selectedDateLabel}</span>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent align="end">
-                {dateFilterOptions.map((option) => (
-                  <DropdownMenuItem
-                    key={option.value}
-                    onSelect={() => setDateFilter(option.value)}
-                  >
-                    {option.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* View toggle */}
-            <div className="flex items-center rounded-lg border p-1">
-              <Button
-                variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                size="icon"
-                aria-label="Grid view"
-                onClick={() => setViewMode('grid')}
-              >
-                <LayoutGrid className="size-4" />
-              </Button>
-
-              <Button
-                variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-                size="icon"
-                aria-label="List view"
-                onClick={() => setViewMode('list')}
-              >
-                <List className="size-4" />
-              </Button>
-            </div>
           </div>
         </div>
 
         {/* Poll collection */}
-        {filteredPolls.length > 0 ? (
-          <div
-            className={
-              viewMode === 'grid'
-                ? 'grid gap-4 md:grid-cols-2 xl:grid-cols-3'
-                : 'flex flex-col gap-3'
-            }
-          >
-            {filteredPolls.map((poll) => (
-              <PollCard key={poll.id} poll={poll} viewMode={viewMode} />
-            ))}
-          </div>
+        {items.length > 0 ? (
+          <PollsTable polls={items} pagination={pagination} />
         ) : (
           <Card>
             <CardContent className="flex min-h-64 flex-col items-center justify-center gap-3 text-center">
@@ -264,23 +124,15 @@ export default function MyPollsPage() {
 
               <div className="space-y-1">
                 <H2 className="border-0 pb-0 text-lg">No polls found</H2>
-
-                <Muted>
-                  {searchQuery || dateFilter !== 'all'
-                    ? 'Try changing your search or date filter.'
-                    : "You haven't created any polls yet."}
-                </Muted>
               </div>
 
-              {!searchQuery && dateFilter === 'all' && (
-                <Link
-                  href="/app/create-poll"
-                  className={buttonVariants({ variant: 'default' })}
-                >
-                  <Plus className="mr-2 size-4" />
-                  Create your first poll
-                </Link>
-              )}
+              <Link
+                href="/app/create-poll"
+                className={buttonVariants({ variant: 'default' })}
+              >
+                <Plus className="mr-2 size-4" />
+                Create your first poll
+              </Link>
             </CardContent>
           </Card>
         )}

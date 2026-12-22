@@ -21,3 +21,4 @@ export * from './switch';
 export * from './avatar';
 export * from './collapsible';
 export * from './date-time-picker';
+export * from './data-table';
