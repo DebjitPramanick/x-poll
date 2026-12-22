@@ -1,0 +1,80 @@
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ...utils.date import get_now
+from .enums import PollPublicationStatusEnum
+from .models import Poll, PollOption, Vote, VoteSelection
+from .schemas import PollCreate, PollVoteCreate, PollVoteSelectionCreate
+
+
+class PollRepository:
+    """Database access for poll records."""
+
+    def __init__(self, db: Session):
+        self.db = db
+
+    def get_active(self) -> list[Poll]:
+        now = get_now()
+        return list(
+            self.db.scalars(
+                select(Poll).where(
+                    Poll.publication_status == PollPublicationStatusEnum.PUBLISHED,
+                    Poll.start_date <= now,
+                    Poll.end_date >= now,
+                )
+            ).all()
+        )
+
+    def get_by_owner(self, owner_id: str) -> list[Poll]:
+        return list(
+            self.db.scalars(select(Poll).where(Poll.owner_id == owner_id)).all()
+        )
+
+    def get_by_id(self, poll_id: str) -> Poll | None:
+        return self.db.scalar(select(Poll).where(Poll.id == poll_id))
+
+    def create(self, owner_id: str, payload: PollCreate) -> Poll:
+        poll_data = payload.model_dump(exclude={"options"})
+        poll = Poll(owner_id=owner_id, **poll_data)
+        self.db.add(poll)
+        self.db.flush()
+
+        options = [
+            PollOption(poll_id=poll.id, **option.model_dump())
+            for option in payload.options
+        ]
+        self.db.add_all(options)
+        self.db.flush()
+        return poll
+
+    def create_vote(self, payload: PollVoteCreate) -> Vote:
+        vote_data = payload.model_dump()
+        vote = Vote(**vote_data)
+        self.db.add(vote)
+        self.db.flush()
+        return vote
+
+    def get_vote_by_voter(self, poll_id: str, voter_id: str) -> Vote | None:
+        return self.db.scalar(
+            select(Vote).where(Vote.poll_id == poll_id, Vote.voter_id == voter_id)
+        )
+
+    def create_selections(
+        self, payload: list[PollVoteSelectionCreate]
+    ) -> list[VoteSelection]:
+        selections = [
+            VoteSelection(**selection_data.model_dump()) for selection_data in payload
+        ]
+        self.db.add_all(selections)
+        self.db.flush()
+        return selections
+
+    def replace_selections(
+        self, vote: Vote, payload: list[PollVoteSelectionCreate]
+    ) -> list[VoteSelection]:
+        vote.selections.clear()
+        self.db.flush()
+        selections = [VoteSelection(**item.model_dump()) for item in payload]
+        self.db.add_all(selections)
+        self.db.flush()
+        return selections

@@ -1,0 +1,10 @@
+.PHONY: dev client server
+
+dev:
+	@make -j2 client server
+
+client:
+	cd client && npm run dev -- --port 8001
+
+server:
+	cd server && . .venv/bin/activate && uvicorn app.main:app --reload --port 8000

@@ -49,6 +49,7 @@ class PollVoteSelectionCreate(PollVoteSelectionBase):
 
 class PollVoteSelectionResponse(PollVoteSelectionBase):
     id: StrictStr
+    option: PollOptionResponse
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -56,18 +57,23 @@ class PollVoteSelectionResponse(PollVoteSelectionBase):
 
 class PollVoteBase(BaseModel):
     poll_id: StrictStr
-    voter_id: StrictStr | None = None
-    voter_key: StrictStr = Field(min_length=10, max_length=512)
+    voter_id: StrictStr
 
 
 class PollVoteCreate(PollVoteBase):
     pass
 
 
+class PollVoteSubmission(BaseModel):
+    poll_id: StrictStr
+    option_ids: list[StrictStr] = Field(min_length=1)
+
+
 class PollVoteResponse(PollVoteBase):
     id: StrictStr
     created_at: datetime
     updated_at: datetime
+    selections: list[PollVoteSelectionResponse] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
 

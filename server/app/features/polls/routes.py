@@ -1,19 +1,18 @@
 from fastapi import APIRouter, Depends, status
-from sqlalchemy import select
-
-from ...core.exceptions.exceptions import AppException, ErrorCode
-
-from ...utils.date import get_now
-
-from .models import Poll, PollOption
-
 from ...dependencies.auth import auth_dependency, require_roles
 from ...features.users.enums import UserRole
 from ...schemas.auth import AuthContext
 
-from .schemas import PollCreate, PollResponse, PollUpdate, PollWithOptionsResponse
+from .schemas import (
+    PollCreate,
+    PollResponse,
+    PollUpdate,
+    PollVoteSubmission,
+    PollWithOptionsResponse,
+)
 from ...core.database import db_dependency
 from ...schemas.http import APIResponse
+from .service import PollService
 
 router = APIRouter()
 
@@ -27,10 +26,7 @@ def get_active_polls(
     db: db_dependency,
     _: auth_dependency,
 ):
-    now = get_now()
-    active_polls = db.scalars(
-        select(Poll).where(Poll.start_date <= now, Poll.end_date >= now)
-    ).all()
+    active_polls = PollService(db).get_active_polls()
     return APIResponse(data=active_polls)
 
 
@@ -44,7 +40,7 @@ def get_active_polls(
     context: auth_dependency,
 ):
     current_user = context.user
-    my_polls = db.scalars(select(Poll).where(Poll.owner_id == current_user.id)).all()
+    my_polls = PollService(db).get_polls_by_owner(current_user.id)
     return APIResponse(data=my_polls)
 
 
@@ -58,9 +54,7 @@ def get_poll_by_id(
     db: db_dependency,
     context: auth_dependency,
 ):
-    poll_details = db.scalars(select(Poll).where(Poll.id == poll_id)).first()
-    if not poll_details:
-        raise AppException(code=ErrorCode.RESOURCE_NOT_FOUND, message="Poll not found.")
+    poll_details = PollService(db).get_poll(poll_id)
 
     return APIResponse(
         data=PollWithOptionsResponse.model_validate(poll_details), message=""
@@ -77,20 +71,8 @@ def create_poll(
     db: db_dependency,
     context: AuthContext = Depends(require_roles(UserRole.ADMIN, UserRole.CREATOR)),
 ):
-    with db.begin():
-        poll_data = payload.model_dump(exclude={"options"})
-        new_poll = Poll(owner_id=context.user.id, **poll_data)
-        db.add(new_poll)
-        db.flush()
-
-        poll_options = [
-            PollOption(poll_id=new_poll.id, **option.model_dump())
-            for option in payload.options
-        ]
-        db.add_all(poll_options)
-        db.flush()
-
-        poll_response = PollResponse.model_validate(new_poll)
+    new_poll = PollService(db).create_poll(context.user.id, payload)
+    poll_response = PollResponse.model_validate(new_poll)
 
     return APIResponse[PollResponse](
         data=poll_response,
@@ -103,9 +85,15 @@ def create_poll(
     response_model=APIResponse[PollResponse],
     status_code=status.HTTP_201_CREATED,
 )
-def submit_vote(payload: PollCreate, db: db_dependency, context: auth_dependency):
+def submit_vote(
+    payload: PollVoteSubmission, db: db_dependency, context: auth_dependency
+):
     current_user = context.user
+    poll = PollService(db).submit_vote(
+        current_user.id, payload.poll_id, payload.option_ids
+    )
     return APIResponse[PollResponse](
+        data=PollResponse.model_validate(poll),
         message="Vote submitted successfully.",
     )
 

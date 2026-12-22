@@ -113,17 +113,16 @@ class PollOption(Base):
 class Vote(Base):
     __tablename__ = "votes"
     __table_args__ = (
-        UniqueConstraint("poll_id", "voter_key", name="uq_votes_poll_voter_key"),
+        UniqueConstraint("poll_id", "voter_id", name="uq_votes_poll_voter_id"),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
     poll_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("polls.id", ondelete="CASCADE"), nullable=False
     )
-    voter_id: Mapped[str | None] = mapped_column(
-        String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    voter_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
-    voter_key: Mapped[str] = mapped_column(String(512), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=get_now
     )
