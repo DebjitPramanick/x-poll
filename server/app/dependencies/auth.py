@@ -89,8 +89,6 @@ def require_roles(*roles: UserRole):
     async def role_checker(auth: auth_dependency):
         current_user = auth.user
 
-        print(current_user)
-
         if current_user.role not in roles:
             raise AppException(
                 code=ErrorCode.INSUFFICIENT_PERMISSION,
