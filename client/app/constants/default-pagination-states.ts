@@ -1,9 +1,9 @@
-export const OFFSET_PAGE_DEFAULT_STATE = {
+export const DEFAULT_OFFSET_PAGINATION = {
   items: [],
-  page: 0,
-  limit: 0,
+  page: 1,
+  limit: 10,
   total: 0,
-  total_pages: 0,
-  has_next: false,
-  has_previous: false,
+  totalPages: 0,
+  hasNext: false,
+  hasPrevious: false,
 };

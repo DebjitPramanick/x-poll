@@ -51,11 +51,27 @@ class PollRepository:
         statement = select(
             func.count(Poll.id).label("total"),
             func.count(Poll.id)
-            .filter(Poll.start_date <= now, Poll.end_date > now)
+            .filter(
+                Poll.start_date <= now,
+                Poll.end_date > now,
+                Poll.publication_status == PollPublicationStatusEnum.PUBLISHED,
+            )
             .label("total_active"),
-            func.count(Poll.id).filter(Poll.start_date > now).label("total_upcoming"),
-            func.count(Poll.id).filter(Poll.end_date <= now).label("total_ended"),
-        ).where(Poll.owner_id == owner_id)
+            func.count(Poll.id)
+            .filter(
+                Poll.start_date > now,
+                Poll.publication_status == PollPublicationStatusEnum.PUBLISHED,
+            )
+            .label("total_upcoming"),
+            func.count(Poll.id)
+            .filter(
+                Poll.end_date <= now,
+                Poll.publication_status == PollPublicationStatusEnum.PUBLISHED,
+            )
+            .label("total_ended"),
+        ).where(
+            Poll.owner_id == owner_id,
+        )
 
         result = self.db.execute(statement).one()
 

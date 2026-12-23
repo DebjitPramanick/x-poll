@@ -5,7 +5,7 @@ import { Muted, P } from '@/components/typography';
 
 interface StatCardProps {
   title: string;
-  value: number;
+  value: number | string;
   icon: LucideIcon;
   description: string;
 }

@@ -34,10 +34,9 @@ import {
   getVisibilityDescription,
 } from '@/features/polls/utils';
 import { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { AppDispatch, RootState } from '@/redux';
-import { createPoll } from '../../redux';
-import { PollCreate } from '../../types';
+import { useSelector } from 'react-redux';
+import type { RootState } from '@/redux';
+import { useCreatePollMutation } from '../../redux';
 import { toast } from 'sonner';
 import { getErrorMsg } from '@/lib/generic';
 import {
@@ -48,7 +47,7 @@ import {
 
 const CreatePollForm = () => {
   const currentUser = useSelector((state: RootState) => state.user.currentUser);
-  const dispatch = useDispatch<AppDispatch>();
+  const [createPoll, { isLoading: isCreatingPoll }] = useCreatePollMutation();
   const router = useRouter();
 
   const [openSections, setOpenSections] = useState({
@@ -114,7 +113,7 @@ const CreatePollForm = () => {
     }
 
     try {
-      await dispatch(createPoll(data)).unwrap();
+      await createPoll(data).unwrap();
       toast.success('Poll created successfully.');
       router.push('/app');
     } catch (error) {
@@ -558,7 +557,10 @@ const CreatePollForm = () => {
             Reset form
           </Button>
 
-          <Button type="submit" disabled={form.formState.isSubmitting}>
+          <Button
+            type="submit"
+            disabled={form.formState.isSubmitting || isCreatingPoll}
+          >
             <Plus className="size-4" />
             Create poll
           </Button>

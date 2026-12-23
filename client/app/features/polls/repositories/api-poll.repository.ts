@@ -17,32 +17,29 @@ export class APIPollRepository implements PollRepository {
     options?: RequestInit,
   ): Promise<CursorPage<Poll>> {
     const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
-    const response: APIResponse<
-      CursorPage<Poll> & {
-        nextCursor?: string | null;
-        hasNext?: boolean;
-        hasPrevious?: boolean;
-      }
-    > = await apiFetch(`/polls/active${query}`, {
-      method: 'GET',
-      ...options,
-    });
+    const response: APIResponse<CursorPage<Poll>> = await apiFetch(
+      `/polls/active${query}`,
+      {
+        method: 'GET',
+        ...options,
+      },
+    );
 
     if (response.error) {
       throw new HTTPError(response.error);
     }
 
-    return {
-      ...response.data,
-      next_cursor: response.data.nextCursor ?? response.data.next_cursor,
-      has_next: response.data.hasNext ?? response.data.has_next,
-      has_previous: response.data.hasPrevious ?? response.data.has_previous,
-    };
+    return response.data;
   }
 
-  async getMyPolls(options?: RequestInit): Promise<OffsetPage<Poll>> {
+  async getMyPolls(
+    page: number,
+    options?: RequestInit,
+  ): Promise<OffsetPage<Poll>> {
+    const urlParams = new URLSearchParams({ page: String(page) });
+
     const response: APIResponse<OffsetPage<Poll>> = await apiFetch(
-      '/polls/my-polls',
+      `/polls/my-polls?${urlParams.toString()}`,
       {
         method: 'GET',
         ...options,

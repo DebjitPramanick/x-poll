@@ -21,7 +21,7 @@ export async function apiFetch<T>(
   return transformKeysToCamelCase(result) as APIResponse<T>;
 }
 
-function transformRequestBody(body: BodyInit | null | undefined) {
+export function transformRequestBody(body: BodyInit | null | undefined) {
   if (typeof body !== 'string') {
     return body;
   }

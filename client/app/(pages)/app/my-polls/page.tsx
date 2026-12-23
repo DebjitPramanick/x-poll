@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useMemo, useState } from 'react';
 import { Plus, Vote, Clock, CheckCircle2, Archive } from 'lucide-react';
 import Link from 'next/link';
 
@@ -12,46 +11,44 @@ import {
   CardContent,
   buttonVariants,
   DataTablePagination,
+  Spinner,
 } from '@/components/ui';
-import { type AppDispatch, type RootState } from '@/redux';
 import { PageHeader } from '@/components/layout';
-import { fetchMyPolls } from '@/features/polls';
+import { useGetMyPollsQuery, useGetMyPollsStatsQuery } from '@/features/polls';
 import { StatCard } from './components/stat-card';
-import { getPollStatus } from '@/features/polls/utils';
 import { PollsTable } from './components/poll-table';
-
-// TODO: Revisit this page to implement proper loading and error states
+import { DEFAULT_OFFSET_PAGINATION } from '@/constants';
+import { getErrorMsg } from '@/lib/generic';
 
 export default function MyPollsPage() {
-  const paginatedPolls = useSelector((state: RootState) => state.poll.myPolls);
-  const dispatch = useDispatch<AppDispatch>();
+  const [page, setPage] = useState(DEFAULT_OFFSET_PAGINATION.page);
+  const {
+    data: pollsResponse,
+    isLoading: isLoadingPolls,
+    isFetching: isFetchingPolls,
+    isError: isPollsError,
+    error: pollsError,
+    refetch: refetchPolls,
+  } = useGetMyPollsQuery(page);
+  const {
+    data: stats,
+    isLoading: isLoadingStats,
+    isError: isStatsError,
+    error: statsError,
+    refetch: refetchStats,
+  } = useGetMyPollsStatsQuery();
+  const polls = pollsResponse?.items ?? [];
+  const pagination = pollsResponse ?? DEFAULT_OFFSET_PAGINATION;
 
-  const { items, total } = paginatedPolls;
-
-  // Dashboard statistics
-  const stats = useMemo(() => {
-    return {
-      total: total,
-      active: items.filter((poll) => getPollStatus(poll) === 'active').length,
-      upcoming: items.filter((poll) => getPollStatus(poll) === 'upcoming')
-        .length,
-      ended: items.filter((poll) => getPollStatus(poll) === 'ended').length,
-    };
-  }, [items, total]);
-
-  const pagination: DataTablePagination = {
-    page: paginatedPolls.page,
-    pageSize: paginatedPolls.limit,
-    total: paginatedPolls.total,
-    onPageChange: (page: number) => {
-      //TODO: Fetch next page
-      console.log(page);
-    },
-  };
-
-  useEffect(() => {
-    dispatch(fetchMyPolls());
-  }, [dispatch]);
+  const tablePagination: DataTablePagination = useMemo(
+    () => ({
+      page: pagination.page,
+      pageSize: pagination.limit,
+      total: pagination.total,
+      onPageChange: setPage,
+    }),
+    [pagination],
+  );
 
   return (
     <div className="space-y-8">
@@ -74,31 +71,44 @@ export default function MyPollsPage() {
       />
 
       {/* Statistics */}
+      {isStatsError && (
+        <Card role="alert">
+          <CardContent className="flex items-center justify-between gap-4 py-4">
+            <p className="text-sm">{getErrorMsg(statsError, 'Failed to load stats.')}</p>
+            <button
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              onClick={() => refetchStats()}
+            >
+              Retry stats
+            </button>
+          </CardContent>
+        </Card>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Total Polls"
-          value={stats.total}
+          value={stats?.total ?? (isLoadingStats ? '…' : 0)}
           icon={Vote}
           description="All your polls"
         />
 
         <StatCard
           title="Active Polls"
-          value={stats.active}
+          value={stats?.totalActive ?? (isLoadingStats ? '…' : 0)}
           icon={CheckCircle2}
           description="Currently accepting votes"
         />
 
         <StatCard
           title="Upcoming Polls"
-          value={stats.upcoming}
+          value={stats?.totalUpcoming ?? (isLoadingStats ? '…' : 0)}
           icon={Clock}
           description="Scheduled to start"
         />
 
         <StatCard
           title="Ended Polls"
-          value={stats.ended}
+          value={stats?.totalEnded ?? (isLoadingStats ? '…' : 0)}
           icon={Archive}
           description="Completed polls"
         />
@@ -112,9 +122,31 @@ export default function MyPollsPage() {
           </div>
         </div>
 
-        {/* Poll collection */}
-        {items.length > 0 ? (
-          <PollsTable polls={items} pagination={pagination} />
+        {isPollsError ? (
+          <Card role="alert">
+            <CardContent className="flex min-h-64 flex-col items-center justify-center gap-3 text-center">
+              <p className="text-sm">
+                {getErrorMsg(pollsError, 'Failed to load polls.')}
+              </p>
+              <button
+                className={buttonVariants({ variant: 'outline' })}
+                onClick={() => refetchPolls()}
+              >
+                Retry loading polls
+              </button>
+            </CardContent>
+          </Card>
+        ) : isLoadingPolls ? (
+          <Card>
+            <CardContent className="flex min-h-64 items-center justify-center">
+              <Spinner label="Loading your polls…" />
+            </CardContent>
+          </Card>
+        ) : polls.length > 0 ? (
+          <div aria-busy={isFetchingPolls}>
+            <PollsTable polls={polls} pagination={tablePagination} />
+            {isFetchingPolls && <Spinner size="sm" label="Updating polls…" className="mt-3" />}
+          </div>
         ) : (
           <Card>
             <CardContent className="flex min-h-64 flex-col items-center justify-center gap-3 text-center">

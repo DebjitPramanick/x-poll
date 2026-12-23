@@ -3,17 +3,17 @@ export interface OffsetPage<T> {
   page: number;
   limit: number;
   total: number;
-  total_pages: number;
-  has_next: boolean;
-  has_previous: boolean;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
 }
 
 export interface CursorPage<T> {
   items: T[];
   limit: number;
-  next_cursor: string | null;
-  has_next: boolean;
-  has_previous: boolean;
+  nextCursor: string | null;
+  hasNext: boolean;
+  hasPrevious: boolean;
 }
 
 export interface APIError {

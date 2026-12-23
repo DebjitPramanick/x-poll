@@ -9,7 +9,7 @@ export interface PollRepository {
     options?: RequestInit,
   ): Promise<CursorPage<Poll>>;
 
-  getMyPolls(options?: RequestInit): Promise<OffsetPage<Poll>>;
+  getMyPolls(page: number, options?: RequestInit): Promise<OffsetPage<Poll>>;
 
   getMyPollsStats(options?: RequestInit): Promise<MyPollsStats>;
 

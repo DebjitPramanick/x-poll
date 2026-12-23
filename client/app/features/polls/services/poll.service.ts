@@ -24,8 +24,11 @@ export class PollService {
     return this.repository.getActivePolls(cursor, options);
   }
 
-  async getMyPolls(options?: RequestInit): Promise<OffsetPage<Poll>> {
-    return this.repository.getMyPolls(options);
+  async getMyPolls(
+    page: number,
+    options?: RequestInit,
+  ): Promise<OffsetPage<Poll>> {
+    return this.repository.getMyPolls(page, options);
   }
 
   async getMyPollsStats(options?: RequestInit): Promise<MyPollsStats> {
