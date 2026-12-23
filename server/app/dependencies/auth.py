@@ -2,10 +2,9 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 from jose import ExpiredSignatureError, JWTError
-from sqlalchemy import select
 
 from ..features.users.enums import UserRole
-from ..features.users.models import User, UserSession
+from ..features.users.service import AsyncUserService
 from ..features.users.utils import decode_access_token
 
 from ..features.users.schemas import UserResponse, UserSessionResponse
@@ -14,12 +13,10 @@ from ..schemas.auth import AuthContext
 
 from ..core.exceptions import AppException, ErrorCode
 
-from ..utils.date import get_now
-
-from ..core.database import db_dependency
+from ..core.database import async_db_dependency
 
 
-def get_auth_context(request: Request, db: db_dependency) -> AuthContext:
+async def get_auth_context(request: Request, db: async_db_dependency) -> AuthContext:
     token = request.cookies.get("access_token")
 
     if not token:
@@ -52,26 +49,19 @@ def get_auth_context(request: Request, db: db_dependency) -> AuthContext:
             message="Invalid or expired access token",
         )
 
-    with db.begin():
-        now = get_now()
-        active_session = db.scalar(
-            select(UserSession).where(
-                UserSession.id == session_id,
-                UserSession.user_id == user_id,
-                UserSession.revoked_at.is_(None),
-                UserSession.expires_at > now,
-            )
+    async with db.begin():
+        active_context = await AsyncUserService(db).get_active_session_with_user(
+            session_id=session_id,
+            user_id=user_id,
         )
 
-        if not active_session:
+        if active_context is None:
             raise AppException(
                 code=ErrorCode.SESSION_EXPIRED,
                 message="Session is invalid, expired, or revoked.",
             )
-
-        user = db.scalar(select(User).where(User.id == user_id))
-
-        if not user:
+        active_session, user = active_context
+        if user is None:
             raise AppException(
                 code=ErrorCode.RESOURCE_NOT_FOUND, message="User not found"
             )

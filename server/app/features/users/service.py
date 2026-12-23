@@ -1,12 +1,13 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
 from ...core.exceptions.exceptions import AppException, ErrorCode
 from ...utils.date import get_now
 from .models import User, UserSession
-from .repository import UserRepository
+from .repository import AsyncUserRepository, UserRepository
 from .schemas import UserLogin, UserRoleUpdate, UserSignup
 from .utils import (
     generate_access_token,
@@ -177,3 +178,19 @@ class UserService:
             user.role = payload.role
             self.repository.flush()
         return user
+
+
+class AsyncUserService:
+    """Async user workflows used by async request dependencies."""
+
+    def __init__(self, db: AsyncSession):
+        self.repository = AsyncUserRepository(db)
+
+    async def get_active_session_with_user(
+        self, session_id: str, user_id: str
+    ) -> tuple[UserSession, User | None] | None:
+        return await self.repository.get_active_session_with_user(
+            session_id=session_id,
+            user_id=user_id,
+            now=get_now(),
+        )

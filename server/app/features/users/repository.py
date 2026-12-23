@@ -1,4 +1,7 @@
+from datetime import datetime
+
 from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
 from ...core.pagination.params import PaginationParams
@@ -76,3 +79,30 @@ class UserRepository:
 
     def flush(self) -> None:
         self.db.flush()
+
+
+class AsyncUserRepository:
+    """Async database access for user authentication."""
+
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    async def get_active_session_with_user(
+        self, session_id: str, user_id: str, now: datetime
+    ) -> tuple[UserSession, User | None] | None:
+        result = await self.db.execute(
+            select(UserSession, User)
+            .outerjoin(User, User.id == UserSession.user_id)
+            .where(
+                UserSession.id == session_id,
+                UserSession.user_id == user_id,
+                UserSession.revoked_at.is_(None),
+                UserSession.expires_at > now,
+            )
+        )
+        row = result.one_or_none()
+        if row is None:
+            return None
+
+        session, user = row
+        return session, user
