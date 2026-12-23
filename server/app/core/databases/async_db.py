@@ -11,7 +11,7 @@ from ...config import app_config
 
 # Async engine
 async_engine = create_async_engine(
-    app_config.database_url,
+    app_config.async_database_url,
     echo=False,
     pool_pre_ping=True,
 )

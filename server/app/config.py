@@ -12,6 +12,8 @@ class Config(BaseSettings):
 
     database_url: str  # reads DATABASE_URL
 
+    async_database_url: str  # reads DATABASE_URL
+
     jwt_secret_key: str  # reads JWT_SECRET_KEY
 
     jwt_algorithm: str = "HS256"  # reads JWT_ALGORITHM
