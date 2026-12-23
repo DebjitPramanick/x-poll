@@ -11,6 +11,7 @@ import {
   LogOut,
   ListChecks,
   DatabaseCog,
+  Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -65,6 +66,11 @@ export function Sidebar({ currentUser }: { currentUser: User }) {
         label: 'Data Seed',
         href: '/app/admin/seed',
         icon: DatabaseCog,
+      },
+      {
+        label: 'Users',
+        href: '/app/admin/users',
+        icon: Users,
       },
     ];
 

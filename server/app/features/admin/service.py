@@ -1,7 +1,12 @@
 from sqlalchemy.orm import Session
 
+from ...core.pagination.params import PaginationParams
+
 from ...core.exceptions.exceptions import AppException, ErrorCode
 from ...features.users.enums import UserRole
+from ...features.users.models import User
+from ...features.users.schemas import UserSignup
+from ...features.users.utils import get_avatar_url, hash_password
 
 from .schemas import SeedPollsCreate
 from ...features.polls.repository import PollRepository
@@ -47,3 +52,23 @@ class AdminService:
             )
 
             return seeded_polls
+
+    def get_all_users(self, params: PaginationParams):
+        return self.user_repository.get_all_users(params)
+
+    def create_user(self, payload: UserSignup) -> User:
+        with self.db.begin():
+            if self.user_repository.get_by_email(payload.email):
+                raise AppException(
+                    code=ErrorCode.RESOURCE_ALREADY_EXISTS,
+                    message="An account with this email already exists.",
+                )
+
+            user = User(
+                name=payload.name,
+                email=str(payload.email),
+                password=hash_password(payload.password.get_secret_value()),
+                avatar_url=get_avatar_url(payload.name),
+                role=UserRole.VIEWER,
+            )
+            return self.user_repository.create_user(user)

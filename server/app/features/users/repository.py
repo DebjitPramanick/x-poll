@@ -1,6 +1,9 @@
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from ...core.pagination.params import PaginationParams
+from ...core.pagination.service import paginate
+
 from .models import User, UserSession
 
 
@@ -27,6 +30,17 @@ class UserRepository:
                 UserSession.refresh_token_hash == token_hash,
                 UserSession.revoked_at.is_(None),
             )
+        )
+
+    def get_all_users(self, params: PaginationParams):
+        statement = select(User)
+
+        return paginate(
+            self.db,
+            statement,
+            params,
+            sort_column=User.created_at,
+            tie_breaker=User.id,
         )
 
     def create_user(self, user: User) -> User:
