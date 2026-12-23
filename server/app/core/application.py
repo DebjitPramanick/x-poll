@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from ..core.middlewares import RequestTimingMiddleware
 
 
 from ..core.exceptions import (
@@ -34,6 +35,8 @@ def create_app():
         ],  # Specifies which HTTP methods are permitted for cross-origin requests
         allow_credentials=True,  # For credentialed CORS requests, browsers require a specific allowed origin rather than a wildcard origin
     )
+
+    app.add_middleware(RequestTimingMiddleware)
 
     app.add_exception_handler(
         AppException,

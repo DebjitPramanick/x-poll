@@ -64,6 +64,7 @@ shellingham==1.5.4
 six==1.17.0
 SQLAlchemy==2.1.10
 starlette==1.11.2
+structlog==26.1.0
 truststore==0.10.5
 typer==0.29.5
 typing-inspection==0.4.5
