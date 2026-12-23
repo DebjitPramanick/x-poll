@@ -33,6 +33,16 @@ class PollService:
     def get_owner_polls_stats(self, owner_id: str):
         return self.repository.get_owner_polls_stats(owner_id)
 
+    def get_votes_stats_for_poll(self, poll_id: str, user_id: str):
+        poll = self.repository.get_by_id(poll_id)
+
+        if not poll:
+            raise AppException(
+                code=ErrorCode.RESOURCE_NOT_FOUND, message="Poll not found."
+            )
+
+        return self.repository.get_votes_stats_for_poll(poll, user_id)
+
     def get_poll(self, poll_id: str) -> Poll:
         poll = self.repository.get_by_id(poll_id)
         if poll is None:

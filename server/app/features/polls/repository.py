@@ -9,6 +9,7 @@ from .schemas import (
     PollCreate,
     PollVoteCreate,
     PollVoteSelectionCreate,
+    PollVotesStatsResponse,
     UserPollsStatsResponse,
 )
 
@@ -80,6 +81,72 @@ class PollRepository:
             total_active=result.total_active,
             total_upcoming=result.total_upcoming,
             total_ended=result.total_ended,
+        )
+
+    def get_votes_stats_for_poll(self, poll: Poll, user_id: str):
+
+        totals = self.db.execute(
+            select(
+                func.count(func.distinct(Vote.id)),
+                func.count(VoteSelection.id),
+            )
+            .select_from(Vote)
+            .outerjoin(VoteSelection, VoteSelection.vote_id == Vote.id)
+            .where(Vote.poll_id == poll.id)
+        ).one()
+
+        total_votes, total_selections = totals
+
+        option_rows = self.db.execute(
+            select(
+                PollOption.id,
+                PollOption.text,
+                PollOption.position,
+                func.count(VoteSelection.id).label("votes"),
+            )
+            .select_from(PollOption)
+            .outerjoin(VoteSelection, VoteSelection.option_id == PollOption.id)
+            .outerjoin(Vote, Vote.id == VoteSelection.vote_id)
+            .where(PollOption.poll_id == poll.id)
+            .group_by(PollOption.id, PollOption.text, PollOption.position)
+            .order_by(PollOption.position, PollOption.id)
+        ).all()
+
+        options = [
+            {
+                "id": row.id,
+                "text": row.text,
+                "position": row.position,
+                "votes": row.votes,
+                "percentage": (
+                    round(row.votes / total_votes * 100) if total_votes else 0.0
+                ),
+            }
+            for row in option_rows
+        ]
+        highest_vote_count = max((option["votes"] for option in options), default=0)
+        leading_options = [
+            {
+                "option_id": option["id"],
+                "text": option["text"],
+                "votes": option["votes"],
+            }
+            for option in options
+            if highest_vote_count > 0 and option["votes"] == highest_vote_count
+        ]
+
+        user_vote = self.db.scalar(
+            select(Vote).where(Vote.poll_id == poll.id, Vote.voter_id == user_id)
+        )
+
+        return PollVotesStatsResponse(
+            poll_id=poll.id,
+            poll_type=poll.type,
+            total_votes=total_votes,
+            total_selections=total_selections,
+            leading_options=leading_options,
+            options=options,
+            user_vote=user_vote,
         )
 
     def get_by_id(self, poll_id: str) -> Poll | None:

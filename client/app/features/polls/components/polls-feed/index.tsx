@@ -28,8 +28,8 @@ const PollsFeed = () => {
       setPolls((current) =>
         isInitialPage ? page.items : [...current, ...page.items],
       );
-      setCursor(page.next_cursor ?? undefined);
-      setHasNext(page.has_next);
+      setCursor(page.nextCursor ?? undefined);
+      setHasNext(page.hasNext);
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : 'Failed to load polls.',
@@ -53,7 +53,10 @@ const PollsFeed = () => {
 
   if (isInitialLoading) {
     return (
-      <div className="flex min-h-64 items-center justify-center" aria-live="polite">
+      <div
+        className="flex min-h-64 items-center justify-center"
+        aria-live="polite"
+      >
         <Spinner />
         <span className="sr-only">Loading active polls</span>
       </div>
@@ -103,7 +106,9 @@ const PollsFeed = () => {
       {error && (
         <Card role="alert" className="border-destructive/20">
           <CardContent className="flex flex-col items-center gap-3 p-5 text-center">
-            <Muted className="text-destructive">Couldn’t load more polls: {error}</Muted>
+            <Muted className="text-destructive">
+              Couldn’t load more polls: {error}
+            </Muted>
             <Button onClick={() => cursor && void loadPage(cursor)}>
               <RefreshCw aria-hidden="true" />
               Retry
@@ -112,7 +117,11 @@ const PollsFeed = () => {
         </Card>
       )}
       {hasNext && !error && (
-        <div ref={triggerRef} className="flex min-h-12 items-center justify-center" aria-live="polite">
+        <div
+          ref={triggerRef}
+          className="flex min-h-12 items-center justify-center"
+          aria-live="polite"
+        >
           {isLoadingMore && <Spinner />}
         </div>
       )}

@@ -1,5 +1,11 @@
 import { getNowISO } from '@/lib/date';
-import type { MyPollsStats, Poll, PollCreate, PollVote } from '../types';
+import type {
+  MyPollsStats,
+  Poll,
+  PollCreate,
+  PollVote,
+  PollVotesStats,
+} from '../types';
 import { db } from '@/database';
 import type { PollRepository } from './poll.repository';
 import { apiFetch } from '@/lib/api';
@@ -144,6 +150,25 @@ export class APIPollRepository implements PollRepository {
   ): Promise<CursorPage<PollVote>> {
     const response: APIResponse<CursorPage<PollVote>> = await apiFetch(
       `/polls/${pollId}/votes`,
+      {
+        method: 'GET',
+        ...options,
+      },
+    );
+
+    if (response.error) {
+      throw new HTTPError(response.error);
+    }
+
+    return response.data;
+  }
+
+  async getVotesStatsForPoll(
+    pollId: string,
+    options?: RequestInit,
+  ): Promise<PollVotesStats> {
+    const response: APIResponse<PollVotesStats> = await apiFetch(
+      `/polls/${pollId}/votes/stats`,
       {
         method: 'GET',
         ...options,

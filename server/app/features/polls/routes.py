@@ -11,6 +11,7 @@ from ...features.users.enums import UserRole
 from ...schemas.auth import AuthContext
 
 from .schemas import (
+    PollVotesStatsResponse,
     UserPollsStatsResponse,
     PollCreate,
     PollResponse,
@@ -160,3 +161,16 @@ def get_votes_for_poll(
 ):
     votes = PollService(db).get_votes_for_poll(poll_id, pagination)
     return APIResponse(data=votes)
+
+
+@router.get(
+    "/polls/{poll_id}/votes/stats",
+    response_model=APIResponse[PollVotesStatsResponse],
+    status_code=status.HTTP_200_OK,
+)
+def get_poll_votes_stats(poll_id: str, db: db_dependency, context: auth_dependency):
+    current_user = context.user
+    polls_votes_stats = PollService(db).get_votes_stats_for_poll(
+        poll_id, current_user.id
+    )
+    return APIResponse(data=polls_votes_stats)

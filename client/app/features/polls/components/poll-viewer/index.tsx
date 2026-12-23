@@ -5,8 +5,12 @@ import { useSelector } from 'react-redux';
 import { CalendarClock, ChartNoAxesColumn, Vote } from 'lucide-react';
 import { H2, H3, Muted, P, Small } from '@/components/typography';
 import { Badge, Card, CardContent } from '@/components/ui';
-import { selectStats } from '../../redux';
-import type { Poll, PollVote, SubmitVotePayload } from '../../types';
+import type {
+  Poll,
+  PollVote,
+  PollVotesStats,
+  SubmitVotePayload,
+} from '../../types';
 import { PollChoices, PollStatus } from '../../constants';
 import { getPollStatus, getPollStatusBadgeConfig } from '../../utils';
 import { PollVotingCard } from './poll-voting-card';
@@ -16,6 +20,7 @@ import { formatDateTime } from '@/lib/date';
 type PollDetailsProps = {
   poll: Poll;
   votes: PollVote[];
+  votesStats: PollVotesStats;
   onSubmitVote: (payload: SubmitVotePayload) => Promise<void>;
 };
 
@@ -27,9 +32,11 @@ const CHART_COLORS = [
   'color-mix(in srgb, var(--primary) 12%, var(--card))',
 ];
 
-export function PollDetails({ poll, votes, onSubmitVote }: PollDetailsProps) {
-  const { totalVotes, optionIdToVotes } = useSelector(selectStats);
-
+export function PollDetails({
+  poll,
+  votesStats,
+  onSubmitVote,
+}: PollDetailsProps) {
   const { pollStatus, statusBadgeConfig } = useMemo(() => {
     const status = getPollStatus(poll);
     return {
@@ -38,32 +45,20 @@ export function PollDetails({ poll, votes, onSubmitVote }: PollDetailsProps) {
     };
   }, [poll]);
 
-  const submittedVote = {}; // TODO: Revisit this logic
+  const { totalVotes, totalSelections, userVote, options } = votesStats;
 
   const canSeeResults =
-    (poll.settings.showResultsBeforeEnd && !!submittedVote) ||
+    (poll.settings.showResultsBeforeEnd && !!userVote) ||
     pollStatus === PollStatus.ENDED;
 
-  const resultItems = poll.options.map((option, index) => ({
-    id: option.id,
-    text: option.text,
-    count: optionIdToVotes[option.id]?.length ?? 0,
-    percentage:
-      totalVotes > 0
-        ? Math.round(
-            ((optionIdToVotes[option.id]?.length ?? 0) / totalVotes) * 100,
-          )
-        : 0,
+  const resultItems = options.map((option, index) => ({
+    ...option,
     color: CHART_COLORS[index % CHART_COLORS.length],
   }));
 
-  const totalSelections = resultItems.reduce(
-    (sum, item) => sum + item.count,
-    0,
-  );
   let chartOffset = 0;
   const chartStops = resultItems.map((item) => {
-    const slice = totalSelections ? (item.count / totalSelections) * 100 : 0;
+    const slice = totalSelections ? (item.votes / totalSelections) * 100 : 0;
     const start = chartOffset;
     chartOffset += slice;
     return `${item.color} ${start}% ${chartOffset}%`;
@@ -146,7 +141,11 @@ export function PollDetails({ poll, votes, onSubmitVote }: PollDetailsProps) {
             </div>
           </section>
 
-          <PollVotingCard poll={poll} onSubmitVote={onSubmitVote} />
+          <PollVotingCard
+            poll={poll}
+            votesStats={votesStats}
+            onSubmitVote={onSubmitVote}
+          />
         </CardContent>
       </Card>
 
@@ -192,7 +191,7 @@ export function PollDetails({ poll, votes, onSubmitVote }: PollDetailsProps) {
                     <Small className="shrink-0 text-sm tabular-nums">
                       {item.percentage}%{' '}
                       <span className="text-muted-foreground">
-                        ({item.count})
+                        ({item.votes})
                       </span>
                     </Small>
                   </li>

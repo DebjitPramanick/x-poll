@@ -2,9 +2,8 @@ import type {
   MyPollsStats,
   Poll,
   PollCreate,
-  PollOption,
   PollVote,
-  PollVoteSelection,
+  PollVotesStats,
   SubmitVotePayload,
 } from '../types';
 import type { PollRepository } from '../repositories';
@@ -62,21 +61,10 @@ export class PollService {
     return this.repository.getVotesForPoll(poll_id, options);
   }
 
-  async getPollOptions(id: string): Promise<PollOption[] | null> {
-    return [];
-  }
-
-  async getPollVotes(
-    pollId: string,
-    voterId?: string,
-  ): Promise<{
-    votes: PollVote[];
-    selections: PollVoteSelection[];
-    submittedVote?: PollVote;
-  }> {
-    return {
-      votes: [],
-      selections: [],
-    };
+  async getVotesStatsForPoll(
+    poll_id: string,
+    options?: RequestInit,
+  ): Promise<PollVotesStats> {
+    return this.repository.getVotesStatsForPoll(poll_id, options);
   }
 }

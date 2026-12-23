@@ -1,31 +1,32 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Loader2, LockKeyhole, Vote } from 'lucide-react';
 import { PollOptionItem } from './poll-option-item';
 import { PollResults } from './poll-results';
 import { Button, Card, CardContent } from '@/components/ui';
 import { H3, Muted } from '@/components/typography';
-import { Poll, SubmitVotePayload } from '../../types';
+import { Poll, PollVote, PollVotesStats, SubmitVotePayload } from '../../types';
 import { getPollStatus } from '../../utils';
 import { getErrorMsg } from '@/lib/generic';
 import { PollChoices, PollStatus } from '../../constants';
 
 type PollVotingCardProps = {
   poll: Poll;
+  votesStats: PollVotesStats;
   onSubmitVote: (payload: SubmitVotePayload) => Promise<void>;
 };
 
-export function PollVotingCard({ poll, onSubmitVote }: PollVotingCardProps) {
+export function PollVotingCard({
+  poll,
+  votesStats,
+  onSubmitVote,
+}: PollVotingCardProps) {
+  const { userVote } = votesStats;
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const pollStatus = getPollStatus(poll);
-
-  const canVote = pollStatus === PollStatus.ACTIVE && !hasSubmitted;
-  const isMultipleChoice = poll.type === PollChoices.MULTIPLE_CHOICE;
 
   const handleOptionSelect = (optionId: string) => {
     if (!canVote || isSubmitting) return;
@@ -77,17 +78,20 @@ export function PollVotingCard({ poll, onSubmitVote }: PollVotingCardProps) {
     }
   };
 
-  // TODO: Revisit this when REST API will return submitted vote details
-  // useEffect(() => {
-  //   if (voteSelections.length && submittedVote) {
-  //     const selectionIds = voteSelections
-  //       .filter((selection) => selection.voteId === submittedVote.id)
-  //       .map((selection) => selection.optionId);
-  //     // eslint-disable-next-line react-hooks/set-state-in-effect
-  //     setSelectedOptionIds(selectionIds);
-  //     setHasSubmitted(true);
-  //   }
-  // }, [submittedVote, voteSelections]);
+  useEffect(() => {
+    if (userVote) {
+      const selectionIds = userVote.selections
+        .filter((selection) => selection.voteId === userVote.id)
+        .map((selection) => selection.optionId);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSelectedOptionIds(selectionIds);
+      setHasSubmitted(true);
+    }
+  }, [userVote]);
+
+  const pollStatus = useMemo(() => {
+    return getPollStatus(poll);
+  }, [poll]);
 
   const showResults = useMemo(() => {
     const showResultsBeforeEnd = poll.settings.showResultsBeforeEnd;
@@ -97,15 +101,16 @@ export function PollVotingCard({ poll, onSubmitVote }: PollVotingCardProps) {
     return pollStatus === PollStatus.ENDED;
   }, [hasSubmitted, pollStatus, poll.settings.showResultsBeforeEnd]);
 
+  const canVote = pollStatus === PollStatus.ACTIVE && !hasSubmitted;
+  const isMultipleChoice = poll.type === PollChoices.MULTIPLE_CHOICE;
+  const showSubmitBtn = pollStatus === PollStatus.ACTIVE && !hasSubmitted;
+
   return (
     <Card className="gap-0 rounded-none border-0 bg-transparent py-0 shadow-none ring-0">
       <CardContent className="space-y-4 px-0">
         {showResults ? (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <PollResults
-              poll={poll}
-              selectedOptionIds={hasSubmitted ? selectedOptionIds : []}
-            />
+            <PollResults votesStats={votesStats} />
           </div>
         ) : (
           <>
@@ -134,7 +139,7 @@ export function PollVotingCard({ poll, onSubmitVote }: PollVotingCardProps) {
               </div>
             )}
 
-            {pollStatus === PollStatus.ACTIVE && (
+            {showSubmitBtn && (
               <Button
                 type="button"
                 onClick={handleSubmit}

@@ -73,3 +73,23 @@ export interface MyPollsStats {
   totalUpcoming: number;
   totalEnded: number;
 }
+
+export interface PollVotesStats {
+  pollId: string;
+  pollType: PollChoicesType;
+  totalVotes: number;
+  totalSelections: number;
+  leadingOptions: {
+    optionId: string;
+    text: string;
+    votes: number;
+  }[];
+  options: {
+    id: string;
+    text: string;
+    position: number;
+    votes: number;
+    percentage: number;
+  }[];
+  userVote: PollVote | null;
+}

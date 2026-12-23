@@ -5,6 +5,7 @@ import {
   PollDetails,
   pollService,
   PollVote,
+  PollVotesStats,
   type SubmitVotePayload,
 } from '@/features/polls';
 import { getErrorMsg } from '@/lib/generic';
@@ -22,12 +23,12 @@ export default function PollDetailsPage({
   poll: currentPoll,
 }: PollDetailsPageProps) {
   const [votes, setVotes] = useState<PollVote[]>([]);
+  const [votesStats, setVotesStats] = useState<PollVotesStats | null>(null);
 
   const handleSubmitVote = async (payload: SubmitVotePayload) => {
     try {
       await pollService.submitVote(payload);
       await fetchVotesForPoll();
-      // await getPollDetails();
     } catch (error) {
       const msg = getErrorMsg(
         error,
@@ -43,6 +44,16 @@ export default function PollDetailsPage({
       setVotes(response.items);
     } catch (error) {
       const msg = getErrorMsg(error, 'Failed to load votes for poll.');
+      toast.error(msg);
+    }
+  };
+
+  const fetchVotesStatsForPoll = async () => {
+    try {
+      const response = await pollService.getVotesStatsForPoll(currentPoll.id);
+      setVotesStats(response);
+    } catch (error) {
+      const msg = getErrorMsg(error, 'Failed to load votes stats for poll.');
       toast.error(msg);
     }
   };
@@ -64,7 +75,13 @@ export default function PollDetailsPage({
 
   useEffect(() => {
     fetchVotesForPoll();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchVotesStatsForPoll();
   }, []);
+
+  if (!votesStats) {
+    return null;
+  }
 
   return (
     <>
@@ -81,6 +98,7 @@ export default function PollDetailsPage({
       <PollDetails
         poll={currentPoll}
         votes={votes}
+        votesStats={votesStats}
         onSubmitVote={handleSubmitVote}
       />
       ;
