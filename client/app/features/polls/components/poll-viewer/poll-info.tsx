@@ -5,10 +5,10 @@ import { CalendarClock, CircleHelp, Hourglass } from 'lucide-react';
 import { PollChoices, PollStatus } from '../../constants';
 import { getPollStatus, getVotingStatusBadgeConfig } from '../../utils';
 import { getTimeRemaining } from '@/lib/date';
-import { Poll } from '../../types';
+import { PollWithOptions } from '../../types';
 
 interface PollInfoProps {
-  poll: Poll;
+  poll: PollWithOptions;
 }
 
 export const PollInfo = ({ poll }: PollInfoProps) => {

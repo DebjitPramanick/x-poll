@@ -1,11 +1,11 @@
 'use client';
 
 import {
-  Poll,
   PollDetails,
   pollService,
   PollVote,
   PollVotesStats,
+  PollWithOptions,
   type SubmitVotePayload,
 } from '@/features/polls';
 import { getErrorMsg } from '@/lib/generic';
@@ -16,7 +16,7 @@ import { Button } from '@/components/ui';
 import { Share2 } from 'lucide-react';
 
 interface PollDetailsPageProps {
-  poll: Poll;
+  poll: PollWithOptions;
 }
 
 export default function PollDetailsPage({

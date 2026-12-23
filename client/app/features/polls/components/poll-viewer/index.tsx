@@ -1,14 +1,13 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
 import { CalendarClock, ChartNoAxesColumn, Vote } from 'lucide-react';
 import { H2, H3, Muted, P, Small } from '@/components/typography';
 import { Badge, Card, CardContent } from '@/components/ui';
 import type {
-  Poll,
   PollVote,
   PollVotesStats,
+  PollWithOptions,
   SubmitVotePayload,
 } from '../../types';
 import { PollChoices, PollStatus } from '../../constants';
@@ -18,7 +17,7 @@ import { PollInfo } from './poll-info';
 import { formatDateTime } from '@/lib/date';
 
 type PollDetailsProps = {
-  poll: Poll;
+  poll: PollWithOptions;
   votes: PollVote[];
   votesStats: PollVotesStats;
   onSubmitVote: (payload: SubmitVotePayload) => Promise<void>;
