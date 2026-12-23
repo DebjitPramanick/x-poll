@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 
+const apiUrl = process.env.API_URL || 'http://localhost:8000/api';
+
 const nextConfig: NextConfig = {
   /* config options here */
   reactStrictMode: false,
@@ -20,7 +22,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://localhost:8000/api/:path*',
+        destination: `${apiUrl}/:path*`,
       },
     ];
   },
