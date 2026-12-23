@@ -1,10 +1,12 @@
 import { getNowISO } from '@/lib/date';
 import type {
+  FeedPoll,
   MyPollsStats,
   Poll,
   PollCreate,
   PollVote,
   PollVotesStats,
+  PollWithOptions,
 } from '../types';
 import { db } from '@/database';
 import type { PollRepository } from './poll.repository';
@@ -21,10 +23,10 @@ export class APIPollRepository implements PollRepository {
   async getActivePolls(
     cursor?: string,
     options?: RequestInit,
-  ): Promise<CursorPage<Poll>> {
+  ): Promise<CursorPage<FeedPoll>> {
     const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
-    const response: APIResponse<CursorPage<Poll>> = await apiFetch(
-      `/polls/active${query}`,
+    const response: APIResponse<CursorPage<FeedPoll>> = await apiFetch(
+      `/polls/feed${query}`,
       {
         method: 'GET',
         ...options,
@@ -75,11 +77,14 @@ export class APIPollRepository implements PollRepository {
     return response.data;
   }
 
-  async getById(id: string, options?: RequestInit): Promise<Poll> {
-    const response: APIResponse<Poll> = await apiFetch(`/polls/${id}`, {
-      method: 'GET',
-      ...options,
-    });
+  async getById(id: string, options?: RequestInit): Promise<PollWithOptions> {
+    const response: APIResponse<PollWithOptions> = await apiFetch(
+      `/polls/${id}`,
+      {
+        method: 'GET',
+        ...options,
+      },
+    );
 
     if (response.error) {
       throw new HTTPError(response.error);

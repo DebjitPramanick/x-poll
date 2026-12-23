@@ -1,13 +1,15 @@
 import { Muted } from '@/components/typography';
-import { PollVotesStats } from '../../types';
+import { PollOptionsStats, PollVote } from '../../types';
 
 type PollResultsProps = {
-  votesStats: PollVotesStats;
+  optionStats: PollOptionsStats[];
+  userVote?: PollVote | null;
 };
 
-export function PollResults({ votesStats }: PollResultsProps) {
-  const { options, userVote } = votesStats;
-
+export function PollResults({
+  optionStats,
+  userVote = null,
+}: PollResultsProps) {
   const selectedOptionIds: Record<string, boolean> =
     userVote?.selections.reduce(
       (prev, selection) => {
@@ -19,7 +21,7 @@ export function PollResults({ votesStats }: PollResultsProps) {
 
   return (
     <div className="space-y-3">
-      {options.map((option) => {
+      {optionStats.map((option) => {
         const { id: optionId, text, percentage: votePercentage } = option;
 
         const wasSelected = selectedOptionIds[optionId];
@@ -34,19 +36,6 @@ export function PollResults({ votesStats }: PollResultsProps) {
               className={`${wasSelected ? 'bg-coral/10' : 'bg-black/10'} absolute top-0 left-0 h-full`}
               style={{ width: `${percentage}%` }}
             ></div>
-            <div
-              className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${
-                wasSelected
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-muted-foreground/40 text-transparent'
-              }`}
-            >
-              {/* {wasSelected ? (
-                <Check className="size-3" />
-              ) : (
-                <Circle className="size-4" />
-              )} */}
-            </div>
 
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex items-center justify-between gap-3">

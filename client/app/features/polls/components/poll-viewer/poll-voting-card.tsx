@@ -6,7 +6,7 @@ import { PollOptionItem } from './poll-option-item';
 import { PollResults } from './poll-results';
 import { Button, Card, CardContent } from '@/components/ui';
 import { H3, Muted } from '@/components/typography';
-import { Poll, PollVote, PollVotesStats, SubmitVotePayload } from '../../types';
+import { Poll, PollVotesStats, SubmitVotePayload } from '../../types';
 import { getPollStatus } from '../../utils';
 import { getErrorMsg } from '@/lib/generic';
 import { PollChoices, PollStatus } from '../../constants';
@@ -110,7 +110,10 @@ export function PollVotingCard({
       <CardContent className="space-y-4 px-0">
         {showResults ? (
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <PollResults votesStats={votesStats} />
+            <PollResults
+              optionStats={votesStats.options}
+              userVote={votesStats.userVote}
+            />
           </div>
         ) : (
           <>

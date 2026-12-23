@@ -6,11 +6,11 @@ import { H2, Muted } from '@/components/typography';
 import { Button, Card, CardContent, Spinner } from '@/components/ui';
 import { useInfiniteScroll } from '@/hooks';
 import { pollService } from '../../services';
-import type { Poll } from '../../types';
+import type { FeedPoll } from '../../types';
 import { PollCard } from './components/poll-card';
 
 const PollsFeed = () => {
-  const [polls, setPolls] = useState<Poll[]>([]);
+  const [polls, setPolls] = useState<FeedPoll[]>([]);
   const [cursor, setCursor] = useState<string | undefined>();
   const [hasNext, setHasNext] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);

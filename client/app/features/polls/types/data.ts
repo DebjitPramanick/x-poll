@@ -27,12 +27,19 @@ export interface Poll {
   endDate: string;
   settings: PollSettings;
   owner: User;
-  votes: PollVote[];
-  options: PollOption[];
   createdAt: string;
   updatedAt?: string;
 }
 
+export interface FeedPoll extends Poll {
+  options: PollOptionsStats[];
+  totalVotes: number;
+  userVote: PollVote;
+}
+
+export interface PollWithOptions extends Poll {
+  options: PollOption[];
+}
 export interface PollSettings {
   allowMultipleSelections: boolean;
   maxSelections?: number;
@@ -74,6 +81,13 @@ export interface MyPollsStats {
   totalEnded: number;
 }
 
+export interface PollOptionsStats {
+  id: string;
+  text: string;
+  position: number;
+  votes: number;
+  percentage: number;
+}
 export interface PollVotesStats {
   pollId: string;
   pollType: PollChoicesType;
@@ -84,12 +98,6 @@ export interface PollVotesStats {
     text: string;
     votes: number;
   }[];
-  options: {
-    id: string;
-    text: string;
-    position: number;
-    votes: number;
-    percentage: number;
-  }[];
+  options: PollOptionsStats[];
   userVote: PollVote | null;
 }

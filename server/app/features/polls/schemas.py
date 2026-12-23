@@ -38,6 +38,77 @@ class PollOptionResponse(PollOptionBase):
     model_config = ConfigDict(from_attributes=True)
 
 
+class PollVoteSelectionBase(BaseModel):
+    vote_id: StrictStr
+    option_id: StrictStr
+
+
+class PollVoteSelectionCreate(PollVoteSelectionBase):
+    pass
+
+
+class PollVoteSelectionResponse(PollVoteSelectionBase):
+    id: StrictStr
+    option: PollOptionResponse
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PollVoteBase(BaseModel):
+    poll_id: StrictStr
+    voter_id: StrictStr
+
+
+class PollVoteCreate(PollVoteBase):
+    pass
+
+
+class PollVoteSubmission(BaseModel):
+    poll_id: StrictStr
+    option_ids: list[StrictStr] = Field(min_length=1)
+
+
+class PollVoteResponse(PollVoteBase):
+    id: StrictStr
+    created_at: datetime
+    updated_at: datetime
+    selections: list[PollVoteSelectionResponse] = Field(default_factory=list)
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class LeadingOptionResponse(BaseModel):
+    option_id: str
+    text: str
+    votes: int
+
+
+class PollOptionStatsResponse(BaseModel):
+    id: str
+    text: str
+    position: int
+    votes: int
+    percentage: float
+
+
+class PollVotesStatsResponse(BaseModel):
+    poll_id: StrictStr
+    poll_type: PollChoiceEnum
+    total_votes: StrictInt
+    total_selections: StrictInt
+    leading_options: list[LeadingOptionResponse] = Field(default_factory=list)
+    options: list[PollOptionStatsResponse] = Field(default_factory=list)
+    user_vote: PollVoteResponse | None = None
+
+
+class UserPollsStatsResponse(BaseModel):
+    total: int
+    total_active: int
+    total_upcoming: int
+    total_ended: int
+
+
 class PollInputBase(BaseModel):
     title: StrictStr = Field(min_length=5, max_length=150)
     description: StrictStr | None = Field(default=None, max_length=500)
@@ -58,6 +129,14 @@ class PollResponse(PollBase):
     owner: UserResponse
     created_at: datetime
     updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PollWithOptionStatsResponse(PollResponse):
+    options: list[PollOptionStatsResponse] = Field(default_factory=list)
+    total_votes: StrictInt
+    user_vote: PollVoteResponse | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -152,74 +231,3 @@ class PollUpdate(BaseModel):
                 )
 
         return self
-
-
-class PollVoteSelectionBase(BaseModel):
-    vote_id: StrictStr
-    option_id: StrictStr
-
-
-class PollVoteSelectionCreate(PollVoteSelectionBase):
-    pass
-
-
-class PollVoteSelectionResponse(PollVoteSelectionBase):
-    id: StrictStr
-    option: PollOptionResponse
-    created_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class PollVoteBase(BaseModel):
-    poll_id: StrictStr
-    voter_id: StrictStr
-
-
-class PollVoteCreate(PollVoteBase):
-    pass
-
-
-class PollVoteSubmission(BaseModel):
-    poll_id: StrictStr
-    option_ids: list[StrictStr] = Field(min_length=1)
-
-
-class PollVoteResponse(PollVoteBase):
-    id: StrictStr
-    created_at: datetime
-    updated_at: datetime
-    selections: list[PollVoteSelectionResponse] = Field(default_factory=list)
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class LeadingOptionResponse(BaseModel):
-    option_id: str
-    text: str
-    votes: int
-
-
-class PollOptionStatsResponse(BaseModel):
-    id: str
-    text: str
-    position: int
-    votes: int
-    percentage: float
-
-
-class PollVotesStatsResponse(BaseModel):
-    poll_id: StrictStr
-    poll_type: PollChoiceEnum
-    total_votes: StrictInt
-    total_selections: StrictInt
-    leading_options: list[LeadingOptionResponse] = Field(default_factory=list)
-    options: list[PollOptionStatsResponse] = Field(default_factory=list)
-    user_vote: PollVoteResponse | None = None
-
-
-class UserPollsStatsResponse(BaseModel):
-    total: int
-    total_active: int
-    total_upcoming: int
-    total_ended: int

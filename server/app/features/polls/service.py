@@ -24,8 +24,8 @@ class PollService:
         self.user_repository = UserRepository(db)
         self.db = db
 
-    def get_active_polls(self, params: PaginationParams):
-        return self.repository.get_active(params)
+    def get_polls_feed(self, params: PaginationParams, user_id: str):
+        return self.repository.get_polls_feed(params, user_id)
 
     def get_polls_by_owner(self, owner_id: str, params: PaginationParams):
         return self.repository.get_by_owner(owner_id, params)

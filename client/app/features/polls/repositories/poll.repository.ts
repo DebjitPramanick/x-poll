@@ -1,10 +1,12 @@
 import { CursorPage, OffsetPage } from '@/types';
 import type {
+  FeedPoll,
   MyPollsStats,
   Poll,
   PollCreate,
   PollVote,
   PollVotesStats,
+  PollWithOptions,
 } from '../types';
 
 export interface PollRepository {
@@ -13,13 +15,13 @@ export interface PollRepository {
   getActivePolls(
     cursor?: string,
     options?: RequestInit,
-  ): Promise<CursorPage<Poll>>;
+  ): Promise<CursorPage<FeedPoll>>;
 
   getMyPolls(page: number, options?: RequestInit): Promise<OffsetPage<Poll>>;
 
   getMyPollsStats(options?: RequestInit): Promise<MyPollsStats>;
 
-  getById(pollId: string, options?: RequestInit): Promise<Poll>;
+  getById(pollId: string, options?: RequestInit): Promise<PollWithOptions>;
 
   create(poll: PollCreate): Promise<Poll>;
 

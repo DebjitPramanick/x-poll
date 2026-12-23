@@ -1,9 +1,11 @@
 import type {
+  FeedPoll,
   MyPollsStats,
   Poll,
   PollCreate,
   PollVote,
   PollVotesStats,
+  PollWithOptions,
   SubmitVotePayload,
 } from '../types';
 import type { PollRepository } from '../repositories';
@@ -19,7 +21,7 @@ export class PollService {
   async getActivePolls(
     cursor?: string,
     options?: RequestInit,
-  ): Promise<CursorPage<Poll>> {
+  ): Promise<CursorPage<FeedPoll>> {
     return this.repository.getActivePolls(cursor, options);
   }
 
@@ -34,7 +36,7 @@ export class PollService {
     return this.repository.getMyPollsStats(options);
   }
 
-  async getById(id: string, options?: RequestInit): Promise<Poll> {
+  async getById(id: string, options?: RequestInit): Promise<PollWithOptions> {
     return this.repository.getById(id, options);
   }
 

@@ -12,6 +12,7 @@ from ...schemas.auth import AuthContext
 
 from .schemas import (
     PollVotesStatsResponse,
+    PollWithOptionStatsResponse,
     UserPollsStatsResponse,
     PollCreate,
     PollResponse,
@@ -28,17 +29,17 @@ router = APIRouter()
 
 
 @router.get(
-    "/polls/active",
-    response_model=APIResponse[CursorPage[PollResponse]],
+    "/polls/feed",
+    response_model=APIResponse[CursorPage[PollWithOptionStatsResponse]],
     response_model_exclude_none=True,
     status_code=status.HTTP_200_OK,
 )
-def get_active_polls(
+def get_polls_feed(
     db: db_dependency,
-    _: auth_dependency,
+    context: auth_dependency,
     pagination: cursor_pagination,
 ):
-    active_polls = PollService(db).get_active_polls(pagination)
+    active_polls = PollService(db).get_polls_feed(pagination, context.user.id)
     return APIResponse(data=active_polls)
 
 
