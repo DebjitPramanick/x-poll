@@ -1,5 +1,5 @@
 import { getNowISO } from '@/lib/date';
-import type { Poll, PollCreate, PollVote } from '../types';
+import type { MyPollsStats, Poll, PollCreate, PollVote } from '../types';
 import { db } from '@/database';
 import type { PollRepository } from './poll.repository';
 import { apiFetch } from '@/lib/api';
@@ -12,9 +12,37 @@ export class APIPollRepository implements PollRepository {
     return [];
   }
 
-  async getActivePolls(options?: RequestInit): Promise<CursorPage<Poll>> {
-    const response: APIResponse<CursorPage<Poll>> = await apiFetch(
-      '/polls/active',
+  async getActivePolls(
+    cursor?: string,
+    options?: RequestInit,
+  ): Promise<CursorPage<Poll>> {
+    const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
+    const response: APIResponse<
+      CursorPage<Poll> & {
+        nextCursor?: string | null;
+        hasNext?: boolean;
+        hasPrevious?: boolean;
+      }
+    > = await apiFetch(`/polls/active${query}`, {
+      method: 'GET',
+      ...options,
+    });
+
+    if (response.error) {
+      throw new HTTPError(response.error);
+    }
+
+    return {
+      ...response.data,
+      next_cursor: response.data.nextCursor ?? response.data.next_cursor,
+      has_next: response.data.hasNext ?? response.data.has_next,
+      has_previous: response.data.hasPrevious ?? response.data.has_previous,
+    };
+  }
+
+  async getMyPolls(options?: RequestInit): Promise<OffsetPage<Poll>> {
+    const response: APIResponse<OffsetPage<Poll>> = await apiFetch(
+      '/polls/my-polls',
       {
         method: 'GET',
         ...options,
@@ -28,9 +56,9 @@ export class APIPollRepository implements PollRepository {
     return response.data;
   }
 
-  async getMyPolls(options?: RequestInit): Promise<OffsetPage<Poll>> {
-    const response: APIResponse<OffsetPage<Poll>> = await apiFetch(
-      '/polls/my-polls',
+  async getMyPollsStats(options?: RequestInit): Promise<MyPollsStats> {
+    const response: APIResponse<MyPollsStats> = await apiFetch(
+      '/polls/my-polls/stats',
       {
         method: 'GET',
         ...options,

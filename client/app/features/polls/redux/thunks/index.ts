@@ -7,13 +7,6 @@ export const fetchPolls = createAsyncThunk('poll/fetchPolls', async () => {
   return pollService.getAll();
 });
 
-export const fetchActivePolls = createAsyncThunk(
-  'poll/fetchActivePolls',
-  async () => {
-    return pollService.getActivePolls();
-  },
-);
-
 export const fetchMyPolls = createAsyncThunk('poll/fetchMyPolls', async () => {
   return pollService.getMyPolls();
 });

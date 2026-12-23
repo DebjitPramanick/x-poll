@@ -30,6 +30,9 @@ class PollService:
     def get_polls_by_owner(self, owner_id: str, params: PaginationParams):
         return self.repository.get_by_owner(owner_id, params)
 
+    def get_owner_polls_stats(self, owner_id: str):
+        return self.repository.get_owner_polls_stats(owner_id)
+
     def get_poll(self, poll_id: str) -> Poll:
         poll = self.repository.get_by_id(poll_id)
         if poll is None:

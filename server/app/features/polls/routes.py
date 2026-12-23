@@ -11,6 +11,7 @@ from ...features.users.enums import UserRole
 from ...schemas.auth import AuthContext
 
 from .schemas import (
+    UserPollsStatsResponse,
     PollCreate,
     PollResponse,
     PollUpdate,
@@ -45,7 +46,7 @@ def get_active_polls(
     response_model=APIResponse[OffsetPage[PollResponse]],
     status_code=status.HTTP_200_OK,
 )
-def get_active_polls(
+def get_my_polls(
     db: db_dependency,
     pagination: offset_pagination,
     context: AuthContext = Depends(require_roles(UserRole.ADMIN, UserRole.CREATOR)),
@@ -53,6 +54,20 @@ def get_active_polls(
     current_user = context.user
     my_polls = PollService(db).get_polls_by_owner(current_user.id, pagination)
     return APIResponse(data=my_polls)
+
+
+@router.get(
+    "/polls/my-polls/stats",
+    response_model=APIResponse[UserPollsStatsResponse],
+    status_code=status.HTTP_200_OK,
+)
+def get_my_polls_stats(
+    db: db_dependency,
+    context: AuthContext = Depends(require_roles(UserRole.ADMIN, UserRole.CREATOR)),
+):
+    current_user = context.user
+    user_polls_stats = PollService(db).get_owner_polls_stats(current_user.id)
+    return APIResponse(data=user_polls_stats)
 
 
 @router.get(

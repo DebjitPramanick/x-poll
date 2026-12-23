@@ -66,3 +66,10 @@ export interface PollVoteSelection {
   optionId: string;
   createdAt: string;
 }
+
+export interface MyPollsStats {
+  total: number;
+  totalActive: number;
+  totalUpcoming: number;
+  totalEnded: number;
+}

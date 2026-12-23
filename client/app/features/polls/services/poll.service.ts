@@ -1,4 +1,5 @@
 import type {
+  MyPollsStats,
   Poll,
   PollCreate,
   PollOption,
@@ -16,12 +17,19 @@ export class PollService {
     return this.repository.getAll(options);
   }
 
-  async getActivePolls(options?: RequestInit): Promise<CursorPage<Poll>> {
-    return this.repository.getActivePolls(options);
+  async getActivePolls(
+    cursor?: string,
+    options?: RequestInit,
+  ): Promise<CursorPage<Poll>> {
+    return this.repository.getActivePolls(cursor, options);
   }
 
   async getMyPolls(options?: RequestInit): Promise<OffsetPage<Poll>> {
     return this.repository.getMyPolls(options);
+  }
+
+  async getMyPollsStats(options?: RequestInit): Promise<MyPollsStats> {
+    return this.repository.getMyPollsStats(options);
   }
 
   async getById(id: string, options?: RequestInit): Promise<Poll> {

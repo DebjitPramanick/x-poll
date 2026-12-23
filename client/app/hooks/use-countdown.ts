@@ -1,3 +1,5 @@
+'use client';
+
 import { getDiffInSeconds } from '@/lib/date';
 import { useEffect, useRef, useState } from 'react';
 

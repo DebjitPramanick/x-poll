@@ -1,86 +1,160 @@
 [
   {
-    "title": "Which programming language would you choose for a new project?",
-    "description": "Pick the language you would be most comfortable building a production application with.",
+    "title": "What makes a weekend truly relaxing?",
+    "description": "Pick what helps you recharge after a busy week.",
+    "type": "multiple_choice",
+    "visibility": "public",
+    "publicationStatus": "published",
+    "startDate": "2026-12-20T15:28:55Z",
+    "endDate": "2026-12-25T05:28:55Z",
+    "settings": {
+      "allowMultipleSelections": true,
+      "maxSelections": 3,
+      "allowVoteChange": true,
+      "showResultsBeforeEnd": false,
+      "showVoterIdentity": true,
+      "requireAuthentication": true
+    },
+    "options": [
+      {
+        "text": "A movie or gaming night",
+        "position": 0
+      },
+      {
+        "text": "Exploring somewhere new",
+        "position": 1
+      },
+      {
+        "text": "Outdoor activities",
+        "position": 2
+      },
+      {
+        "text": "A quiet day at home",
+        "position": 3
+      },
+      {
+        "text": "Meeting friends",
+        "position": 4
+      }
+    ]
+  },
+  {
+    "title": "Which skill would you most like to learn?",
+    "description": "Choose the skill you'd be most excited to develop.",
+    "type": "multiple_choice",
+    "visibility": "public",
+    "publicationStatus": "published",
+    "startDate": "2026-12-22T06:28:55Z",
+    "endDate": "2026-12-24T05:28:55Z",
+    "settings": {
+      "allowMultipleSelections": true,
+      "maxSelections": 2,
+      "allowVoteChange": false,
+      "showResultsBeforeEnd": false,
+      "showVoterIdentity": true,
+      "requireAuthentication": true
+    },
+    "options": [
+      {
+        "text": "Playing an instrument",
+        "position": 0
+      },
+      {
+        "text": "A new language",
+        "position": 1
+      },
+      {
+        "text": "Coding",
+        "position": 2
+      },
+      {
+        "text": "Public speaking",
+        "position": 3
+      },
+      {
+        "text": "Photography",
+        "position": 4
+      }
+    ]
+  },
+  {
+    "title": "What is your ideal way to travel?",
+    "description": "How do you prefer to experience a new destination?",
     "type": "single_choice",
     "visibility": "private",
     "publicationStatus": "published",
-    "startDate": "2026-12-24T09:30:45Z",
-    "endDate": "2026-12-24T14:30:45Z",
+    "startDate": "2026-12-20T12:28:55Z",
+    "endDate": "2026-12-25T05:28:55Z",
+    "settings": {
+      "allowMultipleSelections": false,
+      "maxSelections": 1,
+      "allowVoteChange": false,
+      "showResultsBeforeEnd": true,
+      "showVoterIdentity": false,
+      "requireAuthentication": false
+    },
+    "options": [
+      {
+        "text": "Train journey",
+        "position": 0
+      },
+      {
+        "text": "Luxury stay",
+        "position": 1
+      },
+      {
+        "text": "Slow travel",
+        "position": 2
+      }
+    ]
+  },
+  {
+    "title": "Which feature matters most in a productivity app?",
+    "description": "Think about the tools you rely on every day.",
+    "type": "single_choice",
+    "visibility": "private",
+    "publicationStatus": "published",
+    "startDate": "2026-12-22T13:28:55Z",
+    "endDate": "2026-12-23T11:28:55Z",
     "settings": {
       "allowMultipleSelections": false,
       "maxSelections": 1,
       "allowVoteChange": true,
       "showResultsBeforeEnd": false,
       "showVoterIdentity": false,
-      "requireAuthentication": false
+      "requireAuthentication": true
     },
     "options": [
       {
-        "text": "JavaScript",
+        "text": "Smart reminders",
         "position": 0
       },
       {
-        "text": "Python",
+        "text": "Analytics and reports",
         "position": 1
       },
       {
-        "text": "TypeScript",
+        "text": "Team collaboration",
         "position": 2
       },
       {
-        "text": "Go",
-        "position": 3
-      }
-    ]
-  },
-  {
-    "title": "What is your ideal weekend getaway?",
-    "description": "Choose the kind of destination where you would love to spend your next weekend.",
-    "type": "multiple_choice",
-    "visibility": "private",
-    "publicationStatus": "published",
-    "startDate": "2026-12-24T16:56:30Z",
-    "endDate": "2026-12-24T21:56:30Z",
-    "settings": {
-      "allowMultipleSelections": true,
-      "maxSelections": 2,
-      "allowVoteChange": true,
-      "showResultsBeforeEnd": false,
-      "showVoterIdentity": false,
-      "requireAuthentication": false
-    },
-    "options": [
-      {
-        "text": "Mountain retreat",
-        "position": 0
-      },
-      {
-        "text": "Beach resort",
-        "position": 1
-      },
-      {
-        "text": "Forest cabin",
-        "position": 2
-      },
-      {
-        "text": "Historic city",
+        "text": "Customisation",
         "position": 3
       },
       {
-        "text": "Countryside homestay",
+        "text": "Simple interface",
         "position": 4
       }
     ]
   },
   {
-    "title": "Which productivity method works best for you?",
-    "description": "Select the time-management approach that helps you stay focused and complete your tasks.",
+    "title": "What kind of content do you watch most?",
+    "description": "Select the content categories you enjoy.",
     "type": "multiple_choice",
-    "visibility": "private",
+    "visibility": "public",
     "publicationStatus": "published",
-    "startDate": "2026-12-25T09:09:15Z",
-    "endDate": "2026-12-27T21:09:15Z",
+    "startDate": "2026-12-20T11:28:55Z",
+    "endDate": "2026-12-23T11:28:55Z",
     "settings": {
       "allowMultipleSelections": true,
       "maxSelections": 3,
@@ -91,301 +165,211 @@
     },
     "options": [
       {
-        "text": "Pomodoro technique",
+        "text": "Comedy",
         "position": 0
       },
       {
-        "text": "Time blocking",
+        "text": "Food",
         "position": 1
       },
       {
-        "text": "Getting Things Done",
+        "text": "Travel",
         "position": 2
       },
       {
-        "text": "Eisenhower matrix",
-        "position": 3
-      }
-    ]
-  },
-  {
-    "title": "Which features matter most when buying a smartphone?",
-    "description": "Identify the smartphone features that influence your purchasing decision.",
-    "type": "single_choice",
-    "visibility": "public",
-    "publicationStatus": "published",
-    "startDate": "2026-12-24T12:21:00Z",
-    "endDate": "2026-12-27T12:21:00Z",
-    "settings": {
-      "allowMultipleSelections": false,
-      "maxSelections": 1,
-      "allowVoteChange": true,
-      "showResultsBeforeEnd": true,
-      "showVoterIdentity": false,
-      "requireAuthentication": false
-    },
-    "options": [
-      {
-        "text": "Camera quality",
-        "position": 0
-      },
-      {
-        "text": "Battery life",
-        "position": 1
-      },
-      {
-        "text": "Processor performance",
-        "position": 2
-      },
-      {
-        "text": "Display quality",
+        "text": "Documentaries",
         "position": 3
       },
       {
-        "text": "Software updates",
+        "text": "Sports",
         "position": 4
       },
       {
-        "text": "Build quality",
+        "text": "Technology",
         "position": 5
       }
     ]
   },
   {
-    "title": "Where would you prefer to work remotely from?",
-    "description": "Imagine working remotely for an entire month. Which location would you choose?",
-    "type": "multiple_choice",
-    "visibility": "public",
-    "publicationStatus": "draft",
-    "startDate": "2026-12-25T11:44:15Z",
-    "endDate": "2026-12-28T11:44:15Z",
-    "settings": {
-      "allowMultipleSelections": true,
-      "maxSelections": 3,
-      "allowVoteChange": false,
-      "showResultsBeforeEnd": true,
-      "showVoterIdentity": true,
-      "requireAuthentication": true
-    },
-    "options": [
-      {
-        "text": "Bengaluru",
-        "position": 0
-      },
-      {
-        "text": "Goa",
-        "position": 1
-      },
-      {
-        "text": "Manali",
-        "position": 2
-      },
-      {
-        "text": "Pondicherry",
-        "position": 3
-      },
-      {
-        "text": "Darjeeling",
-        "position": 4
-      }
-    ]
-  },
-  {
-    "title": "Which type of entertainment do you enjoy most?",
-    "description": "Choose your preferred way to relax and spend your free time.",
+    "title": "Which time of day do you feel most productive?",
+    "description": "When do you usually get your best work done?",
     "type": "single_choice",
     "visibility": "private",
     "publicationStatus": "published",
-    "startDate": "2026-12-24T22:58:00Z",
-    "endDate": "2026-12-27T22:58:00Z",
+    "startDate": "2026-12-22T03:28:55Z",
+    "endDate": "2026-12-23T23:28:55Z",
     "settings": {
       "allowMultipleSelections": false,
       "maxSelections": 1,
       "allowVoteChange": false,
-      "showResultsBeforeEnd": true,
-      "showVoterIdentity": true,
-      "requireAuthentication": true
-    },
-    "options": [
-      {
-        "text": "Watching movies",
-        "position": 0
-      },
-      {
-        "text": "Playing video games",
-        "position": 1
-      },
-      {
-        "text": "Reading books",
-        "position": 2
-      },
-      {
-        "text": "Listening to music",
-        "position": 3
-      },
-      {
-        "text": "Watching anime",
-        "position": 4
-      }
-    ]
-  },
-  {
-    "title": "What should be the biggest priority for a startup?",
-    "description": "Choose the most important factor that determines whether an early-stage startup succeeds.",
-    "type": "single_choice",
-    "visibility": "public",
-    "publicationStatus": "published",
-    "startDate": "2026-12-25T02:54:45Z",
-    "endDate": "2026-12-26T02:54:45Z",
-    "settings": {
-      "allowMultipleSelections": false,
-      "maxSelections": 1,
-      "allowVoteChange": true,
-      "showResultsBeforeEnd": true,
-      "showVoterIdentity": false,
-      "requireAuthentication": false
-    },
-    "options": [
-      {
-        "text": "Product-market fit",
-        "position": 0
-      },
-      {
-        "text": "Customer acquisition",
-        "position": 1
-      },
-      {
-        "text": "Revenue generation",
-        "position": 2
-      },
-      {
-        "text": "Hiring the right team",
-        "position": 3
-      },
-      {
-        "text": "Securing funding",
-        "position": 4
-      }
-    ]
-  },
-  {
-    "title": "Which renewable energy source has the most potential?",
-    "description": "Share your opinion on which renewable energy technology could have the greatest impact in the future.",
-    "type": "single_choice",
-    "visibility": "private",
-    "publicationStatus": "draft",
-    "startDate": "2026-12-25T14:24:45Z",
-    "endDate": "2026-12-28T02:24:45Z",
-    "settings": {
-      "allowMultipleSelections": false,
-      "maxSelections": 1,
-      "allowVoteChange": true,
-      "showResultsBeforeEnd": true,
-      "showVoterIdentity": false,
-      "requireAuthentication": false
-    },
-    "options": [
-      {
-        "text": "Solar power",
-        "position": 0
-      },
-      {
-        "text": "Wind energy",
-        "position": 1
-      },
-      {
-        "text": "Hydroelectric power",
-        "position": 2
-      },
-      {
-        "text": "Geothermal energy",
-        "position": 3
-      },
-      {
-        "text": "Tidal energy",
-        "position": 4
-      }
-    ]
-  },
-  {
-    "title": "What makes a developer experience enjoyable?",
-    "description": "Select the aspects of a development environment that make your everyday engineering work better.",
-    "type": "multiple_choice",
-    "visibility": "private",
-    "publicationStatus": "published",
-    "startDate": "2026-12-25T05:05:15Z",
-    "endDate": "2026-12-27T17:05:15Z",
-    "settings": {
-      "allowMultipleSelections": true,
-      "maxSelections": 2,
-      "allowVoteChange": false,
-      "showResultsBeforeEnd": true,
-      "showVoterIdentity": false,
-      "requireAuthentication": true
-    },
-    "options": [
-      {
-        "text": "Fast build times",
-        "position": 0
-      },
-      {
-        "text": "Excellent documentation",
-        "position": 1
-      },
-      {
-        "text": "Reliable debugging tools",
-        "position": 2
-      },
-      {
-        "text": "Helpful community",
-        "position": 3
-      },
-      {
-        "text": "Flexible tooling and extensions",
-        "position": 4
-      }
-    ]
-  },
-  {
-    "title": "Which skill will be most valuable for professionals in 2027?",
-    "description": "Pick the skill you believe will create the most career opportunities in the coming year.",
-    "type": "multiple_choice",
-    "visibility": "public",
-    "publicationStatus": "published",
-    "startDate": "2026-12-23T22:05:45Z",
-    "endDate": "2026-12-26T10:05:45Z",
-    "settings": {
-      "allowMultipleSelections": true,
-      "maxSelections": 3,
-      "allowVoteChange": true,
       "showResultsBeforeEnd": false,
       "showVoterIdentity": true,
       "requireAuthentication": false
     },
     "options": [
       {
-        "text": "Artificial intelligence",
+        "text": "Early morning",
         "position": 0
       },
       {
-        "text": "Data engineering",
+        "text": "Late night",
         "position": 1
       },
       {
-        "text": "Cloud computing",
+        "text": "Late morning",
         "position": 2
       },
       {
-        "text": "Cybersecurity",
+        "text": "Afternoon",
         "position": 3
       },
       {
-        "text": "Product management",
+        "text": "Evening",
         "position": 4
+      }
+    ]
+  },
+  {
+    "title": "What would you add to your neighbourhood?",
+    "description": "Choose the improvement you'd value most.",
+    "type": "multiple_choice",
+    "visibility": "public",
+    "publicationStatus": "published",
+    "startDate": "2026-12-21T19:28:55Z",
+    "endDate": "2026-12-25T17:28:55Z",
+    "settings": {
+      "allowMultipleSelections": true,
+      "maxSelections": 2,
+      "allowVoteChange": false,
+      "showResultsBeforeEnd": false,
+      "showVoterIdentity": true,
+      "requireAuthentication": false
+    },
+    "options": [
+      {
+        "text": "More cafés and shops",
+        "position": 0
       },
       {
-        "text": "Communication and leadership",
-        "position": 5
+        "text": "Community spaces",
+        "position": 1
+      },
+      {
+        "text": "Better public transport",
+        "position": 2
+      }
+    ]
+  },
+  {
+    "title": "Which cuisine would you choose for dinner?",
+    "description": "Pick the cuisine you'd be happiest to eat tonight.",
+    "type": "multiple_choice",
+    "visibility": "public",
+    "publicationStatus": "published",
+    "startDate": "2026-12-23T03:28:55Z",
+    "endDate": "2026-12-24T05:28:55Z",
+    "settings": {
+      "allowMultipleSelections": true,
+      "maxSelections": 3,
+      "allowVoteChange": false,
+      "showResultsBeforeEnd": false,
+      "showVoterIdentity": true,
+      "requireAuthentication": true
+    },
+    "options": [
+      {
+        "text": "South Indian",
+        "position": 0
+      },
+      {
+        "text": "Italian",
+        "position": 1
+      },
+      {
+        "text": "Thai",
+        "position": 2
+      },
+      {
+        "text": "Japanese",
+        "position": 3
+      }
+    ]
+  },
+  {
+    "title": "What motivates you to exercise regularly?",
+    "description": "Choose the strongest motivator for you.",
+    "type": "single_choice",
+    "visibility": "private",
+    "publicationStatus": "published",
+    "startDate": "2026-12-20T11:28:55Z",
+    "endDate": "2026-12-26T05:28:55Z",
+    "settings": {
+      "allowMultipleSelections": false,
+      "maxSelections": 1,
+      "allowVoteChange": false,
+      "showResultsBeforeEnd": false,
+      "showVoterIdentity": false,
+      "requireAuthentication": false
+    },
+    "options": [
+      {
+        "text": "Better health",
+        "position": 0
+      },
+      {
+        "text": "Enjoying a sport",
+        "position": 1
+      },
+      {
+        "text": "Having more energy",
+        "position": 2
+      },
+      {
+        "text": "Stress relief",
+        "position": 3
+      },
+      {
+        "text": "Building strength",
+        "position": 4
+      }
+    ]
+  },
+  {
+    "title": "Which device do you use most throughout the day?",
+    "description": "Think about your everyday digital routine.",
+    "type": "single_choice",
+    "visibility": "private",
+    "publicationStatus": "published",
+    "startDate": "2026-12-21T07:28:55Z",
+    "endDate": "2026-12-24T05:28:55Z",
+    "settings": {
+      "allowMultipleSelections": false,
+      "maxSelections": 1,
+      "allowVoteChange": true,
+      "showResultsBeforeEnd": false,
+      "showVoterIdentity": false,
+      "requireAuthentication": false
+    },
+    "options": [
+      {
+        "text": "Tablet",
+        "position": 0
+      },
+      {
+        "text": "Smartphone",
+        "position": 1
+      },
+      {
+        "text": "Desktop computer",
+        "position": 2
+      },
+      {
+        "text": "Smartwatch",
+        "position": 3
+      },
+      {
+        "text": "Laptop",
+        "position": 4
       }
     ]
   }

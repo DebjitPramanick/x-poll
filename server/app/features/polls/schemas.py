@@ -193,3 +193,10 @@ class PollUpdate(BaseModel):
                 )
 
         return self
+
+
+class UserPollsStatsResponse(BaseModel):
+    total: int
+    total_active: int
+    total_upcoming: int
+    total_ended: int

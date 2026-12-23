@@ -1,20 +1,17 @@
-import { CursorPage, OffsetPage } from '@/types';
+import { OffsetPage } from '@/types';
 import type { Poll, PollOption } from './data';
 
 export interface PollState {
   polls: Poll[];
-  activePolls: CursorPage<Poll>;
   myPolls: OffsetPage<Poll>;
   currentPoll: Poll | null;
 
   pollsLoading: boolean;
-  activePollsLoading: boolean;
   currentPollLoading: boolean;
   myPollsLoading: boolean;
 
   pollsError: string | null;
   currentPollError: string | null;
-  activePollsError: string | null;
   myPollsError: string | null;
 }
 

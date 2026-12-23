@@ -1,11 +1,16 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ...core.pagination import PaginationParams, paginate
 from ...utils.date import get_now
 from .enums import PollPublicationStatusEnum
 from .models import Poll, PollOption, Vote, VoteSelection
-from .schemas import PollCreate, PollVoteCreate, PollVoteSelectionCreate
+from .schemas import (
+    PollCreate,
+    PollVoteCreate,
+    PollVoteSelectionCreate,
+    UserPollsStatsResponse,
+)
 
 
 class PollRepository:
@@ -38,6 +43,27 @@ class PollRepository:
             params,
             sort_column=Poll.created_at,
             tie_breaker=Poll.id,
+        )
+
+    def get_owner_polls_stats(self, owner_id: str):
+        now = get_now()
+
+        statement = select(
+            func.count(Poll.id).label("total"),
+            func.count(Poll.id)
+            .filter(Poll.start_date <= now, Poll.end_date > now)
+            .label("total_active"),
+            func.count(Poll.id).filter(Poll.start_date > now).label("total_upcoming"),
+            func.count(Poll.id).filter(Poll.end_date <= now).label("total_ended"),
+        ).where(Poll.owner_id == owner_id)
+
+        result = self.db.execute(statement).one()
+
+        return UserPollsStatsResponse(
+            total=result.total,
+            total_active=result.total_active,
+            total_upcoming=result.total_upcoming,
+            total_ended=result.total_ended,
         )
 
     def get_by_id(self, poll_id: str) -> Poll | None:

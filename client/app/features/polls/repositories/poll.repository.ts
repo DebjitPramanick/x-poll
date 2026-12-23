@@ -1,12 +1,17 @@
 import { CursorPage, OffsetPage } from '@/types';
-import type { Poll, PollCreate, PollVote } from '../types';
+import type { MyPollsStats, Poll, PollCreate, PollVote } from '../types';
 
 export interface PollRepository {
   getAll(options?: RequestInit): Promise<Poll[]>;
 
-  getActivePolls(options?: RequestInit): Promise<CursorPage<Poll>>;
+  getActivePolls(
+    cursor?: string,
+    options?: RequestInit,
+  ): Promise<CursorPage<Poll>>;
 
   getMyPolls(options?: RequestInit): Promise<OffsetPage<Poll>>;
+
+  getMyPollsStats(options?: RequestInit): Promise<MyPollsStats>;
 
   getById(pollId: string, options?: RequestInit): Promise<Poll>;
 

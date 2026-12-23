@@ -3,30 +3,23 @@ import type { PollState } from '../../types';
 import {
   createPoll,
   deletePollAsync,
-  fetchActivePolls,
   fetchMyPolls,
   fetchPollDetails,
   fetchPolls,
 } from '../thunks';
-import {
-  CURSOR_PAGE_DEFAULT_STATE,
-  OFFSET_PAGE_DEFAULT_STATE,
-} from '@/constants';
+import { OFFSET_PAGE_DEFAULT_STATE } from '@/constants';
 
 const initialState: PollState = {
   polls: [],
   currentPoll: null,
-  activePolls: CURSOR_PAGE_DEFAULT_STATE,
   myPolls: OFFSET_PAGE_DEFAULT_STATE,
 
   pollsLoading: false,
   currentPollLoading: false,
-  activePollsLoading: false,
   myPollsLoading: false,
 
   pollsError: null,
   currentPollError: null,
-  activePollsError: null,
   myPollsError: null,
 };
 
@@ -52,18 +45,6 @@ const pollSlice = createSlice({
       .addCase(fetchPolls.rejected, (state, action) => {
         state.pollsLoading = false;
         state.pollsError = action.error.message ?? 'Failed to load polls';
-      })
-      .addCase(fetchActivePolls.pending, (state) => {
-        state.activePollsLoading = true;
-        state.activePollsError = null;
-      })
-      .addCase(fetchActivePolls.fulfilled, (state, action) => {
-        state.activePollsLoading = false;
-        state.activePolls = action.payload;
-      })
-      .addCase(fetchActivePolls.rejected, (state, action) => {
-        state.activePollsLoading = false;
-        state.activePollsError = action.error.message ?? 'Failed to load polls';
       })
       .addCase(fetchMyPolls.pending, (state) => {
         state.myPollsLoading = true;
