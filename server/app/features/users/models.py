@@ -1,9 +1,8 @@
 from datetime import datetime, timezone
 import uuid
-from sqlalchemy import ForeignKey, String, DateTime, Enum as SQLEnum
+from sqlalchemy import ForeignKey, String, DateTime, Enum as SQLEnum, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from ...utils.date import get_now
 from .enums import UserRole
 from ...models.base import Base
 
@@ -28,13 +27,13 @@ class User(Base):
     password: Mapped[str] = mapped_column(String(255), nullable=False)
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=lambda: get_now(), nullable=False
+        DateTime(timezone=True), default=lambda: func.now(), nullable=False
     )
 
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: get_now(),
-        onupdate=lambda: get_now(),
+        default=lambda: func.now(),
+        onupdate=lambda: func.now(),
         nullable=False,
     )
 
@@ -67,5 +66,5 @@ class UserSession(Base):
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=lambda: get_now()
+        DateTime(timezone=True), default=lambda: func.now()
     )

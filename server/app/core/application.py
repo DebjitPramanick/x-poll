@@ -15,6 +15,7 @@ from ..core.exceptions import (
 from ..features.users.routes import router as user_router
 from ..features.polls.routes import router as poll_router
 from ..features.admin.routes import router as admin_router
+from ..features.notifications.routes import router as notifications_router
 
 
 def create_app():
@@ -23,6 +24,9 @@ def create_app():
     app.include_router(prefix="/api", router=user_router, tags=["Users"])
     app.include_router(prefix="/api", router=poll_router, tags=["Polls"])
     app.include_router(prefix="/api", router=admin_router, tags=["Admin"])
+    app.include_router(
+        prefix="/api", router=notifications_router, tags=["Notifications"]
+    )
 
     app.add_middleware(  # Adding CORS middleware to the FAST API app
         CORSMiddleware,

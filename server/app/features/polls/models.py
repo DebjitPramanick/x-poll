@@ -10,13 +10,13 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ...features.users.models import User
 
 from ...models.base import Base
-from ...utils.date import get_now
 from .enums import PollChoiceEnum, PollPublicationStatusEnum, PollVisibilityEnum
 
 
@@ -65,10 +65,15 @@ class Poll(Base):
     end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     settings: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=get_now
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=get_now, onupdate=get_now
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )
 
     owner: Mapped[User] = relationship(
@@ -98,10 +103,15 @@ class PollOption(Base):
     text: Mapped[str] = mapped_column(String(500), nullable=False)
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=get_now
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=get_now, onupdate=get_now
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )
 
     poll: Mapped[Poll] = relationship(back_populates="options")
@@ -124,10 +134,15 @@ class Vote(Base):
         String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=get_now
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=get_now, onupdate=get_now
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )
 
     poll: Mapped[Poll] = relationship(back_populates="votes")
@@ -150,7 +165,9 @@ class VoteSelection(Base):
         String(36), ForeignKey("poll_options.id", ondelete="CASCADE"), nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=get_now
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
     )
 
     vote: Mapped[Vote] = relationship(back_populates="selections")
