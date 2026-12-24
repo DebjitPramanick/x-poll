@@ -24,7 +24,7 @@ import type { Notification } from '@/features/notifications/types';
 
 function getPollHref(notification: Notification): string | undefined {
   const pollId = notification.metadata?.pollId;
-  return typeof pollId === 'string' ? `/polls/${pollId}` : undefined;
+  return typeof pollId === 'string' ? `/app/polls/${pollId}` : undefined;
 }
 
 function getNotificationTitle(type: Notification['type']): string {
