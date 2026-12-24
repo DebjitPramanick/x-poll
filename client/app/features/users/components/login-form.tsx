@@ -73,7 +73,7 @@ export function LoginForm() {
         <form
           onSubmit={handleSubmit(handleLogin)}
           noValidate
-          className="border-border/70 bg-card/90 rounded-2xl border p-6 shadow-xl shadow-slate-200/40 backdrop-blur sm:p-8"
+          className="border-border/70 bg-card/90 rounded-2xl border p-6 sm:p-8"
         >
           <div className="space-y-5">
             <div className="space-y-2">

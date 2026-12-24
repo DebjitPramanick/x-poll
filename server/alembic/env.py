@@ -9,10 +9,12 @@ from app.config import app_config
 from app.models.base import Base
 from app.features.users.models import User, UserSession
 from app.features.polls.models import Poll, PollOption, Vote, VoteSelection
+from app.features.notifications.models import Notification
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
