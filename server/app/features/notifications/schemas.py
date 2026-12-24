@@ -1,6 +1,8 @@
 from datetime import datetime
 from pydantic import BaseModel, StrictStr
 
+from ...features.users.schemas import UserResponse
+
 from .enums import NotificationTypeEnum
 
 
@@ -10,5 +12,15 @@ class NotificationBase(BaseModel):
     type: NotificationTypeEnum
     content: StrictStr
     metadata: dict | None = None
+
+
+class NotificationCreate(NotificationBase):
+    pass
+
+
+class NotificationResponse(NotificationBase):
+    id: str
+    recipient: UserResponse
+    actor: UserResponse | None = None
     created_at: datetime
-    read_at: datetime
+    read_at: datetime | None = None
