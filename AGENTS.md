@@ -417,9 +417,9 @@ import type { ReactNode } from "react";
 -   Prefer semantic theme classes such as `bg-background`,
     `text-foreground`, `text-muted-foreground`, `border`, and
     `bg-primary` over hard-coded colors.
--   `globals.css` defines the light and dark coral-and-slate themes and
+-   `globals.css` defines the light and dark brand-and-slate themes and
     maps their CSS variables into Tailwind tokens. Reuse the semantic
-    brand and feedback utilities (`text-coral`, `bg-coral-subtle`,
+    brand and feedback utilities (`text-brand`, `bg-brand-subtle`,
     `bg-success-subtle`, `bg-warning-subtle`, `bg-info-subtle`) and the
     background variants (`bg-background-white`, `bg-background-grey`,
     `bg-background-grey-lighter`, `bg-background-grey-active`) where

@@ -55,7 +55,7 @@ export function LoginForm() {
     <main className="bg-background text-foreground relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-12">
       <div
         aria-hidden="true"
-        className="bg-coral-subtle/80 pointer-events-none absolute -top-64 -left-56 size-[34rem] rounded-full"
+        className="bg-brand-subtle/80 pointer-events-none absolute -top-64 -left-56 size-[34rem] rounded-full"
       />
       <div
         aria-hidden="true"
@@ -65,7 +65,7 @@ export function LoginForm() {
       <div className="relative z-10 w-full max-w-lg">
         <header className="mb-7 text-center">
           <div className="mb-8 text-4xl font-bold tracking-tight">
-            <span className="text-coral">X</span>-Poll
+            <span className="text-brand">X</span>-Poll
           </div>
           <H1 className="text-4xl font-bold tracking-tight sm:text-5xl">
             Welcome back
@@ -159,7 +159,7 @@ export function LoginForm() {
                 <Button
                   type="button"
                   variant="link"
-                  className="text-coral hover:text-coral/80 h-auto p-0 text-sm"
+                  className="text-brand hover:text-brand/80 h-auto p-0 text-sm"
                 >
                   Forgot password?
                 </Button>
@@ -169,7 +169,7 @@ export function LoginForm() {
             <Button
               type="submit"
               loading={isLogInPending}
-              className="bg-coral hover:bg-coral/90 h-12 w-full gap-2 rounded-md text-base text-white"
+              className="bg-brand hover:bg-brand/90 h-12 w-full gap-2 rounded-md text-base text-white"
             >
               {isLogInPending ? 'Signing in...' : 'Sign In'}
               {!isLogInPending && <ArrowRight className="size-5" />}

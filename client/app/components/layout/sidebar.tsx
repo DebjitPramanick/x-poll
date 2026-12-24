@@ -23,7 +23,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui';
-import { Muted, P } from '@/components/typography';
+import { Large, Muted, P } from '@/components/typography';
 import { cn, getErrorMsg, getUserNameInitials } from '@/lib/generic';
 import { getMatchedRoute } from '@/lib/routes';
 import type { AppDispatch } from '@/redux';
@@ -105,7 +105,7 @@ export function Sidebar({ currentUser }: { currentUser: User }) {
               href={item.href}
               prefetch={item.prefetch}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                'font-lg flex items-center gap-3 rounded-lg px-3 py-2.5 text-lg transition-colors',
                 isActive
                   ? 'bg-primary/10 text-primary'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -133,7 +133,7 @@ export function Sidebar({ currentUser }: { currentUser: User }) {
           </Avatar>
 
           <div className="min-w-0 flex-1">
-            <P className="truncate text-sm font-medium">{currentUser.name}</P>
+            <Large className="truncate font-medium">{currentUser.name}</Large>
           </div>
 
           <Popover open={isAccountMenuOpen} onOpenChange={setIsAccountMenuOpen}>

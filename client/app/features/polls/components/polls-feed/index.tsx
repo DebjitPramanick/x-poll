@@ -3,7 +3,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, RefreshCw, Vote } from 'lucide-react';
 import { H2, Muted } from '@/components/typography';
-import { Button, Card, CardContent, Spinner } from '@/components/ui';
+import {
+  Button,
+  Card,
+  CardContent,
+  Spinner,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui';
 import { useInfiniteScroll } from '@/hooks';
 import { pollService } from '../../services';
 import type { FeedPoll } from '../../types';
@@ -50,6 +58,17 @@ const PollsFeed = () => {
     }
   }, [cursor, error, hasNext, isInitialLoading, isLoadingMore, loadPage]);
   const triggerRef = useInfiniteScroll(loadMore);
+
+  const tabItems = [
+    {
+      id: 'for-you',
+      label: 'For You',
+    },
+    {
+      id: 'popular-polls',
+      label: 'Popular Polls',
+    },
+  ];
 
   if (isInitialLoading) {
     return (
@@ -100,6 +119,23 @@ const PollsFeed = () => {
 
   return (
     <div className="mx-auto max-w-[800px] space-y-4" aria-busy={isLoadingMore}>
+      <Card className="pt-4 pb-0">
+        <CardContent className="px-2">
+          <Tabs defaultValue="overview">
+            <TabsList variant="line">
+              {tabItems.map((tabItem) => (
+                <TabsTrigger
+                  key={tabItem.id}
+                  value={tabItem.id}
+                  className="cursor-pointer pb-4"
+                >
+                  {tabItem.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </CardContent>
+      </Card>
       {polls.map((poll, idx) => (
         <PollCard key={poll.id} poll={poll} pollIdx={idx} />
       ))}

@@ -4,187 +4,161 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* =========================================
-   X-POLL — CORAL & SLATE DESIGN SYSTEM
-   Light Theme
-========================================= */
+/* =========================================================
+   X-POLL — MIDNIGHT VIOLET
+   Dark-first design system with restrained gradient accents
+========================================================= */
 
 :root {
-  color-scheme: light;
-  --radius: 0.75rem;
+  color-scheme: dark;
+  --radius: 0.875rem;
 
-  /* Application */
-  --background: #f8fafc;
-  --foreground: #334155;
+  /* App canvas and layered surfaces */
+  --background: #0b0a12;
+  --foreground: #f4f1fb;
+  --background-lighter: #11101b;
+  --background-white: #171523;
+  --background-grey: #11101b;
+  --background-grey-lighter: #1b1928;
+  --background-grey-active: #29203d;
 
-  /* Custom background variants */
-  --background-lighter: #fff8f6;
-  --background-white: #ffffff;
+  /* Cards and overlays */
+  --card: #151321;
+  --card-foreground: #f4f1fb;
+  --popover: #1b1929;
+  --popover-foreground: #f4f1fb;
 
-  /* Grey / Sidebar backgrounds */
-  --background-grey: #f1f5f9;
-  --background-grey-lighter: #f8fafc;
-  --background-grey-active: #fff1ef;
+  /* Violet brand */
+  --primary: #a78bfa;
+  --primary-foreground: #100b1d;
+  --secondary: #29203d;
+  --secondary-foreground: #d6c8ff;
+  --accent: #29203d;
+  --accent-foreground: #e4d9ff;
 
-  /* Surfaces */
-  --card: #ffffff;
-  --card-foreground: #334155;
-
-  --popover: #ffffff;
-  --popover-foreground: #334155;
-
-  /* Brand */
-  --primary: #f05d5e;
-  --primary-foreground: #ffffff;
-
-  --secondary: #fff1ef;
-  --secondary-foreground: #d94d50;
-
-  --accent: #fff1ef;
-  --accent-foreground: #d94d50;
-
-  /* Muted */
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  /* Text hierarchy */
+  --muted: #211e2e;
+  --muted-foreground: #a39bb8;
 
   /* Feedback */
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
+  --destructive: #fb7185;
+  --destructive-foreground: #1c0b12;
+  --success: #4adea3;
+  --success-subtle: #102b25;
+  --warning: #fbbf65;
+  --warning-subtle: #302416;
+  --info: #7dd3fc;
+  --info-subtle: #142a38;
 
-  /* Borders & inputs */
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #f05d5e;
+  /* Borders and focus */
+  --border: #302b40;
+  --input: #3b3450;
+  --ring: #a78bfa;
 
-  /* Charts */
-  --chart-1: #f05d5e;
-  --chart-2: #64748b;
-  --chart-3: #0d9488;
-  --chart-4: #eab308;
-  --chart-5: #8b5cf6;
+  /* Data visualization */
+  --chart-1: #a78bfa;
+  --chart-2: #67e8f9;
+  --chart-3: #4adea3;
+  --chart-4: #fbbf65;
+  --chart-5: #f0abfc;
 
   /* Sidebar */
-  --sidebar: #f7f7f7;
-  --sidebar-foreground: #334155;
-  --sidebar-primary: #f05d5e;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #fff1ef;
-  --sidebar-accent-foreground: #d94d50;
-  --sidebar-border: #e5e7eb;
-  --sidebar-ring: #f05d5e;
+  --sidebar: #0e0d17;
+  --sidebar-foreground: #e9e4f5;
+  --sidebar-primary: #b69cff;
+  --sidebar-primary-foreground: #100b1d;
+  --sidebar-accent: #211a32;
+  --sidebar-accent-foreground: #e4d9ff;
+  --sidebar-border: #292438;
+  --sidebar-ring: #a78bfa;
 
-  /* Custom X-Poll tokens */
-  --coral: #f05d5e;
-  --coral-hover: #e04b4c;
-  --coral-subtle: #fff1ef;
+  /* Brand aliases retained for existing components */
+  --brand: #a78bfa;
+  --brand-hover: #b9a4ff;
+  --brand-subtle: #29203d;
+  --violet: #a78bfa;
+  --violet-bright: #c4b5fd;
+  --violet-deep: #7c3aed;
+  --slate-strong: #f4f1fb;
+  --slate-muted: #a39bb8;
+  --surface-warm: #171523;
 
-  --slate-strong: #334155;
-  --slate-muted: #64748b;
-
-  --surface-warm: #fff8f6;
-
-  /* Feedback surfaces */
-  --success: #16a34a;
-  --success-subtle: #f0fdf4;
-
-  --warning: #d97706;
-  --warning-subtle: #fffbeb;
-
-  --info: #2563eb;
-  --info-subtle: #eff6ff;
+  /* Decorative gradients — use sparingly for hero areas and primary actions */
+  --brand-gradient: linear-gradient(
+    115deg,
+    #7c3aed 0%,
+    #8b5cf6 48%,
+    #c084fc 100%
+  );
+  --brand-gradient-soft: linear-gradient(
+    135deg,
+    rgb(124 58 237 / 18%),
+    rgb(192 132 252 / 5%)
+  );
+  --ambient-gradient: radial-gradient(
+    ellipse at 50% 0%,
+    rgb(124 58 237 / 16%),
+    transparent 62%
+  );
 }
 
-/* =========================================
-   Dark Theme
-========================================= */
-
+/* Keep .dark explicit so components using the dark class stay consistent. */
 .dark {
   color-scheme: dark;
-
-  /* Application */
-  --background: #17191f;
-  --foreground: #f1f5f9;
-
-  /* Custom background variants */
-  --background-lighter: #20232b;
-  --background-white: #252a33;
-
-  /* Grey / Sidebar backgrounds */
-  --background-grey: #20232b;
-  --background-grey-lighter: #292d36;
-  --background-grey-active: #382426;
-
-  /* Surfaces */
-  --card: #20232b;
-  --card-foreground: #f1f5f9;
-
-  --popover: #20232b;
-  --popover-foreground: #f1f5f9;
-
-  /* Brand */
-  --primary: #ff7777;
-  --primary-foreground: #271516;
-
-  --secondary: #382426;
-  --secondary-foreground: #ffaaaa;
-
-  --accent: #382426;
-  --accent-foreground: #ffaaaa;
-
-  /* Muted */
-  --muted: #292d36;
-  --muted-foreground: #94a3b8;
-
-  /* Feedback */
-  --destructive: #f87171;
-  --destructive-foreground: #271516;
-
-  /* Borders & inputs */
-  --border: #343a46;
-  --input: #454d5b;
-  --ring: #ff7777;
-
-  /* Charts */
-  --chart-1: #ff7777;
-  --chart-2: #94a3b8;
-  --chart-3: #2dd4bf;
-  --chart-4: #facc15;
-  --chart-5: #a78bfa;
-
-  /* Sidebar */
-  --sidebar: #20232b;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-primary: #ff7777;
-  --sidebar-primary-foreground: #271516;
-  --sidebar-accent: #382426;
-  --sidebar-accent-foreground: #ffaaaa;
-  --sidebar-border: #343a46;
-  --sidebar-ring: #ff7777;
-
-  /* Custom X-Poll tokens */
-  --coral: #ff7777;
-  --coral-hover: #ff8e8e;
-  --coral-subtle: #382426;
-
-  --slate-strong: #f1f5f9;
-  --slate-muted: #94a3b8;
-
-  --surface-warm: #20232b;
-
-  /* Feedback surfaces */
-  --success: #4ade80;
-  --success-subtle: #142b20;
-
-  --warning: #fbbf24;
-  --warning-subtle: #302817;
-
-  --info: #60a5fa;
-  --info-subtle: #172a40;
 }
 
-/* =========================================
-   Tailwind v4 Theme Mapping
-========================================= */
+/* Optional light mode override if a light theme is added later. */
+.light {
+  color-scheme: light;
+  --background: #f7f5fc;
+  --foreground: #211a32;
+  --background-lighter: #fbfaff;
+  --background-white: #ffffff;
+  --background-grey: #f0edf7;
+  --background-grey-lighter: #f7f5fc;
+  --background-grey-active: #eee7ff;
+  --card: #ffffff;
+  --card-foreground: #211a32;
+  --popover: #ffffff;
+  --popover-foreground: #211a32;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --secondary: #eee7ff;
+  --secondary-foreground: #6d28d9;
+  --accent: #eee7ff;
+  --accent-foreground: #6d28d9;
+  --muted: #f0edf7;
+  --muted-foreground: #716982;
+  --destructive: #e11d48;
+  --destructive-foreground: #ffffff;
+  --border: #e5e0ef;
+  --input: #d8d1e5;
+  --ring: #7c3aed;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #211a32;
+  --sidebar-primary: #7c3aed;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eee7ff;
+  --sidebar-accent-foreground: #6d28d9;
+  --sidebar-border: #e5e0ef;
+  --sidebar-ring: #7c3aed;
+  --brand: #7c3aed;
+  --brand-hover: #6d28d9;
+  --brand-subtle: #eee7ff;
+  --slate-strong: #211a32;
+  --slate-muted: #716982;
+  --surface-warm: #fbfaff;
+  --success: #15803d;
+  --success-subtle: #f0fdf4;
+  --warning: #b45309;
+  --warning-subtle: #fffbeb;
+  --info: #0369a1;
+  --info-subtle: #f0f9ff;
+}
+
+/* =========================================================
+   Tailwind v4 theme mapping
+========================================================= */
 
 @theme inline {
   --header-height: 64px;
@@ -195,35 +169,26 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-
   --color-background-lighter: var(--background-lighter);
   --color-background-white: var(--background-white);
-
   --color-background-grey: var(--background-grey);
   --color-background-grey-lighter: var(--background-grey-lighter);
   --color-background-grey-active: var(--background-grey-active);
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -243,37 +208,48 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --color-coral: var(--coral);
-  --color-coral-hover: var(--coral-hover);
-  --color-coral-subtle: var(--coral-subtle);
-
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-violet: var(--violet);
+  --color-violet-bright: var(--violet-bright);
+  --color-violet-deep: var(--violet-deep);
   --color-slate-strong: var(--slate-strong);
   --color-slate-muted: var(--slate-muted);
-
   --color-surface-warm: var(--surface-warm);
 
   --color-success: var(--success);
   --color-success-subtle: var(--success-subtle);
-
   --color-warning: var(--warning);
   --color-warning-subtle: var(--warning-subtle);
-
   --color-info: var(--info);
   --color-info-subtle: var(--info-subtle);
 }
 
-/* =========================================
-   Base Styles
-========================================= */
+/* =========================================================
+   Base styles
+========================================================= */
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background-white text-foreground;
-  }
+
   html {
     @apply font-sans;
+    color-scheme: dark;
+    background: var(--background);
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    min-height: 100vh;
+    background-image: var(--ambient-gradient);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    color: #ffffff;
+    background: rgb(124 58 237 / 55%);
   }
 }

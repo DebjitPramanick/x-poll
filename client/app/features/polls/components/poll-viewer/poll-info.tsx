@@ -49,15 +49,15 @@ export const PollInfo = ({ poll }: PollInfoProps) => {
             </Badge>
           </div>
 
-          <div className="bg-coral/10 border-coral/30 overflow-hidden rounded-2xl border sm:grid-cols-3">
+          <div className="bg-brand/10 border-brand/30 overflow-hidden rounded-2xl border sm:grid-cols-3">
             <div className="flex items-center gap-4 p-4">
-              <div className="border-coral/50 flex size-12 shrink-0 items-center justify-center border-r pr-4">
-                <Hourglass className="text-coral" size="xl" />
+              <div className="border-brand/50 flex size-12 shrink-0 items-center justify-center border-r pr-4">
+                <Hourglass className="text-brand" size="xl" />
               </div>
 
               <div className="flex-1 space-y-1">
                 <Muted className="font-bold">Time Left:</Muted>
-                <H2 className="text-coral">
+                <H2 className="text-brand">
                   {getTimeRemaining(timeLeftInSeconds)}
                 </H2>
               </div>

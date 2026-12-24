@@ -178,7 +178,7 @@ export default function AdminUsersPage() {
       <Card>
         <CardHeader className="border-b">
           <div className="flex items-center gap-3">
-            <div className="bg-coral-subtle text-coral flex size-9 items-center justify-center rounded-md">
+            <div className="bg-brand-subtle text-brand flex size-9 items-center justify-center rounded-md">
               <UserPlus className="size-4" />
             </div>
             <div>
@@ -236,7 +236,9 @@ export default function AdminUsersPage() {
                     size="icon-sm"
                     variant="ghost"
                     onClick={() => setShowPassword((visible) => !visible)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={
+                      showPassword ? 'Hide password' : 'Show password'
+                    }
                     className="absolute top-1/2 right-1 -translate-y-1/2"
                   >
                     {showPassword ? (
@@ -250,8 +252,11 @@ export default function AdminUsersPage() {
             </div>
 
             {formError && (
-              <Card role="alert" className="border-destructive/30 bg-destructive/5">
-                <CardContent className="flex items-start gap-2 py-3 text-destructive">
+              <Card
+                role="alert"
+                className="border-destructive/30 bg-destructive/5"
+              >
+                <CardContent className="text-destructive flex items-start gap-2 py-3">
                   <CircleAlert className="mt-0.5 size-4 shrink-0" />
                   <Small>{formError}</Small>
                 </CardContent>
@@ -273,7 +278,7 @@ export default function AdminUsersPage() {
 
       {pageError && (
         <Card role="alert" className="border-destructive/30 bg-destructive/5">
-          <CardContent className="flex items-start gap-2 py-3 text-destructive">
+          <CardContent className="text-destructive flex items-start gap-2 py-3">
             <CircleAlert className="mt-0.5 size-4 shrink-0" />
             <Small>{pageError}</Small>
           </CardContent>
@@ -282,7 +287,7 @@ export default function AdminUsersPage() {
 
       {successMessage && (
         <Card role="status" className="border-success/30 bg-success-subtle">
-          <CardContent className="flex items-center gap-2 py-3 text-success">
+          <CardContent className="text-success flex items-center gap-2 py-3">
             <Check className="size-4 shrink-0" />
             <Small>{successMessage}</Small>
           </CardContent>
@@ -319,11 +324,7 @@ export default function AdminUsersPage() {
               onCancelRole={cancelRoleChange}
             />
             {isFetching && (
-              <Spinner
-                size="sm"
-                label="Updating users…"
-                className="mt-3"
-              />
+              <Spinner size="sm" label="Updating users…" className="mt-3" />
             )}
           </div>
         )}

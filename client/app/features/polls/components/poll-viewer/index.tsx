@@ -155,7 +155,7 @@ export function PollDetails({
           <Card className="gap-0 rounded-2xl py-0 shadow-sm">
             <CardContent className="p-5 sm:p-6">
               <div className="mb-5 flex items-center gap-3">
-                <div className="bg-coral-subtle text-coral flex size-10 items-center justify-center rounded-full">
+                <div className="bg-brand-subtle text-brand flex size-10 items-center justify-center rounded-full">
                   <ChartNoAxesColumn className="size-5" />
                 </div>
                 <H3 className="text-base">Poll results</H3>
