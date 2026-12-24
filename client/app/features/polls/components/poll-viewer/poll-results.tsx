@@ -30,10 +30,10 @@ export function PollResults({
         return (
           <div
             key={option.id}
-            className={`bg-card relative flex h-12 items-center gap-3 overflow-hidden rounded-2xl border px-4 ${wasSelected ? 'border-brand/40' : ''}`}
+            className={`bg-card relative flex h-12 items-center gap-3 overflow-hidden rounded-2xl border px-4 ${wasSelected ? 'border-brand/70' : ''}`}
           >
             <div
-              className={`${wasSelected ? 'bg-brand/10' : 'bg-black/10'} absolute top-0 left-0 h-full`}
+              className={`${wasSelected ? 'bg-brand/20' : 'bg-white/10'} absolute top-0 left-0 h-full`}
               style={{ width: `${percentage}%` }}
             ></div>
 

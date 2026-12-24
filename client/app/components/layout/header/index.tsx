@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { Vote } from 'lucide-react';
 import type { User } from '@/features/users';
 import { getUserNameInitials } from '@/lib/generic';
-import { P } from '../typography';
-import { Avatar, AvatarFallback, AvatarImage } from '../ui';
+import { P } from '../../typography';
+import { Avatar, AvatarFallback, AvatarImage } from '../../ui';
+import NotificationPopup from './components/notifications-popup';
 
 export function Header({ currentUser }: { currentUser: User }) {
   return (
@@ -19,6 +20,7 @@ export function Header({ currentUser }: { currentUser: User }) {
 
       {/* Actions */}
       <div className="flex items-center gap-4">
+        <NotificationPopup />
         {/* User Avatar Placeholder */}
         {currentUser && (
           <>

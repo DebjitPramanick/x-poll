@@ -105,7 +105,7 @@ export function Sidebar({ currentUser }: { currentUser: User }) {
               href={item.href}
               prefetch={item.prefetch}
               className={cn(
-                'font-lg flex items-center gap-3 rounded-lg px-3 py-2.5 text-lg transition-colors',
+                'font-lg text-md flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors',
                 isActive
                   ? 'bg-primary/10 text-primary'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -133,7 +133,9 @@ export function Sidebar({ currentUser }: { currentUser: User }) {
           </Avatar>
 
           <div className="min-w-0 flex-1">
-            <Large className="truncate font-medium">{currentUser.name}</Large>
+            <Large className="text-md truncate font-medium">
+              {currentUser.name}
+            </Large>
           </div>
 
           <Popover open={isAccountMenuOpen} onOpenChange={setIsAccountMenuOpen}>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, RefreshCw, Vote } from 'lucide-react';
-import { H2, Muted } from '@/components/typography';
+import { H2, Large, Muted, P } from '@/components/typography';
 import {
   Button,
   Card,
@@ -129,7 +129,7 @@ const PollsFeed = () => {
                   value={tabItem.id}
                   className="cursor-pointer pb-4"
                 >
-                  {tabItem.label}
+                  <Large>{tabItem.label}</Large>
                 </TabsTrigger>
               ))}
             </TabsList>
