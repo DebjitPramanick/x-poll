@@ -56,21 +56,25 @@ export function Sidebar({ currentUser }: { currentUser: User }) {
         label: 'Home',
         href: '/app',
         icon: HomeIcon,
+        prefetch: true,
       },
       {
         label: 'My Polls',
         href: '/app/my-polls',
         icon: ListChecks,
+        prefetch: false,
       },
       {
         label: 'Data Seed',
         href: '/app/admin/seed',
         icon: DatabaseCog,
+        prefetch: false,
       },
       {
         label: 'Users',
         href: '/app/admin/users',
         icon: Users,
+        prefetch: false,
       },
     ];
 
@@ -99,6 +103,7 @@ export function Sidebar({ currentUser }: { currentUser: User }) {
             <Link
               key={item.href}
               href={item.href}
+              prefetch={item.prefetch}
               className={cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
                 isActive
