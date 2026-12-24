@@ -1,8 +1,7 @@
 from datetime import datetime
-from pydantic import BaseModel, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
 from ...features.users.schemas import UserResponse
-
 from .enums import NotificationTypeEnum
 
 
@@ -20,7 +19,14 @@ class NotificationCreate(NotificationBase):
 
 class NotificationResponse(NotificationBase):
     id: str
-    recipient: UserResponse
     actor: UserResponse | None = None
     created_at: datetime
     read_at: datetime | None = None
+
+    metadata: dict | None = Field(default=None, validation_alias="metadata_")
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class MarkAllNotificationsReadResponse(BaseModel):
+    updated_count: int

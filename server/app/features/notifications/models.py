@@ -7,11 +7,12 @@ from sqlalchemy import (
     Index,
     Enum as SQLEnum,
     String,
-    func,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from ...utils.date import get_now
 
 from .enums import NotificationTypeEnum
 
@@ -68,7 +69,7 @@ class Notification(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        server_default=func.now(),
+        default=get_now,
         nullable=False,
     )
 

@@ -3,7 +3,7 @@ import { Vote } from 'lucide-react';
 import type { User } from '@/features/users';
 import { getUserNameInitials } from '@/lib/generic';
 import { P } from '../../typography';
-import { Avatar, AvatarFallback, AvatarImage } from '../../ui';
+import { Avatar, AvatarFallback, AvatarImage, Separator } from '../../ui';
 import NotificationPopup from './components/notifications-popup';
 
 export function Header({ currentUser }: { currentUser: User }) {
@@ -19,8 +19,9 @@ export function Header({ currentUser }: { currentUser: User }) {
       </Link>
 
       {/* Actions */}
-      <div className="flex items-center gap-4">
+      <div className="bg-brand/20 flex items-center gap-4 rounded-[40px] px-2 py-1">
         <NotificationPopup />
+        <Separator orientation="vertical" className="bg-foreground" />
         {/* User Avatar Placeholder */}
         {currentUser && (
           <>

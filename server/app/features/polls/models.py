@@ -14,6 +14,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from ...utils.date import get_now
+
 from ...features.users.models import User
 
 from ...models.base import Base
@@ -67,13 +69,13 @@ class Poll(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        server_default=func.now(),
+        default=get_now,
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        server_default=func.now(),
-        onupdate=func.now(),
+        default=get_now,
+        onupdate=get_now,
     )
 
     owner: Mapped[User] = relationship(
@@ -105,13 +107,10 @@ class PollOption(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        server_default=func.now(),
+        default=get_now,
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        nullable=False,
-        server_default=func.now(),
-        onupdate=func.now(),
+        DateTime(timezone=True), nullable=False, default=get_now, onupdate=get_now
     )
 
     poll: Mapped[Poll] = relationship(back_populates="options")
@@ -136,12 +135,12 @@ class Vote(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        server_default=func.now(),
+        default=get_now,
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        server_default=func.now(),
+        default=get_now,
         onupdate=func.now(),
     )
 
@@ -167,7 +166,7 @@ class VoteSelection(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        server_default=func.now(),
+        default=get_now,
     )
 
     vote: Mapped[Vote] = relationship(back_populates="selections")

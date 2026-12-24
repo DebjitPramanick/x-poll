@@ -8,7 +8,15 @@ export const baseApi = createApi({
     credentials: 'include',
   }),
 
-  tagTypes: ['Poll', 'PollStats', 'Vote', 'User', 'AdminUsers'],
+  tagTypes: [
+    'Poll',
+    'PollStats',
+    'Vote',
+    'User',
+    'AdminUsers',
+    'Notification',
+    'NotificationCount',
+  ],
 
   endpoints: () => ({}),
 });

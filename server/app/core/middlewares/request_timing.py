@@ -45,7 +45,7 @@ class RequestTimingMiddleware(BaseHTTPMiddleware):
                 **{
                     "Method": request.method,
                     "Path": request.url.path,
-                    "Status Code": response.status_code,
+                    # "Status Code": response.status_code,
                     "Duration(ms)": round(duration_ms, 2),
                 },
             )

@@ -1,41 +1,35 @@
-from sqlalchemy import select, func, update, delete
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.orm import Session, joinedload
 
 from ...core.pagination import PaginationParams, paginate
-
+from .models import Notification
 from .schemas import NotificationCreate
 
-from .models import Notification
 
-
-class AsyncNotificationRepository:
+class NotificationRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    async def create(
-        self,
-        payload: NotificationCreate,
-    ) -> Notification:
-        notification = Notification(**payload.model_dump())
-
+    def create(self, payload: NotificationCreate) -> Notification:
+        notification = Notification(
+            recipient_id=payload.recipient_id,
+            actor_id=payload.actor_id,
+            type=payload.type,
+            content=payload.content,
+            metadata_=payload.metadata,
+        )
         self.db.add(notification)
-        await self.db.flush()
-
+        self.db.flush()
         return notification
 
-    async def get_all(
+    def get_all(
         self, recipient_id: str, params: PaginationParams
-    ) -> list[Notification]:
+    ):
         statement = (
             select(Notification)
-            .options(selectinload(Notification.actor))
+            .options(joinedload(Notification.actor))
             .where(Notification.recipient_id == recipient_id)
-            .order_by(
-                Notification.created_at.desc(),
-                Notification.id.desc(),
-            )
         )
-
         return paginate(
             self.db,
             statement,
@@ -44,10 +38,7 @@ class AsyncNotificationRepository:
             tie_breaker=Notification.id,
         )
 
-    async def get_unread_count(
-        self,
-        recipient_id: str,
-    ) -> int:
+    def get_unread_count(self, recipient_id: str) -> int:
         query = (
             select(func.count())
             .select_from(Notification)
@@ -56,14 +47,9 @@ class AsyncNotificationRepository:
                 Notification.read_at.is_(None),
             )
         )
+        return self.db.scalar(query) or 0
 
-        return await self.db.scalar(query) or 0
-
-    async def mark_as_read(
-        self,
-        notification_id: str,
-        recipient_id: str,
-    ) -> bool:
+    def mark_as_read(self, notification_id: str, recipient_id: str) -> bool:
         query = (
             update(Notification)
             .where(
@@ -73,14 +59,10 @@ class AsyncNotificationRepository:
             )
             .values(read_at=func.now())
         )
+        result = self.db.execute(query)
+        return bool(result.rowcount)
 
-        result = await self.db.execute(query)
-        return result.rowcount > 0
-
-    async def mark_all_as_read(
-        self,
-        recipient_id: str,
-    ) -> int:
+    def mark_all_as_read(self, recipient_id: str) -> int:
         query = (
             update(Notification)
             .where(
@@ -89,19 +71,13 @@ class AsyncNotificationRepository:
             )
             .values(read_at=func.now())
         )
-
-        result = await self.db.execute(query)
+        result = self.db.execute(query)
         return result.rowcount or 0
 
-    async def delete(
-        self,
-        notification_id: str,
-        recipient_id: str,
-    ) -> bool:
+    def delete(self, notification_id: str, recipient_id: str) -> bool:
         query = delete(Notification).where(
             Notification.id == notification_id,
             Notification.recipient_id == recipient_id,
         )
-
-        result = await self.db.execute(query)
-        return result.rowcount > 0
+        result = self.db.execute(query)
+        return bool(result.rowcount)

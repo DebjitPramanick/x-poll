@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import {
@@ -23,7 +23,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui';
-import { Large, Muted, P } from '@/components/typography';
+import { Large, Muted } from '@/components/typography';
 import { cn, getErrorMsg, getUserNameInitials } from '@/lib/generic';
 import { getMatchedRoute } from '@/lib/routes';
 import type { AppDispatch } from '@/redux';
@@ -31,7 +31,6 @@ import { logOut, type User } from '@/features/users';
 
 export function Sidebar({ currentUser }: { currentUser: User }) {
   const pathname = usePathname();
-  const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -42,7 +41,7 @@ export function Sidebar({ currentUser }: { currentUser: User }) {
     try {
       await dispatch(logOut()).unwrap();
       setIsAccountMenuOpen(false);
-      router.replace('/login');
+      window.location.replace('/login');
     } catch (error) {
       toast.error(getErrorMsg(error, 'Unable to log out. Please try again.'));
     } finally {

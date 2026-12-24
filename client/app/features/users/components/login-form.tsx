@@ -18,7 +18,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux';
 import { logIn } from '../redux';
 import { UserLogIn } from '../types';
-import { useRouter } from 'next/navigation';
 import { getErrorMsg } from '@/lib/generic';
 import { toast } from 'sonner';
 
@@ -29,8 +28,6 @@ export function LoginForm() {
   );
 
   const [showPassword, setShowPassword] = useState(false);
-
-  const router = useRouter();
 
   const {
     register,
@@ -45,7 +42,7 @@ export function LoginForm() {
     };
     try {
       await dispatch(logIn(payload)).unwrap();
-      router.replace('/app');
+      window.location.replace('/app');
     } catch (error) {
       toast.error(getErrorMsg(error, 'Unable to log in. Please try again.'));
     }

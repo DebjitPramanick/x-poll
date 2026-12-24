@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from ...core.pagination import PaginationParams
 from ...features.users.repository import UserRepository
+from ...features.notifications.services import NotificationService
 
 from ...core.exceptions.exceptions import AppException, ErrorCode
 from ...utils.date import get_now
@@ -54,6 +55,12 @@ class PollService:
     def create_poll(self, owner_id: str, payload: PollCreate) -> Poll:
         with self.db.begin():
             poll = self.repository.create(owner_id, payload)
+            if poll.publication_status == PollPublicationStatusEnum.PUBLISHED:
+                NotificationService(self.db).notify_poll_published(
+                    owner_id=poll.owner_id,
+                    poll_id=poll.id,
+                    poll_title=poll.title,
+                )
             # Validate while the write transaction is active and relationships
             # are still available from the session.
             return poll
@@ -137,6 +144,14 @@ class PollService:
                 self.repository.replace_selections(vote, selections)
             else:
                 self.repository.create_selections(selections)
+
+            NotificationService(self.db).notify_vote_received(
+                owner_id=poll.owner_id,
+                voter_id=voter_id,
+                voter_name=voter.name,
+                poll_id=poll.id,
+                poll_title=poll.title,
+            )
 
             return vote
 
